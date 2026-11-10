@@ -1,6 +1,7 @@
 /* Our question bank on the DSA page: map of topics, open a question, Run examples / Submit hidden tests.
    Uses helpers from app.js: $, api, me, data, start, setWorkTab, editor, getCode, outBlock, floatXP,
-   confetti, levelUp, paintTop, openAuth, esc. */
+   confetti, levelUp, paintTop, openAuth, esc.
+   Also the "Ask a doubt" box: answers come ONLY from our own checked question notes (RAG). */
 
 const STATUS_ICON = { accepted: "✅", solved: "✓", tried: "◐", new: "○" };
 const STATUS_TEXT = { accepted: "Accepted", solved: "Solved with steps", tried: "Tried", new: "Not started" };
@@ -76,6 +77,84 @@ function paintQuestionExtras(d) {
   });
   $("runTestsBtn").classList.toggle("hidden", !isQ); $("submitBtn").classList.toggle("hidden", !isQ);
   $("runBtn").classList.toggle("primary", !isQ); $("runBtn").textContent = isQ ? "▶ Run my input" : "▶ Run";
+  $("teachBtn").classList.toggle("hidden", !isQ); $("teachOut").innerHTML = ""; lastFail = null;
+  $("dryOut").classList.add("hidden");   // dryrun.js: a new problem starts with no old dry run
+  $("doubtBox").classList.toggle("hidden", !isQ); $("doubtIn").value = ""; $("doubtOut").innerHTML = "";
+}
+
+/* ---------- Teacher feedback on MY code ---------- */
+let lastFail = null;   // the failing test the student is looking at (from the last Run/Submit)
+const VERDICT = { correct: ["✅ Your code solves it", "ok"], close: ["🟡 Very close: right idea, small slip", "mid"], rethink: ["🔁 The idea needs a rethink", "no"] };
+
+async function askTeacher() {
+  const out = $("teachOut"), btn = $("teachBtn"), code = getCode().trim();
+  if (code.length < 20) { out.innerHTML = '<p class="err small">Write a few lines of code first. Even a rough try is fine!</p>'; return; }
+  if (!me) { openAuth("signup", "teach"); return; }
+  out.innerHTML = '<div class="answer loading"><span class="dotty">Your teacher is reading your code</span></div>';
+  out.scrollIntoView({ behavior: "smooth", block: "nearest" });
+  btn.disabled = true;
+  try {
+    const r = await api(`/api/dsa/feedback/${data.question_id}`, { method: "POST", body: JSON.stringify({ language: $("lang").value, code, failed: lastFail }) });
+    out.innerHTML = "";
+    const card = document.createElement("div"); card.className = "teach";
+    const [vtext, vcls] = VERDICT[r.verdict];
+    const v = document.createElement("div"); v.className = "tverdict " + vcls; v.textContent = vtext; card.appendChild(v);
+    [["✅ You got right", r.good], ["🔍 Where you missed", r.missed]].forEach(([label, text]) => {
+      const l = document.createElement("p"); l.className = "label"; l.textContent = label;
+      const t = document.createElement("p"); t.textContent = text; card.append(l, t);
+    });
+    // the student thinks first: the "try next" hint opens only when they tap
+    const q = document.createElement("p"); q.className = "tq"; q.textContent = "🤔 " + r.ask; card.appendChild(q);
+    const more = document.createElement("button"); more.textContent = "I thought about it → show what to try";
+    const nx = document.createElement("div"); nx.className = "match ok hidden"; nx.textContent = "👉 Try next: " + r.next;
+    more.onclick = () => { nx.classList.remove("hidden"); more.remove(); };
+    card.append(more, nx);
+    if (!r.tested) { const n = document.createElement("p"); n.className = "muted small"; n.textContent = "Tip: press 🧪 Run examples first. Then the teacher can see exactly which test fails."; card.appendChild(n); }
+    out.appendChild(card);
+    if (r.xp_earned) {
+      floatXP(btn, r.xp_earned); me.progress = r.progress; paintTop();
+      if (r.leveled_up) setTimeout(() => levelUp(r.progress.level), 900);
+    }
+  } catch (err) {
+    if (err.status === 401) { me = null; paintTop(); openAuth("login", "teach"); return; }
+    out.innerHTML = ""; const p = document.createElement("p"); p.className = "err small"; p.textContent = err.message; out.appendChild(p);
+  } finally { btn.disabled = false; }
+}
+
+/* ---------- Ask a doubt ---------- */
+async function askDoubt(e) {
+  if (e) e.preventDefault();
+  const input = $("doubtIn"), out = $("doubtOut"), btn = $("doubtBtn"), doubt = input.value.trim();
+  if (doubt.length < 5) { out.innerHTML = '<p class="err small">Type your doubt in a few words first.</p>'; input.focus(); return; }
+  if (!me) { openAuth("signup", "doubt"); return; }   // after sign-up we come back and ask it
+  out.innerHTML = '<div class="answer loading"><span class="dotty">Looking in our notes</span></div>';
+  btn.disabled = true;
+  try {
+    const r = await api(`/api/dsa/ask/${data.question_id}`, { method: "POST", body: JSON.stringify({ doubt }) });
+    out.innerHTML = "";
+    const card = document.createElement("div"); card.className = "answer" + (r.found ? "" : " nf");
+    const q = document.createElement("p"); q.className = "muted small"; q.textContent = "You asked: " + doubt;
+    const a = document.createElement("p"); a.className = "atext"; a.textContent = r.answer;
+    card.append(q, a);
+    if (r.found && r.sources.length) {
+      const src = document.createElement("p"); src.className = "muted small src";
+      src.textContent = "From: " + r.sources[0].title;     // best match first
+      card.appendChild(src);
+    }
+    out.appendChild(card);
+    input.value = "";
+    if (r.xp_earned) {
+      floatXP(btn, r.xp_earned); me.progress = r.progress; paintTop();
+      if (r.leveled_up) setTimeout(() => levelUp(r.progress.level), 900);
+    }
+    if (typeof r.doubts_left === "number" && r.doubts_left <= 5) {
+      const left = document.createElement("p"); left.className = "muted small"; left.textContent = `${r.doubts_left} doubts left today`;
+      out.appendChild(left);
+    }
+  } catch (err) {
+    if (err.status === 401) { me = null; paintTop(); openAuth("login", "doubt"); return; }
+    out.innerHTML = ""; const p = document.createElement("p"); p.className = "err small"; p.textContent = err.message; out.appendChild(p);
+  } finally { btn.disabled = false; }
 }
 
 function toCompiler() {
@@ -111,6 +190,12 @@ async function runTests(kind) {
       out.appendChild(outBlock(row.error ? "Your output (then it crashed)" : "Your output", (row.got || "(nothing printed)") + (row.error ? "\n" + row.error : "")));
     });
     if (r.status === "Error" && r.stderr) out.appendChild(outBlock("Error", r.stderr));
+    const bad = r.rows.find(row => !row.pass && "input" in row);
+    lastFail = bad ? { input: String(bad.input).slice(0, 600), expected: String(bad.expected).slice(0, 300), got: String(bad.got || "").slice(0, 300) } : null;
+    if (!ok) {   // stuck? one tap brings the teacher
+      const t = document.createElement("button"); t.className = "teachcta"; t.textContent = "👩‍🏫 Ask the teacher where I went wrong";
+      t.onclick = askTeacher; out.appendChild(t);
+    }
     if (r.hint) { const h = document.createElement("div"); h.className = "match no"; h.textContent = "💡 Hint: " + r.hint; out.appendChild(h); }
     if (r.xp_earned) {
       floatXP(btn, r.xp_earned); confetti(60);
@@ -133,4 +218,6 @@ document.addEventListener("DOMContentLoaded", () => {
   $("toCompiler").onclick = toCompiler;
   $("runTestsBtn").onclick = () => runTests("run");
   $("submitBtn").onclick = () => runTests("submit");
+  $("doubtForm").onsubmit = askDoubt;
+  $("teachBtn").onclick = askTeacher;
 });

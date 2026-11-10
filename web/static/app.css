@@ -208,6 +208,24 @@ details.topic summary:hover { background:var(--hover); }
 .qrow.solved .qic { color:var(--ok); font-weight:700; } .qrow.tried .qic { color:var(--xp); }
 .badge.medium { background:var(--xpbg); color:var(--xp); } .badge.hard { background:var(--nobg); color:var(--no); }
 .links { display:flex; flex-direction:column; gap:4px; margin-top:12px; }
+/* Ask a doubt (answers from our own notes) */
+.doubt { margin-top:16px; padding-top:14px; border-top:1px dashed var(--line); }
+.doubtrow { display:flex; gap:8px; }
+.doubtrow input { flex:1; min-width:0; }
+.doubtrow button { flex:none; }
+.answer { margin-top:10px; padding:10px 14px; border-radius:10px; background:var(--accent-soft); border-left:3px solid var(--accent); animation:pop .3s; }
+.answer p { margin:0; } .answer .atext { margin:4px 0; }
+.answer.nf { background:var(--soft); border-left-color:var(--muted); }
+.answer .src { margin-top:6px; }
+.answer.loading { color:var(--muted); }
+/* Teacher feedback on the student's code */
+.teach { margin-top:12px; padding:12px 14px; border:1px solid var(--line); border-radius:12px; background:var(--soft); animation:pop .3s; }
+.teach p { margin:0 0 6px; } .teach .label { margin-top:10px; }
+.tverdict { font-weight:700; } .tverdict.ok { color:var(--ok); } .tverdict.mid { color:var(--xp); } .tverdict.no { color:var(--no); }
+.teach .tq { margin:12px 0 8px; font-weight:600; }
+.teachcta { display:block; width:100%; margin-top:10px; border-color:var(--accent); color:var(--accent); font-weight:600; }
+.dotty::after { content:"…"; display:inline-block; width:1.2em; animation:dotty 1s steps(4) infinite; overflow:hidden; vertical-align:bottom; }
+@keyframes dotty { from { width:0; } to { width:1.2em; } }
 .plink { color:var(--accent); font-size:14px; text-decoration:none; } .plink:hover { text-decoration:underline; }
 .tchips { display:flex; gap:4px; flex-wrap:wrap; margin:4px 0 8px; }
 .tchips span { width:24px; height:24px; border-radius:6px; display:grid; place-items:center; font-size:13px; font-weight:700; }
@@ -266,9 +284,77 @@ details.topic summary:hover { background:var(--hover); }
 
 /* ---------- Sheet tracker ---------- */
 .dsatabs { max-width:520px; }
+/* Dry run (dryrun.js): the student's own code, one step at a time. Yellow = just changed, green = returned, red = error. */
+#dryOut { margin-top:14px; padding:12px; border:1px solid var(--accent); border-radius:12px; background:var(--soft); }
+#drySlider { width:100%; padding:0; margin:8px 0; accent-color:var(--accent); }
+.drycode { margin:0; max-height:210px; overflow:auto; background:var(--code); color:var(--codetext); border-radius:9px; padding:8px 0; font-size:13px; line-height:1.55; }
+.drycode div { padding:0 10px 0 0; white-space:pre; display:flex; }
+.drycode div span:first-child { flex:none; width:34px; text-align:right; padding-right:10px; opacity:.45; user-select:none; }
+.drycode div.now { background:rgba(240,165,58,.28); box-shadow:inset 3px 0 0 var(--xp); }
+.drycode div.now.err { background:rgba(240,112,104,.3); box-shadow:inset 3px 0 0 var(--no); }
+.drysay { margin:10px 0 8px; font-weight:600; min-height:1.6em; } .drysay.err { color:var(--no); }
+.vbtns .primary { flex:1; }
+.dryvar { display:flex; gap:10px; align-items:flex-start; padding:6px 0; border-top:1px dashed var(--line); }
+.dryvar > b { flex:none; min-width:52px; max-width:90px; overflow:hidden; text-overflow:ellipsis; font-family:ui-monospace,Menlo,Consolas,monospace; font-size:14px; padding-top:7px; }
+.dryvar > div { flex:1; min-width:0; overflow-x:auto; }
+.vrow { display:flex; gap:3px; } .vrow + .vrow { margin-top:3px; }
+.vcol { flex:0 0 auto; min-width:34px; text-align:center; }
+.vbox { min-height:34px; min-width:34px; padding:0 6px; display:grid; place-items:center; border:2px solid var(--line); border-radius:8px; font-weight:700; font-size:14px;
+        background:var(--card); font-family:ui-monospace,Menlo,Consolas,monospace; white-space:pre; }
+.vbox.yellow { background:var(--xpbg); border-color:var(--xp); color:var(--xp); }
+.vbox.green { background:var(--okbg); border-color:var(--ok); color:var(--ok); }
+.vbox.one { display:inline-grid; }
+.vidx { font-size:11px; color:var(--muted); margin-top:1px; }
+.vptr { font-size:11px; line-height:1.1; color:var(--accent); font-weight:700; white-space:pre; }
+.drykv { display:flex; flex-wrap:wrap; gap:4px; } .drykv .vbox { font-weight:500; }
+.drygroup { margin-top:10px; } .drygroup > .label { margin:0 0 2px; }
+.drycalls { max-height:220px; overflow:auto; font-family:ui-monospace,Menlo,Consolas,monospace; font-size:13px; }
+.drycall { padding:3px 8px; border-radius:7px; white-space:nowrap; border-left:2px solid var(--line); margin:1px 0; color:var(--muted); }
+.drycall.on { color:var(--text); border-left-color:var(--xp); }
+.drycall.now { background:var(--xpbg); color:var(--xp); font-weight:700; border-left-color:var(--xp); }
+.drycall.done { color:var(--ok); border-left-color:var(--ok); }
+.dryprint { margin:0; background:var(--code); color:var(--codetext); border-radius:9px; padding:8px 10px; font-size:13px; max-height:120px; overflow:auto; white-space:pre-wrap; }
 .okt { color:var(--ok); }
 .float.big { font-size:22px; color:var(--ok); }
 .sheetsum { margin:14px 0 12px; }
+/* DSA Progress card (tracker.js) */
+.tracker { margin:14px 0 14px; padding:14px; border:1px solid var(--line); border-radius:14px; background:var(--soft); }
+#trkBody { min-height:176px; display:flex; align-items:center; margin-top:8px; }
+#trkBody > * { flex:1; min-width:0; }
+.trkring { display:flex; align-items:center; gap:18px; }
+.trksvg { position:relative; flex:none; width:min(44%, 168px); aspect-ratio:1; }
+.trksvg svg { width:100%; height:100%; transform:rotate(-90deg); display:block; }
+.trkmid { position:absolute; inset:0; display:grid; place-content:center; text-align:center; line-height:1.2; }
+.trkmid b { font-size:30px; }
+.trklegend { flex:1; min-width:0; display:flex; flex-direction:column; gap:6px; }
+.trklvl { display:flex; align-items:center; gap:10px; text-align:left; padding:6px 10px; border-radius:10px; border:1px solid transparent; background:none; width:100%; }
+button.trklvl:hover { background:var(--hover); }
+.trklvl[aria-pressed="true"] { border-color:var(--accent); background:var(--accent-soft); }
+.trklvl i { flex:none; width:11px; height:11px; border-radius:3px; }
+.trklvl > span > span:first-child { display:block; font-size:14px; }
+.trklvl b { font-size:18px; }
+.trktip { margin:2px 0 0 10px; }
+.trktopics { display:flex; flex-direction:column; gap:4px; max-height:230px; overflow:auto; }
+.trktopic { text-align:left; padding:7px 10px; border:1px solid transparent; background:none; width:100%; }
+.trktopic:hover { background:var(--hover); }
+.trktop { display:flex; align-items:center; gap:8px; } .trktop b { margin-right:auto; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.trktopic .pbar { margin:5px 0 0; height:6px; }
+.trktag { font-size:12px; padding:1px 8px; border-radius:20px; background:var(--xpbg); color:var(--xp); white-space:nowrap; }
+.trktag.ok { background:var(--okbg); color:var(--ok); }
+.trkbars { display:flex; gap:6px; height:110px; margin-top:10px; }
+.trkcol { flex:1; display:flex; flex-direction:column; align-items:center; justify-content:flex-end; gap:3px; min-width:0; }
+.trkcol i { display:block; width:100%; max-width:34px; min-height:3px; border-radius:5px 5px 2px 2px; background:var(--line); transition:height .7s cubic-bezier(.22,1,.36,1); flex:none; }
+.trkcol { height:100%; } .trkcol i:not([style*="height: 0%"]) { background:var(--ok); }
+.trkcol.today .muted { color:var(--accent); font-weight:600; }
+.trkrev { margin-top:10px; width:100%; }
+.trkdots { display:flex; justify-content:center; gap:8px; margin:10px 0 12px; }
+.trkdot { width:10px; height:10px; padding:10px 0; border:0; background:none; position:relative; width:28px; }
+.trkdot::after { content:""; position:absolute; left:50%; top:50%; width:8px; height:8px; margin:-4px 0 0 -4px; border-radius:4px; background:var(--line); transition:all .2s; }
+.trkdot[aria-pressed="true"]::after { width:24px; margin-left:-12px; background:var(--accent); }
+.trknext { width:100%; display:flex; flex-direction:column; align-items:flex-start; gap:0; text-align:left; }
+.trknext .small { font-weight:400; opacity:.9; }
+.srow.flash { animation:trkflash 1.6s; }
+@keyframes trkflash { 0%, 60% { background:var(--accent-soft); } 100% { background:none; } }
 .pbar.big { height:12px; border-radius:6px; }
 .pbar.big i { border-radius:6px; }
 .addbox { border:1px dashed var(--accent); background:var(--accent-soft); border-radius:12px; padding:12px 14px; margin-bottom:14px; }

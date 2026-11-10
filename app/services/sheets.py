@@ -1,4 +1,4 @@
-"""Sheet Tracker: tick off problems in OUR sheet or in "My Sheet" (the student's own LeetCode links).
+"""Sheet Tracker: tick off problems in OUR sheet or in "My Sheet" (the student's own links: LeetCode, GFG, Striver...).
 
 Data rules: My Sheet stores only title, topic, difficulty and the link. We never fetch or copy
 problem statements; the title is made from the link itself (two-sum -> "Two Sum").
@@ -6,7 +6,7 @@ problem statements; the title is made from the link itself (two-sum -> "Two Sum"
 import json
 import re
 import sqlite3
-from datetime import datetime, time, timezone
+from datetime import datetime, time, timedelta, timezone
 from functools import lru_cache
 from urllib.parse import urlparse
 
@@ -81,11 +81,85 @@ def parse_leetcode(url: str) -> tuple[str, str] | None:
     return f"https://leetcode.com/problems/{slug}/", title
 
 
+# Other practice sites. We only read the LINK TEXT to make a title; we never open the site (no scraping).
+# host -> (site name, path word that comes just before the problem's slug, or None = last part of the path)
+SITES = {
+    "geeksforgeeks.org": ("GeeksforGeeks", "problems"),
+    "takeuforward.org": ("Striver (takeUforward)", None),
+    "hackerrank.com": ("HackerRank", "challenges"),
+    "interviewbit.com": ("InterviewBit", "problems"),
+    "codechef.com": ("CodeChef", "problems"),
+    "naukri.com": ("Code360", "problems"),
+    "codeforces.com": ("Codeforces", None),
+}
+_CF = re.compile(r"^/(?:problemset/problem|contest|gym)/(\d+)/(?:problem/)?([A-Za-z]\d?)/?$")
+_SEG = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_-]{1,150}$")
+
+
+def _host(u) -> str:
+    h = (u.hostname or "").lower()
+    for prefix in ("www.", "practice.", "m."):
+        if h.startswith(prefix):
+            h = h[len(prefix):]
+    return h
+
+
+def site_name(url: str) -> str:
+    """'https://takeuforward.org/...' -> 'Striver (takeUforward)'. Used for the link button."""
+    try:
+        h = _host(urlparse(url))
+    except ValueError:
+        return "Link"
+    return "LeetCode" if h == "leetcode.com" else SITES.get(h, ("Link",))[0]
+
+
+def parse_link(url: str) -> tuple[str, str] | None:
+    """Any supported problem link -> (clean link, title made from the link). None if we don't know the site."""
+    lc = parse_leetcode(url)
+    if lc:
+        return lc
+    try:
+        u = urlparse(url.strip().rstrip(".)"))
+    except ValueError:
+        return None
+    host = _host(u)
+    if u.scheme not in ("http", "https") or host not in SITES:
+        return None
+    site, marker = SITES[host]
+    full_host = (u.hostname or "").lower()
+    if host == "codeforces.com":
+        m = _CF.match(u.path)
+        if not m:
+            return None
+        return f"https://codeforces.com/problemset/problem/{m.group(1)}/{m.group(2).upper()}", f"Codeforces {m.group(1)}{m.group(2).upper()}"
+    segs = [x for x in u.path.split("/") if x]
+    if not segs or not all(_SEG.match(x) or x.isdigit() for x in segs):
+        return None
+    if marker:
+        if marker not in segs[:-1]:
+            return None
+        cut = segs.index(marker) + 1
+    else:
+        cut = len(segs) - 1
+    slug = segs[cut]
+    if host == "takeuforward.org" and len(segs) < 2:
+        return None                               # the home page or a category, not one problem
+    keep = segs[:cut + 1] + ([segs[cut + 1]] if host == "geeksforgeeks.org" and len(segs) > cut + 1 and segs[cut + 1].isdigit() else [])
+    name = re.sub(r"[-_]?\d{3,}$", "", slug)      # drop id tails: key-pair5616, two-sum_982149
+    words = [w for w in re.split(r"[-_]+", name) if w]
+    if not words:
+        return None
+    title = " ".join(w if w.isdigit() or w.isupper() else w.capitalize() for w in words)
+    if host == "codechef.com":
+        title = "CodeChef " + slug.upper()
+    return f"https://{full_host}/" + "/".join(keep) + "/", title[:120]
+
+
 def add_links(db: sqlite3.Connection, user_id: int, text: str, topic: str, difficulty: str) -> dict:
-    """Add every LeetCode problem link found in `text`. Returns counts so the page can say what happened."""
+    """Add every supported problem link found in `text`. Returns counts so the page can say what happened."""
     found, bad = [], 0
     for raw in _LINKS.findall(text):
-        parsed = parse_leetcode(raw)
+        parsed = parse_link(raw)
         if parsed:
             found.append(parsed)
         else:
@@ -106,7 +180,7 @@ def add_links(db: sqlite3.Connection, user_id: int, text: str, topic: str, diffi
             added += 1
         else:
             dupes += 1
-    return {"added": added, "already_there": dupes, "not_leetcode": bad, "full": have + added >= MAX_ITEMS}
+    return {"added": added, "already_there": dupes, "not_supported": bad, "full": have + added >= MAX_ITEMS}
 
 
 def remove_item(db: sqlite3.Connection, user_id: int, item_id: int) -> bool:
@@ -121,8 +195,32 @@ def remove_item(db: sqlite3.Connection, user_id: int, item_id: int) -> bool:
 def _progress(db: sqlite3.Connection, user_id: int | None) -> dict[str, sqlite3.Row]:
     if not user_id:
         return {}
-    rows = db.execute("SELECT item_key, status FROM sheet_progress WHERE user_id = ?", (user_id,))
+    rows = db.execute("SELECT item_key, status, updated_at FROM sheet_progress WHERE user_id = ?", (user_id,))
     return {r["item_key"]: r for r in rows}
+
+
+def _ist_day(stamp: str) -> str:
+    """UTC time text from the database -> the student's calendar day (India), YYYY-MM-DD."""
+    return datetime.fromisoformat(stamp).astimezone(xp.STUDENT_TZ).date().isoformat()
+
+
+def _week(done_days: list[str]) -> list[dict]:
+    """How many problems were finished on each of the last 7 days (oldest first), for the tracker chart."""
+    today = xp.today()
+    days = [(today - timedelta(days=n)).isoformat() for n in range(6, -1, -1)]
+    return [{"day": d, "done": done_days.count(d)} for d in days]
+
+
+def _solved_days(db: sqlite3.Connection, user_id: int | None) -> dict[str, str]:
+    """question id -> the day it was first solved on our site (guided steps or Accepted)."""
+    if not user_id:
+        return {}
+    rows = db.execute(
+        "SELECT question_id, MIN(created_at) AS first FROM ("
+        " SELECT question_id, created_at FROM attempts WHERE user_id = ? AND question_id IS NOT NULL"
+        " UNION ALL SELECT question_id, created_at FROM submissions WHERE user_id = ? AND kind = 'submit' AND passed = total"
+        ") GROUP BY question_id", (user_id, user_id))
+    return {r["question_id"]: _ist_day(r["first"]) for r in rows}
 
 
 def _group(items: list[dict]) -> dict:
@@ -144,15 +242,20 @@ def our_sheet(db: sqlite3.Connection, user_id: int | None) -> dict:
     prog = _progress(db, user_id)
     note = notes.get_many(db, user_id)
     solved = bank._statuses(db, user_id)
+    solved_day = _solved_days(db, user_id)
     ready = {r["id"] for r in db.execute("SELECT id FROM questions WHERE checked = 1")}
-    items = []
+    items, days = [], []
     for it in our_items():
         p = prog.get(it["key"])
         auto = p is None and solved.get(it["id"]) in ("solved", "accepted")
+        if p and p["status"] == "done":
+            days.append(_ist_day(p["updated_at"]))
+        elif auto and it["id"] in solved_day:
+            days.append(solved_day[it["id"]])
         items.append({**{k: it[k] for k in ("key", "title", "difficulty", "url", "pattern", "topic")},
                       "status": p["status"] if p else ("done" if auto else "todo"), "auto": auto,
                       "note": note.get(it["key"], ""), "question_id": it["id"] if it["id"] in ready else None})
-    return {"name": "ours", **_group(items)}
+    return {"name": "ours", **_group(items), "week": _week(days)}
 
 
 def my_sheet(db: sqlite3.Connection, user_id: int) -> dict:
@@ -167,7 +270,8 @@ def my_sheet(db: sqlite3.Connection, user_id: int) -> dict:
         items.append({"key": key, "id": r["id"], "title": r["title"], "topic": r["topic"], "difficulty": r["difficulty"],
                       "url": r["url"], "status": p["status"] if p else "todo", "auto": False, "note": note.get(key, "")})
     items.sort(key=lambda i: order.get(i["topic"], len(order)))   # our topic order first, the rest after (stable)
-    return {"name": "mine", **_group(items), "topic_choices": topic_names() + ["Other"], "max_items": MAX_ITEMS}
+    days = [_ist_day(p["updated_at"]) for k, p in prog.items() if k.startswith("m:") and p["status"] == "done"]
+    return {"name": "mine", **_group(items), "week": _week(days), "topic_choices": topic_names() + ["Other"], "max_items": MAX_ITEMS}
 
 
 # ---------- ticking ----------

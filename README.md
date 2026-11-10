@@ -31,13 +31,18 @@ keeping a 🔥 streak and levelling up. The AI never just gives the answer.
 ```
 .venv/bin/python scripts/pregenerate.py --topic arr   # AI writes + our code proves each question
 .venv/bin/python scripts/fetch_codeforces.py           # "practise more" links (official API)
-.venv/bin/python scripts/seed_db.py                    # load checked questions into the app
+.venv/bin/python scripts/seed_db.py                    # load checked questions into the app (also builds the doubt index)
+.venv/bin/python scripts/build_index.py                # rebuild only the doubt-helper index
 ```
 - Ideas live in `data/syllabus.json` (6 topics, 50 questions). Edit titles/ideas there.
 - Each question is proven: the fast solution and a slow brute force must print the same answer on
   every test. A second AI reviews the steps. Saved to `data/questions/<id>.json`.
 - It takes about 2–5 minutes per question (free AI limits). Safe to stop and run again: done
   questions are skipped. Failed ones are in `data/questions/_rejected/` with the reason.
+- **Doubt helper index** (`build_index.py`): cuts every checked question into 3 small notes
+  (statement, key points, step explanations), turns them into vectors with a small free local
+  model (`BAAI/bge-small-en-v1.5`, downloads ~70 MB the first time) and saves them in the
+  `chunks` table. Hidden tests and solution code never go in. Safe to run again.
 - Topics: `arr`, `tp`, `sw`, `stk`, `bs`, `ll`. Run without `--topic` to make everything.
 
 ## Run the tests
@@ -63,15 +68,22 @@ python -m pytest
 | `web/static/app.css` | All styles. Light + dark colors are tokens at the top |
 | `web/static/app.js` | Guided steps, thinking games, code editor + Run, Excalidraw board, login |
 | `web/static/home.js` | Home page: mission, progress chart, vote, time tracking |
-| `web/static/questions.js` | DSA page: our questions map, Run examples / Submit hidden tests |
+| `web/static/questions.js` | DSA page: our questions map, Run examples / Submit hidden tests, "Ask a doubt" box, Teacher feedback card |
 | `app/services/bank.py`, `app/routers/questions.py` | Question bank API: map, question, run, submit (+20 XP first Accepted) |
 | `web/static/sheets.js` | Sheet tracker: Our sheet / My Sheet, tick Done / Revise, notes, filters, search |
+| `web/static/tracker.js` | DSA Progress card on the Sheet tracker: ring by level, topics, last 7 days, "Next" button |
+| `web/static/dryrun.js`, `dryrun-worker.js`, `dryrun_tracer.py` | 🔍 Dry run: steps through the student's own Python code in their browser (Pyodide): current line, variables as boxes, recursion call tree |
 | `web/static/notes.js` | Notes tab (key points + my notes), "remember your note?" prompt, recall quiz card |
 | `app/services/notes.py`, `app/services/revision.py`, `app/routers/notes.py` | Notes API `/api/dsa/notes`, recall quiz `/api/dsa/quiz` with spaced boxes (1-3-7-15-30 days) |
-| `app/services/sheets.py`, `app/routers/sheets.py` | Sheet API: `/api/dsa/sheets/{ours,mine}`, add pasted LeetCode links, `/api/dsa/progress` (+5 XP first Done, max 10/day) |
+| `app/services/sheets.py`, `app/routers/sheets.py` | Sheet API: `/api/dsa/sheets/{ours,mine}`, add pasted problem links (LeetCode, GFG, Striver, Codeforces, CodeChef, HackerRank, InterviewBit, Code360; title from the link, never fetched), `/api/dsa/progress` (+5 XP first Done, max 10/day) |
+| `app/rag/embed.py`, `app/rag/search.py` | Doubt helper (RAG): turn text into vectors (fastembed, local), find the closest notes with numpy |
+| `app/llm/prompts/doubt_answer.py` | Doubt prompt: answer ONLY from our notes, 2-3 short lines, never the full code |
+| `POST /api/dsa/ask/{id}` (in `app/routers/questions.py`) | Ask a doubt on a question: search → AI → answer + "From: <question>" (20/day, +2 XP first doubt per question) |
+| `app/llm/prompts/teacher_feedback.py` | Teacher prompt + checker: feedback on the student's own code, never code or the solution |
+| `POST /api/dsa/feedback/{id}` (in `app/routers/questions.py`) | 👩‍🏫 Teacher feedback: verdict, what is right, where it misses, a think-question, what to try (+3 XP first time per question; shares the 20/day limit with doubts) |
 | `app/services/judge.py` | Runs a student's Python on all tests in ONE Judge0 run |
 | `app/services/verify.py` | Content pipeline only: runs OUR reference code to prove test answers |
-| `scripts/` | `pregenerate.py`, `fetch_codeforces.py`, `seed_db.py` |
+| `scripts/` | `pregenerate.py`, `fetch_codeforces.py`, `seed_db.py`, `build_index.py` |
 | `web/static/theme.js` | Light / dark switch (🌙 / ☀️ button) |
 | `data/` | Demo problem; `app.db` (the database, created on first run) |
 | `tests/` | Automated tests |
@@ -82,4 +94,6 @@ python -m pytest
   model; set `GROQ_MODEL` / `GEMINI_MODEL` / `OPENROUTER_MODEL` in `.env`.
 - **Slow first answer**: normal; free models can take 10–20 seconds. The same problem
   is instant the second time (it's cached).
+- **Doubt helper says "I don't have notes on this yet" for everything**: run
+  `.venv/bin/python scripts/build_index.py` (the index may be empty).
 - **Want a fresh start?** Stop the app and delete `data/app.db`.

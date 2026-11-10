@@ -51,6 +51,17 @@ CREATE TABLE IF NOT EXISTS questions (
     updated_at      TEXT NOT NULL
 );
 
+-- Doubt helper (RAG): small pieces of our checked questions + their embeddings ----
+CREATE TABLE IF NOT EXISTS chunks (                -- built by scripts/build_index.py
+    id          INTEGER PRIMARY KEY,
+    question_id TEXT REFERENCES questions(id),
+    kind        TEXT,                              -- overview | key_points | steps
+    text        TEXT,                              -- never hidden tests, brute code or full solution
+    embedding   BLOB,                              -- float32 vector, length 1
+    updated_at  TEXT
+);
+CREATE INDEX IF NOT EXISTS idx_chunks_question ON chunks(question_id);
+
 -- What each student did ------------------------------------------------------
 CREATE TABLE IF NOT EXISTS attempts (
     id           INTEGER PRIMARY KEY,
@@ -136,6 +147,15 @@ CREATE TABLE IF NOT EXISTS submissions (             -- Run (sample tests) / Sub
     created_at  TEXT NOT NULL
 );
 CREATE INDEX IF NOT EXISTS idx_submissions_user ON submissions(user_id, question_id);
+
+CREATE TABLE IF NOT EXISTS doubt_log (               -- one row per doubt asked (daily limit)
+    id          INTEGER PRIMARY KEY,
+    user_id     INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    question_id TEXT NOT NULL,
+    found       INTEGER NOT NULL,
+    created_at  TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_doubt_log_user ON doubt_log(user_id, created_at);
 
 -- Home screen: time spent and "what to build next" votes -----------------------
 CREATE TABLE IF NOT EXISTS time_log (

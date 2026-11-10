@@ -1,4 +1,4 @@
-/* Sheet Tracker: tick off problems in "Our sheet" or "My Sheet" (pasted LeetCode links).
+/* Sheet Tracker: tick off problems in "Our sheet" or "My Sheet" (pasted links: LeetCode, GFG, Striver...).
    Uses helpers from app.js: $, api, me, show, setNav, paintTop, openAuth, floatXP, confetti, levelUp;
    and openQuestion from questions.js. */
 
@@ -25,7 +25,7 @@ async function loadSheet() {
   $("addBox").classList.toggle("hidden", SHEET.pick !== "mine");
   $("sheetCredit").textContent = SHEET.pick === "ours"
     ? "Problem titles and links go to LeetCode. Questions on our site are written by us."
-    : "We save only the title and link. Tick it here after you solve it on LeetCode.";
+    : "We save only the title and link. Tick it here after you solve it on that site.";
   $("sheetList").innerHTML = '<p class="muted small">Loading…</p>';
   try {
     SHEET.data = await api(`/api/dsa/sheets/${SHEET.pick}`);
@@ -57,9 +57,8 @@ function matches(it) {
 
 function paintSummary() {
   const d = SHEET.data;
-  $("sheetDone").textContent = `${d.done} of ${d.total} done`;
   $("sheetRevise").textContent = d.revise ? `🔁 ${d.revise} to revise` : "";
-  requestAnimationFrame(() => { $("sheetBar").style.width = (d.total ? d.done / d.total * 100 : 0) + "%"; });
+  paintTracker(d);     // tracker.js: ring, topics, this week, next problem
 }
 
 function paintSheet() {
@@ -85,7 +84,7 @@ function paintSheet() {
   });
   $("sheetEmpty").textContent = shown ? "" : (d.total
     ? "Nothing matches. Try another filter."
-    : (SHEET.pick === "mine" ? "Your sheet is empty. Paste a LeetCode link above to start." : "No problems yet."));
+    : (SHEET.pick === "mine" ? "Your sheet is empty. Paste a problem link above to start." : "No problems yet."));
 }
 
 function smallBtn(text, label) {
@@ -95,7 +94,7 @@ function smallBtn(text, label) {
 }
 
 function sheetRow(it, topic, det) {
-  const li = document.createElement("li"); li.className = "srow " + it.status;
+  const li = document.createElement("li"); li.className = "srow " + it.status; li.dataset.key = it.key;
   const cb = document.createElement("input"); cb.type = "checkbox"; cb.checked = it.status === "done";
   cb.setAttribute("aria-label", `Mark ${it.title} done`);
   if (it.auto) cb.title = "Solved on our site";
@@ -119,7 +118,7 @@ function sheetRow(it, topic, det) {
   }
   if (it.url) {
     const a = document.createElement("a"); a.className = "small sbtn"; a.href = it.url; a.target = "_blank"; a.rel = "noopener noreferrer";
-    a.textContent = "LeetCode ↗"; a.setAttribute("aria-label", `Open ${it.title} on LeetCode`); acts.appendChild(a);
+    const site = siteOf(it.url); a.textContent = site + " ↗"; a.setAttribute("aria-label", `Open ${it.title} on ${site}`); acts.appendChild(a);
   }
   if (SHEET.pick === "mine") {
     const del = smallBtn("✕", `Remove ${it.title}`); del.classList.add("sdel");
@@ -159,7 +158,7 @@ async function setStatus(it, topic, status, el, det) {
   try {
     const r = await api("/api/dsa/progress", { method: "POST", body: JSON.stringify({ key: it.key, status }) });
     me.progress = r.progress; paintTop();
-    const row = [...document.querySelectorAll(".srow input")].find(x => x.getAttribute("aria-label") === `Mark ${it.title} done`) || $("sheetDone");
+    const row = [...document.querySelectorAll(".srow input")].find(x => x.getAttribute("aria-label") === `Mark ${it.title} done`) || $("trkTitle");
     if (r.xp_earned) floatXP(row, r.xp_earned);
     else if (status === "done" && r.capped) floatXP(row, 0, "Saved ✓ (daily tick XP used up)");
     else if (status === "done") floatXP(row, 0, "✓ Done");
@@ -177,6 +176,7 @@ function apply(it, topic, status, auto) {
   const d = SHEET.data, wasDone = it.status === "done", nowDone = status === "done";
   topic.done += nowDone - wasDone; d.done += nowDone - wasDone;
   d.revise += (status === "revise") - (it.status === "revise");
+  if (d.week && d.week.length) { const t = d.week[d.week.length - 1]; t.done = Math.max(0, t.done + nowDone - wasDone); }   // today's bar
   it.status = status; it.auto = auto;
 }
 
@@ -190,16 +190,25 @@ async function removeItem(it, btn) {
   catch (e) { $("sheetEmpty").textContent = e.message; }
 }
 
+/* Short site name for the link button, read from the link itself. */
+const SITE_NAMES = [["leetcode.com", "LeetCode"], ["geeksforgeeks.org", "GFG"], ["takeuforward.org", "Striver"], ["codeforces.com", "Codeforces"],
+  ["codechef.com", "CodeChef"], ["hackerrank.com", "HackerRank"], ["interviewbit.com", "InterviewBit"], ["naukri.com", "Code360"]];
+function siteOf(url) {
+  let h = ""; try { h = new URL(url).hostname; } catch (e) {}
+  const hit = SITE_NAMES.find(([d]) => h === d || h.endsWith("." + d));
+  return hit ? hit[1] : "Open";
+}
+
 async function addLinks() {
   const msg = $("addMsg"), btn = $("addBtn");
-  if (!$("addLinks").value.trim()) { msg.className = "small err"; msg.textContent = "Paste at least one LeetCode link."; return; }
+  if (!$("addLinks").value.trim()) { msg.className = "small err"; msg.textContent = "Paste at least one problem link."; return; }
   btn.disabled = true; msg.className = "small"; msg.textContent = "Adding…";
   try {
     const r = await api("/api/dsa/sheets/mine", { method: "POST", body: JSON.stringify({
       links: $("addLinks").value, topic: $("addTopic").value, difficulty: $("addDiff").value }) });
     const bits = [`✓ Added ${r.added}`];
     if (r.already_there) bits.push(`${r.already_there} already there`);
-    if (r.not_leetcode) bits.push(`${r.not_leetcode} not a LeetCode problem link`);
+    if (r.not_supported) bits.push(`${r.not_supported} skipped (not a problem link we know)`);
     if (r.full) bits.push("your sheet is full");
     msg.className = "small " + (r.added ? "okt" : "muted"); msg.textContent = bits.join(" · ");
     $("addLinks").value = "";

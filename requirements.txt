@@ -2,6 +2,8 @@ fastapi
 uvicorn
 openai
 python-dotenv
+numpy
+fastembed      # small local embedding model for the doubt helper (RAG)
 
 # for tests (python -m pytest)
 pytest
