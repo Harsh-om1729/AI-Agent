@@ -1,0 +1,240 @@
+{
+ "id": "arr-freq-01",
+ "topic": "Arrays & Hashing",
+ "pattern": "Frequency count",
+ "family": "Count and compare",
+ "family_id": "arr-freq-f1",
+ "order_in_family": 1,
+ "title": "Valid Anagram",
+ "difficulty": "Easy",
+ "statement": "Given two strings, decide if they contain exactly the same letters with the same frequencies.",
+ "input_format": "Line 1: string s. Line 2: string t.",
+ "output_format": "Print true if they are anagrams, otherwise false.",
+ "constraints": "1 <= |s|, |t| <= 10^5, strings contain only lowercase English letters.",
+ "examples": [
+  {
+   "input": "cat\nact",
+   "output": "true",
+   "why": "Both strings have one c, one a and one t"
+  },
+  {
+   "input": "dog\ngod",
+   "output": "true",
+   "why": "Both strings have one d, one o and one g"
+  }
+ ],
+ "tests": [
+  {
+   "input": "listen\nsilent",
+   "output": "true"
+  },
+  {
+   "input": "hello\nbillion",
+   "output": "false"
+  },
+  {
+   "input": "aab\naba",
+   "output": "true"
+  },
+  {
+   "input": "abc\nabcd",
+   "output": "false"
+  },
+  {
+   "input": "zzz\nzzz",
+   "output": "true"
+  },
+  {
+   "input": "abcd\nabdc",
+   "output": "true"
+  },
+  {
+   "input": "abcde\nedcba",
+   "output": "true"
+  },
+  {
+   "input": "a\nb",
+   "output": "false"
+  },
+  {
+   "input": "aaabbb\nbbbaaa",
+   "output": "true"
+  }
+ ],
+ "steps": [
+  {
+   "label": "Understand the question",
+   "question": "What must be compared between the two strings?",
+   "options": [
+    "Their lengths only",
+    "Exact characters and their counts",
+    "First characters only"
+   ],
+   "answer": 1,
+   "hint": "Anagrams have the same multiset of letters.",
+   "wrong": "Only length matters, but different letters can give same length.",
+   "explain": "We need both letters and how many times each appears."
+  },
+  {
+   "label": "Think of the simplest idea",
+   "question": "Which structure can store how many times each letter appears?",
+   "options": [
+    "A list of size 26",
+    "A single integer",
+    "A stack"
+   ],
+   "answer": 0,
+   "hint": "There are only 26 possible lowercase letters.",
+   "wrong": "A stack cannot count frequencies.",
+   "explain": "An array indexed by letter gives O(1) updates."
+  },
+  {
+   "label": "Check the cost",
+   "question": "What is the time complexity of counting letters in both strings?",
+   "options": [
+    "O(n^2)",
+    "O(n)",
+    "O(log n)"
+   ],
+   "answer": 1,
+   "hint": "You scan each string once.",
+   "wrong": "Nested loops would be O(n^2).",
+   "explain": "Linear scan gives O(|s|+|t|)."
+  },
+  {
+   "label": "Find the key insight",
+   "question": "When processing the second string, what early exit can we use?",
+   "options": [
+    "Stop if a count becomes negative",
+    "Stop after half the string",
+    "Never stop early"
+   ],
+   "answer": 0,
+   "hint": "A negative count means a letter appears more times in t.",
+   "wrong": "Stopping early without a reason may give wrong answer.",
+   "explain": "Negative count proves they are not anagrams."
+  },
+  {
+   "label": "Pick the right tool",
+   "question": "Which final check tells us the strings are anagrams?",
+   "options": [
+    "All counts are zero",
+    "All counts are positive",
+    "All counts are negative"
+   ],
+   "answer": 0,
+   "hint": "If every letter matched, nothing remains.",
+   "wrong": "Positive counts mean extra letters in s.",
+   "explain": "Zero for every slot confirms perfect match."
+  }
+ ],
+ "trace": {
+  "intro": "Run the algorithm on s = \"cat\", t = \"act\".",
+  "turns": [
+   {
+    "state": "cnt after scanning s: {'c':1,'a':1,'t':1}",
+    "question": "What is the count after the first string?",
+    "options": [
+     "{'c':1,'a':1,'t':1}",
+     "{'c':0,'a':0,'t':0}",
+     "{'c':1,'a':0,'t':0}"
+    ],
+    "answer": 0,
+    "hint": "Each character of s increments its slot.",
+    "explain": "All three letters appear once."
+   },
+   {
+    "state": "cnt after processing 'a' from t: {'c':1,'t':1}",
+    "question": "What happens after reading the first character of t?",
+    "options": [
+     "{'c':1,'t':1}",
+     "{'c':1,'a':1,'t':1}",
+     "{'c':0,'a':0,'t':0}"
+    ],
+    "answer": 0,
+    "hint": "Decrement the slot of the current character.",
+    "explain": "The count of 'a' becomes zero and is omitted."
+   },
+   {
+    "state": "cnt after processing 'c' from t: {'t':1}",
+    "question": "State after the second character of t.",
+    "options": [
+     "{'t':1}",
+     "{'c':0,'t':1}",
+     "{'c':1,'t':1}"
+    ],
+    "answer": 0,
+    "hint": "Again decrement the matching slot.",
+    "explain": "'c' count drops to zero."
+   },
+   {
+    "state": "cnt after processing 't' from t: {}",
+    "question": "Final state after the whole second string.",
+    "options": [
+     "{}",
+     "{'t':0}",
+     "{'c':0,'a':0,'t':0}"
+    ],
+    "answer": 0,
+    "hint": "All counts should be zero for an anagram.",
+    "explain": "Every slot returned to zero, so strings match."
+   }
+  ]
+ },
+ "blanks": {
+  "items": [
+   {
+    "options": [
+     "cnt = [0]*26",
+     "cnt = {}",
+     "cnt = [1]*26"
+    ],
+    "answer": 0,
+    "hint": "Create an array for 26 letters."
+   },
+   {
+    "options": [
+     "idx = ord(ch) - ord('a')",
+     "idx = ch",
+     "idx = int(ch)"
+    ],
+    "answer": 0,
+    "hint": "Map a letter to 0‑25."
+   },
+   {
+    "options": [
+     "if cnt[idx] < 0: return False",
+     "if cnt[idx] == 0: continue",
+     "if cnt[idx] > 0: break"
+    ],
+    "answer": 0,
+    "hint": "Negative means t has extra of that letter."
+   }
+  ],
+  "code": "def is_anagram(s: str, t: str) -> bool:\n    if len(s) != len(t):\n        return False\n    [[1]]\n    for ch in s:\n        cnt[ord(ch) - ord('a')] += 1\n    for ch in t:\n        [[2]]\n        cnt[idx] -= 1\n        [[3]]\n    return True\n\nimport sys\ns = sys.stdin.readline().strip()\nt = sys.stdin.readline().strip()\nprint(str(is_anagram(s, t)).lower())"
+ },
+ "solution": {
+  "code": "def is_anagram(s: str, t: str) -> bool:\n    if len(s) != len(t):\n        return False\n    cnt = [0]*26\n    for ch in s:\n        cnt[ord(ch) - ord('a')] += 1\n    for ch in t:\n        idx = ord(ch) - ord('a')\n        cnt[idx] -= 1\n        if cnt[idx] < 0: return False\n    return True\n\nimport sys\ns = sys.stdin.readline().strip()\nt = sys.stdin.readline().strip()\nprint(str(is_anagram(s, t)).lower())",
+  "time": "O(n)",
+  "space": "O(1)",
+  "dry_run": "s='cat', t='act' -> cnt after s = [1,1,1,...]; after t all slots back to 0, returns true."
+ },
+ "brute_code": "def is_anagram_brutal(s, t):\n    if len(s) != len(t):\n        return False\n    return sorted(s) == sorted(t)\n\nimport sys\ns = sys.stdin.readline().strip()\nt = sys.stdin.readline().strip()\nprint(str(is_anagram_brutal(s, t)).lower())",
+ "key_points": [
+  "Use a fixed size array of 26 for lowercase letters",
+  "First count characters of the first string",
+  "Then decrement while scanning the second string",
+  "Early exit when a count goes negative",
+  "Overall O(n) time and O(1) extra space"
+ ],
+ "practice_links": [
+  {
+   "site": "LeetCode",
+   "url": "https://leetcode.com/problems/valid-anagram/",
+   "label": "Practise similar on LeetCode"
+  }
+ ],
+ "made_by": "groq",
+ "checked": true,
+ "updated_at": "2026-11-10"
+}
