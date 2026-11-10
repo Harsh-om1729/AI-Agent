@@ -124,14 +124,17 @@
           <option value="mine">My Sheet (your links)</option>
         </select>
       </div>
-      <div class="sheetsum">
-        <div class="row between"><b id="sheetDone">0 of 0 done</b><span class="muted small" id="sheetRevise"></span></div>
-        <div class="pbar big"><i id="sheetBar"></i></div>
+      <div class="tracker" id="tracker">
+        <div class="row between"><b id="trkTitle">DSA Progress</b><span class="muted small" id="sheetRevise"></span></div>
+        <div id="trkBody"></div>
+        <div class="trkdots" id="trkDots"></div>
+        <div id="trkNext"></div>
       </div>
 
       <div class="addbox hidden" id="addBox">
-        <label class="label" for="addLinks">➕ Paste LeetCode links (one or many)</label>
+        <label class="label" for="addLinks">➕ Paste problem links (one or many)</label>
         <textarea id="addLinks" rows="2" placeholder="https://leetcode.com/problems/two-sum/"></textarea>
+        <p class="muted small" style="margin:4px 0 8px">Works with LeetCode, GeeksforGeeks, Striver (takeuforward), Codeforces, CodeChef, HackerRank, InterviewBit, Code360.</p>
         <div class="row" style="margin-top:8px">
           <select id="addTopic" aria-label="Topic"></select>
           <select id="addDiff" aria-label="Difficulty">
@@ -195,6 +198,13 @@
       <p class="err" id="stepErr"></p>
     </div>
     <div id="finishArea" class="hidden"></div>
+    <div class="doubt hidden" id="doubtBox">
+      <form class="doubtrow" id="doubtForm">
+        <input id="doubtIn" maxlength="300" autocomplete="off" placeholder="🤔 Stuck? Ask a doubt" aria-label="Ask a doubt about this question">
+        <button class="primary" id="doubtBtn" type="submit">Ask</button>
+      </form>
+      <div id="doubtOut" aria-live="polite"></div>
+    </div>
     <div class="links" id="qLinks"></div>
     <p class="muted small" id="provider" style="margin:10px 0 0"></p>
   </section>
@@ -221,8 +231,23 @@
       <p class="label">Input (stdin)</p>
       <textarea id="stdin" class="mono" spellcheck="false" aria-label="Input"></textarea>
       <input id="predict" class="mono" placeholder="🧠 Predict first: what will it print? (optional)" aria-label="Your prediction" style="margin-bottom:10px">
-      <div class="row"><button class="primary" id="runBtn">▶ Run</button><button class="hidden" id="runTestsBtn">🧪 Run examples</button><button class="primary hidden" id="submitBtn">🚀 Submit</button><span class="muted small" id="runsLeft"></span></div>
+      <div class="row"><button class="primary" id="runBtn">▶ Run</button><button class="hidden" id="runTestsBtn">🧪 Run examples</button><button class="primary hidden" id="submitBtn">🚀 Submit</button><button id="dryBtn">🔍 Dry run</button><button class="hidden" id="teachBtn">👩‍🏫 Teacher feedback</button><span class="muted small" id="runsLeft"></span></div>
+      <div id="dryOut" class="hidden">
+        <div class="row between"><b id="dryCount"></b><button class="link small" id="dryClose">✕ Close dry run</button></div>
+        <input type="range" id="drySlider" min="0" max="0" value="0" aria-label="Go to a step">
+        <pre class="drycode" id="dryCode" aria-label="Your code, the current line is marked"></pre>
+        <p class="drysay" id="drySay" aria-live="polite"></p>
+        <div class="row vbtns">
+          <button id="dryPrev">← Back</button>
+          <button class="primary" id="dryNext">Next →</button>
+          <button id="dryFirst" title="Go to the first step">↺</button>
+        </div>
+        <div id="dryVars"></div>
+        <div id="dryCalls"></div>
+        <div id="dryPrint"></div>
+      </div>
       <div id="runOut" aria-live="polite"></div>
+      <div id="teachOut" aria-live="polite"></div>
     </div>
     <div id="drawPane" class="hidden">
       <p class="muted small" style="margin:0 0 8px">Draw the array, pointers or tree. It saves by itself.</p>
@@ -263,6 +288,8 @@
 <script src="/static/home.js"></script>
 <script src="/static/questions.js"></script>
 <script src="/static/sheets.js"></script>
+<script src="/static/tracker.js"></script>
+<script src="/static/dryrun.js"></script>
 <script src="/static/notes.js"></script>
 </body>
 </html>

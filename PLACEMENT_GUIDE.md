@@ -328,7 +328,7 @@ app/
 └── routers/             auth.py, dsa.py, deps.py
 web/                     index.html
 data/                    sample_two_sum.json, app.db; syllabus.json + questions/*.json in Week 2
-scripts/                 pregenerate.py, seed_db.py (Week 2)
+scripts/                 pregenerate.py, seed_db.py (Week 2), build_index.py (doubt helper)
 tests/
 ```
 

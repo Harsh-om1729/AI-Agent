@@ -3,6 +3,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 from app.main import app
+from app.services import xp
 from app.services import sheets
 
 SIGNUP = {"name": "Ravi", "email": "ravi@example.com", "password": "secret123"}
@@ -63,7 +64,7 @@ def test_my_sheet_from_pasted_links(client):
     text = ("https://leetcode.com/problems/two-sum/\nhttps://leetcode.com/problems/two-sum/description/ "
             "https://leetcode.com/problems/valid-parentheses/ https://example.com/x")
     r = client.post("/api/dsa/sheets/mine", json={"links": text, "topic": "Stack", "difficulty": "Easy"}).json()
-    assert r == {"added": 2, "already_there": 1, "not_leetcode": 1, "full": False}
+    assert r == {"added": 2, "already_there": 1, "not_supported": 1, "full": False}
     again = client.post("/api/dsa/sheets/mine", json={"links": "https://leetcode.com/problems/two-sum", "topic": "Stack"}).json()
     assert again["added"] == 0 and again["already_there"] == 1
     assert client.post("/api/dsa/sheets/mine", json={"links": "no links here", "topic": "Stack"}).status_code == 400
@@ -89,3 +90,53 @@ def test_remove_from_my_sheet(client):
     item = client.get("/api/dsa/sheets/mine").json()["topics"][0]["items"][0]
     assert client.delete(f"/api/dsa/sheets/mine/{item['id']}").json() == {"ok": True}
     assert client.get("/api/dsa/sheets/mine").json()["total"] == 0
+
+
+def test_links_from_other_sites_make_titles_without_fetching():
+    ok = {
+        "https://www.geeksforgeeks.org/problems/key-pair5616/1": ("https://www.geeksforgeeks.org/problems/key-pair5616/1/", "Key Pair"),
+        "https://practice.geeksforgeeks.org/problems/two-sum-1587115620/1?page=1": ("https://practice.geeksforgeeks.org/problems/two-sum-1587115620/1/", "Two Sum"),
+        "https://takeuforward.org/data-structure/kadanes-algorithm-maximum-subarray-sum-in-an-array/":
+            ("https://takeuforward.org/data-structure/kadanes-algorithm-maximum-subarray-sum-in-an-array/", "Kadanes Algorithm Maximum Subarray Sum In An Array"),
+        "https://takeuforward.org/plus/dsa/problems/two-sum": ("https://takeuforward.org/plus/dsa/problems/two-sum/", "Two Sum"),
+        "https://codeforces.com/problemset/problem/1520/d": ("https://codeforces.com/problemset/problem/1520/D", "Codeforces 1520D"),
+        "https://codeforces.com/contest/4/problem/A": ("https://codeforces.com/problemset/problem/4/A", "Codeforces 4A"),
+        "https://www.codechef.com/problems/flow001": ("https://www.codechef.com/problems/flow001/", "CodeChef FLOW001"),
+        "https://www.hackerrank.com/challenges/2d-array/problem": ("https://www.hackerrank.com/challenges/2d-array/", "2d Array"),
+        "https://www.interviewbit.com/problems/max-sum-contiguous-subarray/": ("https://www.interviewbit.com/problems/max-sum-contiguous-subarray/", "Max Sum Contiguous Subarray"),
+        "https://www.naukri.com/code360/problems/two-sum_839653": ("https://www.naukri.com/code360/problems/two-sum_839653/", "Two Sum"),
+        "https://leetcode.com/problems/two-sum/": ("https://leetcode.com/problems/two-sum/", "Two Sum"),
+    }
+    for link, want in ok.items():
+        assert sheets.parse_link(link) == want, link
+    for bad in ("https://takeuforward.org/", "https://takeuforward.org/dsa", "https://www.geeksforgeeks.org/courses",
+                "https://codeforces.com/blog/entry/1", "https://geeksforgeeks.org.evil.com/problems/x/1",
+                "https://evil.com/problems/two-sum/", "javascript:alert(1)", "https://www.geeksforgeeks.org/problems/<script>/1"):
+        assert sheets.parse_link(bad) is None, bad
+    assert sheets.site_name("https://takeuforward.org/data-structure/x/") == "Striver (takeUforward)"
+    assert sheets.site_name("https://leetcode.com/problems/x/") == "LeetCode"
+
+
+def test_my_sheet_accepts_gfg_and_striver_links(client):
+    client.post("/api/auth/signup", json=SIGNUP)
+    text = ("https://www.geeksforgeeks.org/problems/key-pair5616/1 "
+            "https://takeuforward.org/data-structure/kadanes-algorithm-maximum-subarray-sum-in-an-array/ https://example.com/x")
+    r = client.post("/api/dsa/sheets/mine", json={"links": text, "topic": "Arrays & Hashing"}).json()
+    assert r == {"added": 2, "already_there": 0, "not_supported": 1, "full": False}
+    titles = {i["title"] for t in client.get("/api/dsa/sheets/mine").json()["topics"] for i in t["items"]}
+    assert titles == {"Key Pair", "Kadanes Algorithm Maximum Subarray Sum In An Array"}
+
+
+def test_week_chart_counts_ticks_per_day(client):
+    client.post("/api/auth/signup", json=SIGNUP)
+    week = client.get("/api/dsa/sheets/ours").json()["week"]
+    assert len(week) == 7 and sum(d["done"] for d in week) == 0 and week[-1]["day"] == xp.today().isoformat()
+    first = client.get("/api/dsa/sheets/ours").json()["topics"][0]["items"]
+    client.post("/api/dsa/progress", json={"key": first[0]["key"], "status": "done"})
+    client.post("/api/dsa/progress", json={"key": first[1]["key"], "status": "revise"})     # revise is not "done"
+    assert client.get("/api/dsa/sheets/ours").json()["week"][-1]["done"] == 1
+    client.post("/api/dsa/sheets/mine", json={"links": "https://leetcode.com/problems/two-sum/", "topic": "Other"})
+    mine = client.get("/api/dsa/sheets/mine").json()
+    client.post("/api/dsa/progress", json={"key": mine["topics"][0]["items"][0]["key"], "status": "done"})
+    assert client.get("/api/dsa/sheets/mine").json()["week"][-1]["done"] == 1
+    assert client.get("/api/dsa/sheets/ours").json()["week"][-1]["done"] == 1                # sheets are counted apart

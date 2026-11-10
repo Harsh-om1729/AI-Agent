@@ -41,7 +41,7 @@ def add_links(body: LinksIn, user: dict = Depends(require_user)):
     with get_db() as db:
         result = sheets.add_links(db, user["id"], body.links, body.topic.strip(), body.difficulty)
     if not result["added"] and not result["already_there"]:
-        raise HTTPException(status_code=400, detail="No LeetCode problem links found. Paste links like https://leetcode.com/problems/two-sum/")
+        raise HTTPException(status_code=400, detail="No problem links found. Paste links from LeetCode, GeeksforGeeks, Striver (takeuforward), Codeforces, CodeChef, HackerRank, InterviewBit or Code360.")
     return result
 
 

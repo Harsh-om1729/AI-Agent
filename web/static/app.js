@@ -480,6 +480,8 @@ async function submitAuth(e) {
       $("againBtn").textContent = "Next problem →"; $("againBtn").onclick = () => { goDsa(); $("problem").focus(); };
       await saveAttempt(p);
     } else if (authReturn === "work") { show("practiceCard"); work.loaded = true; scheduleSave(); runHint(); }
+    else if (authReturn === "doubt") { show("practiceCard"); askDoubt(); }
+    else if (authReturn === "teach") { show("practiceCard"); work.loaded = true; scheduleSave(); askTeacher(); }   // questions.js: ask the doubt they typed
     else route();
   } catch (err) { $("authErr").textContent = err.message; }
   finally { $("authBtn").disabled = false; }
@@ -513,7 +515,7 @@ $("hintBtn").onclick = showHint; $("nextBtn").onclick = nextStep;
 $("signupTop").onclick = () => openAuth("signup", "home"); $("topLogin").onclick = () => openAuth("login", "home");
 $("tabSignup").onclick = () => setAuthMode("signup"); $("tabLogin").onclick = () => setAuthMode("login");
 $("authForm").onsubmit = submitAuth;
-$("authBack").onclick = () => { if ((pending && authReturn === "save") || authReturn === "work") show("practiceCard"); else route(); };
+$("authBack").onclick = () => { if ((pending && authReturn === "save") || ["work", "doubt", "teach"].includes(authReturn)) show("practiceCard"); else route(); };
 $("logoutBtn").onclick = $("logoutBtn2").onclick = async () => { try { await api("/api/auth/logout", { method: "POST" }); } catch (e) {} me = null; goHome(); };
 
 document.querySelectorAll("[data-page]").forEach(a => a.onclick = (e) => { e.preventDefault(); a.dataset.page === "dsa" ? goDsa() : goHome(); window.scrollTo({ top: 0 }); });
