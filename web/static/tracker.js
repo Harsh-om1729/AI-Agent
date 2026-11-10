@@ -4,7 +4,7 @@
 
 const TRK = { slide: 0, drawn: false };
 const TRK_SLIDES = ["By level", "By topic", "This week"];
-const LEVELS = [["Easy", "var(--ok)"], ["Medium", "var(--xp)"], ["Hard", "var(--no)"], ["", "var(--muted)"]];
+const LEVELS = [["Easy", "var(--ok)"], ["Medium", "var(--gold)"], ["Hard", "var(--no)"], ["", "var(--muted)"]];
 const SVGNS = "http://www.w3.org/2000/svg";
 
 function trkEl(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }

@@ -9,8 +9,7 @@ function isDark() {
 function applyTheme() {
   const btn = document.getElementById("themeBtn");
   if (btn) btn.textContent = isDark() ? "☀️" : "🌙";
-  // The code editor and the drawing board have their own themes.
-  if (typeof editor !== "undefined" && editor) editor.setOption("theme", isDark() ? "material-darker" : "default");
+  // The code editor follows our paper colours by itself (app.css). The drawing board has its own theme.
   if (typeof drawRoot !== "undefined" && drawRoot && typeof mountDraw === "function") mountDraw();
 }
 

@@ -9,12 +9,19 @@
   try { const t = localStorage.getItem("theme"); if (t === "dark" || t === "light") document.documentElement.dataset.theme = t; } catch (e) {}
 </script>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.css">
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/theme/material-darker.min.css">
+<link rel="icon" type="image/svg+xml" href="/static/icon.svg">
+<link rel="preload" href="/static/fonts/KevinSans-Regular.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/static/fonts/KevinSans-Bold.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/static/app.css">
 </head>
 <body>
+<!-- The "pen": these two filters make straight outlines a little wobbly, like a hand-drawn line. -->
+<svg class="inkdefs" aria-hidden="true" focusable="false">
+  <filter id="ink"><feTurbulence type="fractalNoise" baseFrequency="0.022" numOctaves="2" seed="4" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.4" xChannelSelector="R" yChannelSelector="G"/></filter>
+  <filter id="ink2"><feTurbulence type="fractalNoise" baseFrequency="0.018" numOctaves="1" seed="11" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2" xChannelSelector="G" yChannelSelector="R"/></filter>
+</svg>
 <header class="top"><div class="in">
-  <span class="brand">🎯 <span class="brand-name">Placement Guide</span></span>
+  <span class="brand"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="7" y="3.5" width="20" height="25" rx="2.5" fill="#fbf8f1" stroke="#2a2420" stroke-width="2"/><path d="M12.5 10h10" stroke="#df6b3c" stroke-width="3" stroke-linecap="round"/><path d="M12.5 15.5h10M12.5 20h10M12.5 24.2h6" stroke="#8fb0d4" stroke-width="1.6" stroke-linecap="round"/><g fill="#fbf8f1" stroke="#2a2420" stroke-width="1.6"><circle cx="7" cy="9" r="2"/><circle cx="7" cy="16" r="2"/><circle cx="7" cy="23" r="2"/></g></svg><span class="brand-name">Placement Guide</span></span>
   <nav class="topnav" aria-label="Main">
     <a href="#home" data-page="home">Home</a>
     <a href="#dsa" data-page="dsa">DSA</a>
@@ -33,8 +40,8 @@
 
   <!-- HOME: logged out -->
   <section id="homeOut" class="hidden">
-    <div class="card hero">
-      <h1>Crack DSA one small step at a time.</h1>
+    <div class="card hero taped">
+      <h1>Crack DSA <mark>one small step</mark> at a time.</h1>
       <p class="sub">Answer 5 quick questions. You build the solution yourself; the AI only guides.</p>
       <div class="steps-preview"><span>1 Understand</span><span>2 Simple idea</span><span>3 Cost</span><span>4 Key insight</span><span>5 Right tool</span></div>
       <div class="row" style="margin-top:18px">
@@ -44,7 +51,7 @@
       <p class="muted small" style="margin:10px 0 0">No login needed to try. Earn XP on every step.</p>
     </div>
     <!-- a real mini question: the visitor does something in the first 10 seconds -->
-    <div class="card tryit" id="tryCard">
+    <div class="card tryit taped" id="tryCard">
       <p class="label">Try one step right now</p>
       <div class="mem"><div class="label">nums = [2, 7, 11, 15] · target = 9</div>i = 0, x = 2</div>
       <p class="question">Which number do we need to find?</p>
@@ -52,9 +59,9 @@
       <div class="fb" id="tryFb" aria-live="polite"></div>
     </div>
     <div class="features">
-      <div class="card"><b>🧭 Guided steps</b><p class="muted small">5 small questions build the idea. Hints, never answers.</p></div>
-      <div class="card"><b>💻 Code &amp; Submit</b><p class="muted small">Write code in the browser. Hidden tests tell you if it's right.</p></div>
-      <div class="card"><b>🔥 Streaks &amp; XP</b><p class="muted small">Daily mission, levels and a streak to keep you coming back.</p></div>
+      <div class="card taped"><b>🧭 Guided steps</b><p class="muted small">5 small questions build the idea. Hints, never answers.</p></div>
+      <div class="card taped"><b>💻 Code &amp; Submit</b><p class="muted small">Write code in the browser. Hidden tests tell you if it's right.</p></div>
+      <div class="card taped"><b>🔥 Streaks &amp; XP</b><p class="muted small">Daily mission, levels and a streak to keep you coming back.</p></div>
     </div>
   </section>
 
@@ -212,7 +219,7 @@
   <!-- CODE + DRAW: the student's own workspace for this problem -->
   <section class="card hidden" id="workCard">
     <div class="row between" style="margin-bottom:10px">
-      <div class="tabs" role="tablist" style="margin:0;flex:1;max-width:400px">
+      <div class="tabs" role="tablist" style="margin:0;flex:1;max-width:420px">
         <button role="tab" id="wtCode" aria-selected="true">💻 Code</button>
         <button role="tab" id="wtDraw" aria-selected="false">✏️ Draw</button>
         <button role="tab" id="wtNotes" aria-selected="false">📝 Notes</button>
@@ -231,7 +238,7 @@
       <p class="label">Input (stdin)</p>
       <textarea id="stdin" class="mono" spellcheck="false" aria-label="Input"></textarea>
       <input id="predict" class="mono" placeholder="🧠 Predict first: what will it print? (optional)" aria-label="Your prediction" style="margin-bottom:10px">
-      <div class="row"><button class="primary" id="runBtn">▶ Run</button><button class="hidden" id="runTestsBtn">🧪 Run examples</button><button class="primary hidden" id="submitBtn">🚀 Submit</button><button id="dryBtn">🔍 Dry run</button><button class="hidden" id="teachBtn">👩‍🏫 Teacher feedback</button><span class="muted small" id="runsLeft"></span></div>
+      <div class="runbtns"><button class="primary" id="runBtn">▶ Run</button><button class="hidden" id="runTestsBtn">🧪 Run examples</button><button class="primary hidden" id="submitBtn">🚀 Submit</button><button id="dryBtn">🔍 Dry run</button><button class="hidden" id="teachBtn">👩‍🏫 Teacher feedback</button><span class="muted small" id="runsLeft"></span></div>
       <div id="dryOut" class="hidden">
         <div class="row between"><b id="dryCount"></b><button class="link small" id="dryClose">✕ Close dry run</button></div>
         <input type="range" id="drySlider" min="0" max="0" value="0" aria-label="Go to a step">
@@ -273,8 +280,8 @@
 </main>
 
 <nav class="bottomnav" aria-label="Main">
-  <a href="#home" data-page="home"><span>🏠</span>Home</a>
-  <a href="#dsa" data-page="dsa"><span>🧩</span>DSA</a>
+  <a href="#home" data-page="home"><span>🏠</span><b>Home</b></a>
+  <a href="#dsa" data-page="dsa"><span>🧩</span><b>DSA</b></a>
 </nav>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.js"></script>

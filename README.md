@@ -65,7 +65,8 @@ python -m pytest
 | `app/routers/code.py` | `/api/code/run` (daily limit per student), save/load code + drawing per problem |
 | `app/services/home.py`, `app/routers/home.py` | Home: progress report, today's mission, time tracking, vote |
 | `web/index.html` | Page shell: nav (Home / DSA; bottom bar on phones), all sections |
-| `web/static/app.css` | All styles. Light + dark colors are tokens at the top |
+| `web/static/app.css` | All styles: the "paper and pen" look (borrowed from Looseleaf, MIT). Light + night colors are tokens at the top |
+| `web/static/fonts/` | Kevin Sans (hand font) and IBM Plex Mono (code font), with their licences |
 | `web/static/app.js` | Guided steps, thinking games, code editor + Run, Excalidraw board, login |
 | `web/static/home.js` | Home page: mission, progress chart, vote, time tracking |
 | `web/static/questions.js` | DSA page: our questions map, Run examples / Submit hidden tests, "Ask a doubt" box, Teacher feedback card |

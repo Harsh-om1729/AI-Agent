@@ -104,7 +104,9 @@ function paintChart(days) {
     requestAnimationFrame(() => { fill.style.height = (d.minutes / max * 100) + "%"; });
     const tipShow = () => {
       tip.textContent = `${isToday ? "Today" : d.label} · ${d.minutes} min · ${d.solved} solved`;
-      tip.style.left = (col.offsetLeft + col.offsetWidth / 2) + "px"; tip.classList.remove("hidden");
+      tip.classList.remove("hidden");
+      const half = tip.offsetWidth / 2, mid = col.offsetLeft + col.offsetWidth / 2;
+      tip.style.left = Math.max(half, Math.min(mid, box.clientWidth - half)) + "px";
     };
     col.onmouseenter = tipShow; col.onfocus = tipShow; col.onclick = tipShow;
     col.onmouseleave = () => tip.classList.add("hidden"); col.onblur = () => tip.classList.add("hidden");

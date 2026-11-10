@@ -132,7 +132,7 @@ function render() {
 
 function floatXP(el, n, text, cls) {
   const r = el.getBoundingClientRect(), f = document.createElement("div");
-  f.className = "float" + (cls ? " " + cls : ""); f.textContent = text || "+" + n + " XP"; f.style.left = (r.right - 110) + "px"; f.style.top = (r.top) + "px";
+  f.className = "float" + (cls ? " " + cls : ""); f.textContent = text || "+" + n + " XP"; f.style.left = Math.max(8, Math.min(r.right - 110, innerWidth - 170)) + "px"; f.style.top = Math.max(8, r.top) + "px";
   document.body.appendChild(f); setTimeout(() => f.remove(), 950);
 }
 
@@ -278,14 +278,15 @@ async function saveAttempt(body) {
 function countUp(el, n) { const t0 = performance.now(), d = 700; const tick = (t) => { const k = Math.min(1, (t - t0) / d); el.textContent = "+" + Math.round(n * (1 - Math.pow(1 - k, 3))); if (k < 1) requestAnimationFrame(tick); }; requestAnimationFrame(tick); }
 function confetti(n) {
   if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-  const cols = ["#2f6fd6", "#c77700", "#23803a", "#e8590c", "#7a5cd6"];
-  for (let i = 0; i < n; i++) { const c = document.createElement("div"); c.className = "confetti"; c.style.left = Math.random() * 100 + "vw"; c.style.background = cols[i % 5]; c.style.animationDuration = (1.4 + Math.random() * 1.4) + "s"; c.style.animationDelay = Math.random() * .3 + "s"; document.body.appendChild(c); setTimeout(() => c.remove(), 3200); }
+  const cols = ["#e8483a", "#f59a2f", "#fbd63a", "#5db85c", "#4aa8e8", "#8f6fd6"];   // paper bits
+  for (let i = 0; i < n; i++) { const c = document.createElement("div"); c.className = "confetti"; c.style.left = Math.random() * 100 + "vw"; c.style.background = cols[i % cols.length]; c.style.animationDuration = (1.4 + Math.random() * 1.4) + "s"; c.style.animationDelay = Math.random() * .3 + "s"; document.body.appendChild(c); setTimeout(() => c.remove(), 3200); }
 }
 function levelUp(level) {
   confetti(80);
   const o = document.createElement("div"); o.className = "overlay";
   o.innerHTML = `<div class="levelup" role="dialog" aria-modal="true"><div class="label">Level up!</div><div class="n">${level}</div><p>You reached <b>Level ${level}</b>. Keep going.</p><button class="primary">Continue</button></div>`;
   document.body.appendChild(o); const b = o.querySelector("button"); b.focus(); b.onclick = () => o.remove(); o.onclick = (e) => { if (e.target === o) o.remove(); };
+  o.onkeydown = (e) => { if (e.key === "Escape") o.remove(); };
 }
 
 /* ---------- code + draw workspace ---------- */
@@ -304,8 +305,7 @@ let drawing = { elements: [] }, drawDirty = false, drawRoot = null, drawLoading 
 function initEditor() {
   if (editor || !window.CodeMirror) return;  // no CDN? the plain textarea still works
   editor = CodeMirror.fromTextArea($("codeArea"), {
-    theme: isDark() ? "material-darker" : "default",
-    lineNumbers: true, indentUnit: 4, tabSize: 4, matchBrackets: true, autoCloseBrackets: true, mode: "python",
+        lineNumbers: true, indentUnit: 4, tabSize: 4, matchBrackets: true, autoCloseBrackets: true, mode: "python",
     extraKeys: { Tab: (cm) => cm.somethingSelected() ? cm.indentSelection("add") : cm.replaceSelection("    ") },
   });
   editor.on("change", () => { if (!mute) scheduleSave(); });
@@ -446,7 +446,7 @@ function mountDraw() {
   drawSig = sigOf(drawing.elements);
   drawRoot.render(React.createElement(ExcalidrawLib.Excalidraw, {
     key: work.key,                               // new problem -> fresh board
-    initialData: { elements: drawing.elements, appState: { viewBackgroundColor: "#ffffff" }, scrollToContent: true },
+    initialData: { elements: drawing.elements, appState: { viewBackgroundColor: "#fbf8f1" }, scrollToContent: true },
     onChange: (els) => {
       const live = els.filter(e => !e.isDeleted).map(e => ({ ...e }));
       const sig = sigOf(live); if (sig === drawSig) return;   // only pointer moves, nothing drawn
