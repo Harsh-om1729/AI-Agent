@@ -96,6 +96,7 @@ async function runTests(kind) {
   try {
     const r = await api(`/api/dsa/${kind}/${data.question_id}`, { method: "POST", body: JSON.stringify({ language: "python", code: getCode() }) });
     const ok = r.status === "Accepted";
+    if (ok && kind === "submit") data.done_now = true;   // unlocks key points in Notes
     const st = document.createElement("div"); st.className = "runstat " + (ok ? "ok" : "no");
     st.textContent = kind === "submit"
       ? (ok ? `✅ Accepted! All ${r.total} hidden tests passed` : `✗ ${r.status}: ${r.passed} of ${r.total} hidden tests passed`)

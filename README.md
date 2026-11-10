@@ -65,6 +65,10 @@ python -m pytest
 | `web/static/home.js` | Home page: mission, progress chart, vote, time tracking |
 | `web/static/questions.js` | DSA page: our questions map, Run examples / Submit hidden tests |
 | `app/services/bank.py`, `app/routers/questions.py` | Question bank API: map, question, run, submit (+20 XP first Accepted) |
+| `web/static/sheets.js` | Sheet tracker: Our sheet / My Sheet, tick Done / Revise, notes, filters, search |
+| `web/static/notes.js` | Notes tab (key points + my notes), "remember your note?" prompt, recall quiz card |
+| `app/services/notes.py`, `app/services/revision.py`, `app/routers/notes.py` | Notes API `/api/dsa/notes`, recall quiz `/api/dsa/quiz` with spaced boxes (1-3-7-15-30 days) |
+| `app/services/sheets.py`, `app/routers/sheets.py` | Sheet API: `/api/dsa/sheets/{ours,mine}`, add pasted LeetCode links, `/api/dsa/progress` (+5 XP first Done, max 10/day) |
 | `app/services/judge.py` | Runs a student's Python on all tests in ONE Judge0 run |
 | `app/services/verify.py` | Content pipeline only: runs OUR reference code to prove test answers |
 | `scripts/` | `pregenerate.py`, `fetch_codeforces.py`, `seed_db.py` |

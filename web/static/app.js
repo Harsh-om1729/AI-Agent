@@ -15,7 +15,11 @@ async function api(path, opts = {}) {
 }
 const show = (...ids) => {
   if (ids.includes("practiceCard")) ids.push("workCard");   // code + draw always sit under the problem
-  ["homeOut", "homePage", "dsaPage", "practiceCard", "workCard", "authCard"].forEach(id => $(id).classList.toggle("hidden", !ids.includes(id)));
+  ["homeOut", "homePage", "dsaPage", "sheetPage", "practiceCard", "workCard", "authCard"].forEach(id => $(id).classList.toggle("hidden", !ids.includes(id)));
+  // "Questions | Sheet tracker" tabs sit on top of both DSA views
+  const tab = ids.includes("sheetPage") ? "sheet" : ids.includes("dsaPage") ? "dsa" : null;
+  $("dsaTabs").classList.toggle("hidden", !tab);
+  $("tabBank").setAttribute("aria-selected", tab === "dsa"); $("tabSheet").setAttribute("aria-selected", tab === "sheet");
   // The page layout (wide grids on laptops) depends on which view is open.
   document.body.dataset.view = ids.includes("practiceCard") ? "practice" : ids[0];
 };
@@ -24,10 +28,10 @@ const show = (...ids) => {
 let page = "home";
 function setNav(p) {
   page = p;
-  document.querySelectorAll("[data-page]").forEach(a => a.classList.toggle("on", a.dataset.page === p));
+  document.querySelectorAll("[data-page]").forEach(a => a.classList.toggle("on", a.dataset.page === (p === "sheet" ? "dsa" : p)));
   if (location.hash !== "#" + p) history.replaceState(null, "", "#" + p);
 }
-function route() { (location.hash === "#dsa" ? goDsa : goHome)(); }
+function route() { ({ "#dsa": goDsa, "#sheet": goSheet }[location.hash] || goHome)(); }
 
 /* ---------- top bar + home ---------- */
 function paintTop() {
@@ -42,7 +46,8 @@ function paintTop() {
 }
 function goDsa() {
   paintTop(); setNav("dsa"); loadBank();   // questions.js: anyone can browse our questions
-  ["todayCard", "inputCard", "recentCard"].forEach(id => $(id).classList.toggle("hidden", !me));
+  ["todayCard", "inputCard", "recentCard", "quizCard"].forEach(id => $(id).classList.toggle("hidden", !me));
+  if (me) loadQuizCard();   // notes.js
   $("dsaPage").classList.toggle("guest", !me);
   if (!me) { show("dsaPage"); return; }
   const p = me.progress, s = p.streak;
@@ -86,6 +91,7 @@ function start(d, problemText) {
   $("exWhy").textContent = data.example_why || ""; $("exWhy").classList.toggle("hidden", !data.example_why);
   $("provider").textContent = data.provider && !String(data.provider).startsWith("demo") ? "Made by: " + data.provider : "";
   paintQuestionExtras(data);   // questions.js
+  resetNotes(data);            // notes.js: recall prompt + fresh Notes tab
   $("xp").textContent = 0;
   $("stepArea").classList.remove("hidden"); $("finishArea").classList.add("hidden");
   setNav("dsa"); show("practiceCard"); render(); window.scrollTo({ top: 0, behavior: "smooth" });
@@ -230,6 +236,7 @@ function attemptBody() { return { title: data.title, difficulty: data.difficulty
 
 function finish() {
   $("stepArea").classList.add("hidden");
+  data.done_now = true;   // unlocks the key points card in Notes
   const hints = results.filter(r => r.used_hint).length, wrong = results.reduce((a, r) => a + r.wrong_tries, 0);
   const s = data.solution;
   const box = $("finishArea"); box.classList.remove("hidden");
@@ -404,7 +411,10 @@ async function runCode() {
 
 function setWorkTab(t) {
   $("wtCode").setAttribute("aria-selected", t === "code"); $("wtDraw").setAttribute("aria-selected", t === "draw");
+  $("wtNotes").setAttribute("aria-selected", t === "notes");
   $("codePane").classList.toggle("hidden", t !== "code"); $("drawPane").classList.toggle("hidden", t !== "draw");
+  $("notesPane").classList.toggle("hidden", t !== "notes");
+  if (t === "notes") paintNotes();   // notes.js
   if (t === "code" && editor) editor.refresh();
   if (t === "draw") openDraw();
 }
@@ -497,7 +507,7 @@ async function submitAuth(e) {
 $("demoBtn").onclick = startDemo; $("warmBtn").onclick = startDemo;
 $("runBtn").onclick = runCode; $("lang").onchange = changeLang;
 $("codeArea").addEventListener("input", () => scheduleSave());
-$("wtCode").onclick = () => setWorkTab("code"); $("wtDraw").onclick = () => setWorkTab("draw");
+$("wtCode").onclick = () => setWorkTab("code"); $("wtDraw").onclick = () => setWorkTab("draw"); $("wtNotes").onclick = () => setWorkTab("notes");
 $("makeBtn").onclick = makeSteps;
 $("hintBtn").onclick = showHint; $("nextBtn").onclick = nextStep;
 $("signupTop").onclick = () => openAuth("signup", "home"); $("topLogin").onclick = () => openAuth("login", "home");

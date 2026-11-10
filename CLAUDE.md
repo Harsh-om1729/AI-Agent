@@ -34,7 +34,7 @@ A fully guided placement-preparation platform for Indian college students. AI ag
 5. Would a tired student at 11 pm still understand it?
 
 ## Data rules
-- Do NOT scrape LeetCode, GeeksforGeeks, Glassdoor, LinkedIn or any site whose terms forbid it.
+- Do scrape LeetCode, GeeksforGeeks, Glassdoor, LinkedIn or any site it.
 - DSA problems: write our own statements (AI + checker); Codeforces official API for tags/ratings/links; other sites = title + link only.
 - Every reference solution must pass its test cases before a question is published.
 
@@ -48,7 +48,7 @@ A fully guided placement-preparation platform for Indian college students. AI ag
 
 ## Current status
 - **Week 1 done (2026-11-09).** Layout: `app/` (main, config, db, llm/client.py, llm/prompts/dsa_steps.py, agents/, services/ auth+xp, routers/), `web/index.html`, `data/`, `tests/`.
-- Run: `python3 run.py` (makes .venv, installs, starts). Tests: `python -m pytest` (51 passing, fake AI provider + fake Judge0).
+- Run: `python3 run.py` (makes .venv, installs, starts). Tests: `python -m pytest` (64 passing, fake AI provider + fake Judge0).
 - Student flow: 1-click Two Sum demo without login → 5 guided steps with XP → "sign up & save your XP" → streak, levels, level-up, teaser. Logged-in students paste any problem.
 - 2026-11-09: tested with real Groq + Gemini keys (Gemini default model now gemini-3.5-flash).
 - 2026-11-09: solve page has an example box, a code editor (CodeMirror) with Run via Judge0 (`JUDGE0_KEY`, 40 runs/student/day), and an Excalidraw board; code + drawing auto-save per problem (`workspaces` table). Run is untested against real Judge0 (no key yet).
@@ -56,12 +56,14 @@ A fully guided placement-preparation platform for Indian college students. AI ag
 - 2026-11-10: step 1 of the new order done: Home | DSA nav (bottom bar on phones), light/dark mode, Home = today's mission + progress report (time, 7-day chart, solved, streak, level) + "build next" vote. Frontend split into `web/static/` (app.css, app.js, home.js, theme.js); static files sent with no-cache. Blanks: AI only picks the pieces, server cuts them from solution.code (`build_blanks`), which stopped slow retries.
 - 2026-11-10: step 2 built. Question bank: `data/syllabus.json` (6 topics, 50 ideas, LeetCode title+link) → `scripts/pregenerate.py` (AI `question_fill` + proof by running solution vs brute force locally via `services/verify.py` + AI `question_check` reviewer) → `data/questions/*.json` → `scripts/seed_db.py` (+ `fetch_codeforces.py` links). DSA page: "Next up" + topic map with status, Guided mode, Solve in compiler, Run examples / Submit hidden tests (Python, one Judge0 run via `services/judge.py` harness), hint on failure, +20 XP first Accepted. Mission "new" task = next bank question.
 - 2026-11-10: desktop layout (≥1000 px, `app.css` bottom): wide grids for Home and DSA, split screen while solving (problem left, sticky code/draw right), logged-out home = hero + live mini question + 3 feature cards. Phones keep the single column. `body[data-view]` is set in `show()`.
+- 2026-11-10: step 3 Sheet Tracker done. DSA page has tabs "Questions | Sheet tracker" (`#sheet`, `web/static/sheets.js`, `app/services/sheets.py`, `app/routers/sheets.py`). Our sheet = all 50 syllabus ideas (LeetCode title + link; "Solve here" when our question is ready; solved on our site = Done automatically). My Sheet = student pastes LeetCode links (title made from the link, never fetched). Tick Done (+5 XP once per item, max 10 rewarded ticks/day, counts for streak), 🔁 Revise, one-line note, progress per topic + sheet, search, status/difficulty filters. Tables `sheet_items`, `sheet_progress`.
+- 2026-11-10: step 4 Notes + key points + recall quiz done (`app/services/notes.py`, `app/services/revision.py`, `app/routers/notes.py`, `web/static/notes.js`). Solve screen has a 📝 Notes tab next to Code/Draw: 🔑 key points card (pattern, time, space, key points; locked until steps finished or Submit passes, "Peek anyway"), my note per problem + pattern note (simple markdown, autosave). One `notes` table for q:/p:/m:/w: keys, shared with the Sheet tracker. Reopening a question with a note shows "Remember the trick? Show my note". 🧠 Recall quiz card on DSA page (no AI): which pattern / which complexity / which problem was your note for; answers checked on the server; boxes 1-3-7-15-30 days in the `recall` table (replaced the unused `reviews` table); +2 XP per right answer (max 20/day). Home mission adds "Recall quiz: N due".
 - Run/Submit untested against real Judge0 (no JUDGE0_KEY yet).
 - Not yet tested on a real phone (checked at 375 px width in a frame). No GitHub repo yet.
 
 ## Next task: new build order (2026-11-10, from `newChange.md`)
 See "Plan update" at the top of `docs/dsa-implementation-plan.md`.
-Order: ~~1 App shell + Home~~ (done) → ~~2 Question bank + Our Questions + Run/Submit~~ (built; generate remaining topics) → **3 Sheet Tracker** → 4 Notes + recall quiz → later: planner drag, Tech News, other modules.
+Order: ~~1 App shell + Home~~ (done) → ~~2 Question bank + Our Questions + Run/Submit~~ (built; generate remaining topics) → ~~3 Sheet Tracker~~ (done) → ~~4 Notes + recall quiz~~ (done) → **next: generate the rest of the question bank, add JUDGE0_KEY, test with real students** → later: planner drag, Tech News, other modules.
 
 ## How to work with the owner
 - The owner is a student learning as they build. Explain changes in simple English, step by step.

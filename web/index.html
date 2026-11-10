@@ -82,8 +82,17 @@
   </section>
 
   <!-- DSA: logged in -->
+  <div class="tabs dsatabs hidden" id="dsaTabs" role="tablist" aria-label="DSA sections">
+    <button role="tab" id="tabBank" data-go="dsa">📚 Questions</button>
+    <button role="tab" id="tabSheet" data-go="sheet">✅ Sheet tracker</button>
+  </div>
+
   <section id="dsaPage" class="hidden">
     <div class="card today" id="todayCard"><span class="ic" id="todayIc">🔥</span><div><b id="todayTitle"></b><div class="muted small" id="todaySub"></div></div></div>
+    <div class="card hidden" id="quizCard">
+      <div class="row between"><h2>🧠 Recall quiz</h2><span class="muted small" id="quizDue"></span></div>
+      <div id="quizBody" aria-live="polite"></div>
+    </div>
     <div class="card" id="bankCard">
       <div class="row between"><h2>📚 Our questions</h2><span class="muted small" id="bankCount"></span></div>
       <div id="nextUp"></div>
@@ -105,6 +114,52 @@
     </div>
   </section>
 
+  <!-- SHEET TRACKER -->
+  <section id="sheetPage" class="hidden">
+    <div class="card" id="sheetCard">
+      <div class="row between">
+        <h2 style="margin:0">✅ Sheet tracker</h2>
+        <select id="sheetPick" aria-label="Pick a sheet">
+          <option value="ours">Our sheet</option>
+          <option value="mine">My Sheet (your links)</option>
+        </select>
+      </div>
+      <div class="sheetsum">
+        <div class="row between"><b id="sheetDone">0 of 0 done</b><span class="muted small" id="sheetRevise"></span></div>
+        <div class="pbar big"><i id="sheetBar"></i></div>
+      </div>
+
+      <div class="addbox hidden" id="addBox">
+        <label class="label" for="addLinks">➕ Paste LeetCode links (one or many)</label>
+        <textarea id="addLinks" rows="2" placeholder="https://leetcode.com/problems/two-sum/"></textarea>
+        <div class="row" style="margin-top:8px">
+          <select id="addTopic" aria-label="Topic"></select>
+          <select id="addDiff" aria-label="Difficulty">
+            <option value="">Difficulty?</option><option>Easy</option><option>Medium</option><option>Hard</option>
+          </select>
+          <button class="primary" id="addBtn">Add</button>
+        </div>
+        <p class="small" id="addMsg" aria-live="polite"></p>
+      </div>
+
+      <div class="sheettools">
+        <input id="sheetSearch" type="search" placeholder="🔎 Search problems" aria-label="Search problems">
+        <div class="chips" role="group" aria-label="Filter by status">
+          <button class="fchip" data-st="all" aria-pressed="true">All</button>
+          <button class="fchip" data-st="todo" aria-pressed="false">To do</button>
+          <button class="fchip" data-st="done" aria-pressed="false">Done</button>
+          <button class="fchip" data-st="revise" aria-pressed="false">🔁 Revise</button>
+        </div>
+        <select id="sheetDiff" aria-label="Filter by difficulty">
+          <option value="">All levels</option><option>Easy</option><option>Medium</option><option>Hard</option>
+        </select>
+      </div>
+      <div id="sheetList"></div>
+      <p class="muted small" id="sheetEmpty"></p>
+      <p class="muted small credit" id="sheetCredit"></p>
+    </div>
+  </section>
+
   <!-- PRACTICE -->
   <section class="card hidden" id="practiceCard">
     <div class="row between">
@@ -117,6 +172,11 @@
       <div class="label">👀 Example first</div>
       <div class="io" id="exIO"></div>
       <div id="exWhy"></div>
+    </div>
+    <div class="recallbox hidden" id="recallBox">
+      <div><b>🧠 You left yourself a note here.</b> <span class="muted small">Can you remember the trick before you look?</span></div>
+      <button id="recallShow">Show my note</button>
+      <div class="md hidden" id="recallNote"></div>
     </div>
     <div class="row between hidden" id="qTools" style="margin:-4px 0 14px">
       <button id="toCompiler">💻 Solve in compiler</button>
@@ -142,9 +202,10 @@
   <!-- CODE + DRAW: the student's own workspace for this problem -->
   <section class="card hidden" id="workCard">
     <div class="row between" style="margin-bottom:10px">
-      <div class="tabs" role="tablist" style="margin:0;flex:1;max-width:280px">
+      <div class="tabs" role="tablist" style="margin:0;flex:1;max-width:400px">
         <button role="tab" id="wtCode" aria-selected="true">💻 Code</button>
         <button role="tab" id="wtDraw" aria-selected="false">✏️ Draw</button>
+        <button role="tab" id="wtNotes" aria-selected="false">📝 Notes</button>
       </div>
       <span class="muted small" id="saveState"></span>
     </div>
@@ -167,6 +228,7 @@
       <p class="muted small" style="margin:0 0 8px">Draw the array, pointers or tree. It saves by itself.</p>
       <div id="drawHost"></div>
     </div>
+    <div id="notesPane" class="hidden"></div>
   </section>
 
   <!-- AUTH -->
@@ -200,5 +262,7 @@
 <script src="/static/app.js"></script>
 <script src="/static/home.js"></script>
 <script src="/static/questions.js"></script>
+<script src="/static/sheets.js"></script>
+<script src="/static/notes.js"></script>
 </body>
 </html>

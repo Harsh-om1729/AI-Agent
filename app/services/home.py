@@ -6,7 +6,7 @@ attempts.created_at is UTC, so SQL shifts it by +330 minutes (5h 30m) to get the
 import sqlite3
 from datetime import date, timedelta
 
-from app.services import bank, xp
+from app.services import bank, revision, xp
 
 MAX_PING_SECONDS = 60          # the page pings every 30 s; never trust more than 60 s per ping
 MAX_DAY_SECONDS = 16 * 3600    # nobody studies more than 16 hours a day
@@ -94,6 +94,13 @@ def today_mission(db: sqlite3.Connection, user_id: int, on: date | None = None) 
             "kind": "new", "title": "Solve 1 new problem", "done": new_today,
             "why": "Done ✓" if new_today else "Paste any problem you're stuck on",
         })
+    # Revision engine: problems due for a quick recall quiz
+    due = revision.due_count(db, user_id, on)
+    if due:
+        tasks.append({"kind": "recall", "title": f"Recall quiz: {due} problem{'s' if due > 1 else ''} due", "done": False,
+                      "why": "Quick taps · +2 XP each right answer"})
+    elif revision.answered_today(db, user_id):
+        tasks.append({"kind": "recall", "title": "Recall quiz", "done": True, "why": "Done ✓ Your memory is fresh"})
     done = sum(t["done"] for t in tasks)
     return {"tasks": tasks, "done": done, "total": len(tasks), "all_done": done == len(tasks)}
 

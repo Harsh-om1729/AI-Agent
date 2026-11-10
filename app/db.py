@@ -68,14 +68,21 @@ CREATE TABLE IF NOT EXISTS attempts (
 );
 CREATE INDEX IF NOT EXISTS idx_attempts_user ON attempts(user_id, created_at);
 
-CREATE TABLE IF NOT EXISTS reviews (               -- revision engine (Week 4)
+CREATE TABLE IF NOT EXISTS recall (                -- revision engine: spaced recall quiz per sheet item
     user_id     INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
-    question_id TEXT NOT NULL REFERENCES questions(id),
-    box         INTEGER NOT NULL DEFAULT 0,
-    due_on      TEXT NOT NULL,
-    last_result TEXT,
+    item_key    TEXT NOT NULL,                     -- q:<syllabus question id> | m:<sheet_items.id>
+    box         INTEGER NOT NULL DEFAULT 0,        -- 0-4 -> comes back after 1, 3, 7, 15, 30 days
+    due_on      TEXT NOT NULL,                     -- YYYY-MM-DD, India time
+    last_result TEXT,                              -- right | wrong
     updated_at  TEXT NOT NULL,
-    PRIMARY KEY (user_id, question_id)
+    PRIMARY KEY (user_id, item_key)
+);
+CREATE TABLE IF NOT EXISTS notes (                 -- the student's own notes (markdown), one per key
+    user_id    INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    note_key   TEXT NOT NULL,                      -- q:<question id> | p:<pattern id> | m:<sheet_items.id> | w:<pasted problem key>
+    body       TEXT NOT NULL,
+    updated_at TEXT NOT NULL,
+    PRIMARY KEY (user_id, note_key)
 );
 CREATE TABLE IF NOT EXISTS xp_events (
     id         INTEGER PRIMARY KEY,
@@ -141,6 +148,25 @@ CREATE TABLE IF NOT EXISTS module_votes (
     user_id    INTEGER PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
     module     TEXT NOT NULL,
     created_at TEXT NOT NULL
+);
+
+-- Sheet Tracker: our sheet (syllabus) + "My Sheet" (student's own LeetCode links) ----
+CREATE TABLE IF NOT EXISTS sheet_items (             -- My Sheet: title + link only, never statements
+    id         INTEGER PRIMARY KEY,
+    user_id    INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    title      TEXT NOT NULL,
+    topic      TEXT NOT NULL,
+    difficulty TEXT NOT NULL DEFAULT '',          -- Easy | Medium | Hard | '' (not set)
+    url        TEXT NOT NULL,
+    created_at TEXT NOT NULL,
+    UNIQUE (user_id, url)
+);
+CREATE TABLE IF NOT EXISTS sheet_progress (          -- one row per item the student touched
+    user_id    INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    item_key   TEXT NOT NULL,                     -- q:<syllabus question id> | m:<sheet_items.id>
+    status     TEXT NOT NULL DEFAULT 'todo',      -- todo | done | revise
+    updated_at TEXT NOT NULL,                     -- (notes live in the notes table)
+    PRIMARY KEY (user_id, item_key)
 );
 
 -- AI bookkeeping ---------------------------------------------------------------
