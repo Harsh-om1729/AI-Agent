@@ -29,7 +29,7 @@ function paintMission(m) {
     const tick = document.createElement("span"); tick.className = "tick" + (t.done ? " done" : ""); tick.textContent = "✓";
     tick.setAttribute("aria-label", t.done ? "Done" : "Not done yet");
     const info = document.createElement("div"); info.className = "t";
-    const b = document.createElement("b"); b.textContent = (t.kind === "revise" ? "🔁 Revise: " : "✨ ") + t.title;
+    const b = document.createElement("b"); b.textContent = ({ revise: "🔁 Revise: ", recall: "🧠 " }[t.kind] || "✨ ") + t.title;
     const why = document.createElement("span"); why.className = "muted small"; why.textContent = t.why;
     info.append(b, why);
     const btn = document.createElement("button");
@@ -55,6 +55,7 @@ function celebrateOncePerDay() {
 
 async function startTask(t, btn) {
   $("missionErr").textContent = "";
+  if (t.kind === "recall") { quizAutoStart = true; location.hash = "#dsa"; return; }   // notes.js starts the quiz
   if (t.question_id) { openQuestion(t.question_id, btn); return; }   // our bank: instant, no AI call
   if (t.kind === "new" && !t.demo) { goDsa(); $("problem").focus(); return; }
   if (t.demo || (t.title === "Two Sum" && !t.problem_text)) { startDemo(); return; }

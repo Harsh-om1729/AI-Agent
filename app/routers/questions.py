@@ -5,7 +5,7 @@ from pydantic import BaseModel, Field
 from app.db import get_db, now
 from app.routers.code import check_daily_runs
 from app.routers.deps import optional_user, require_user
-from app.services import bank, code_runner, judge
+from app.services import bank, code_runner, judge, sheets
 
 router = APIRouter(prefix="/api/dsa", tags=["questions"])
 
@@ -34,7 +34,9 @@ def dsa_map(user: dict | None = Depends(optional_user)):
 def question(question_id: str, user: dict | None = Depends(optional_user)):
     q = _question(question_id)
     with get_db() as db:
-        return bank.student_view(db, q, user["id"] if user else None)
+        view = bank.student_view(db, q, user["id"] if user else None)
+    view["pattern_id"] = (sheets.our_item(question_id) or {}).get("pattern_id")   # for pattern notes
+    return view
 
 
 def _judge(question_id: str, body: CodeIn, user: dict, kind: str) -> dict:
