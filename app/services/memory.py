@@ -213,6 +213,11 @@ def clean_topic(topic: str) -> str:
     return " ".join((topic or "").split())[:40] or "Other"
 
 
+def clean_pattern(pattern: str) -> str:
+    """A pattern the student typed: one line, max 50 chars, '' when empty."""
+    return " ".join((pattern or "").split())[:50]
+
+
 def set_topic(db: sqlite3.Connection, user_id: int, up_id: int, topic: str) -> str | None:
     """Custom problems only. Returns the saved topic, or None if it is not their custom problem."""
     row = db.execute("SELECT custom_json FROM user_problems WHERE id = ? AND user_id = ? AND problem_id IS NULL",

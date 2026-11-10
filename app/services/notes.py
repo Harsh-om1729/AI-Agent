@@ -10,12 +10,14 @@ from app.db import now
 
 MAX_NOTE = 5000   # a full page of notes (the Notebook has a big writing page)
 _W_KEY = re.compile(r"^w:[a-z0-9-]{1,90}$")
+_CU_PATTERN = re.compile(r"^cu-[a-z0-9-]{1,60}$")
 
 
 def valid_key(db: sqlite3.Connection, user_id: int, key: str) -> bool:
     from app.services import sheets   # avoid an import loop (sheets uses notes)
     if key.startswith("p:"):
-        return key[2:] in sheets.pattern_ids()
+        pid = key[2:]
+        return pid in sheets.pattern_ids() or bool(_CU_PATTERN.match(pid))
     if key.startswith(("q:", "m:")):
         return sheets.valid_key(db, user_id, key)
     return bool(_W_KEY.match(key))

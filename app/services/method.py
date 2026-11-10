@@ -8,6 +8,7 @@
 
 All days are India days (xp.today()), like streaks.
 """
+import json
 import re
 import sqlite3
 from datetime import date, timedelta
@@ -132,22 +133,47 @@ def mistakes(db: sqlite3.Connection, user_id: int, key: str | None = None) -> li
 
 # ---------- the notebook page ----------
 
+def custom_pattern_id(name: str) -> str:
+    """'Monotonic Stack' -> 'cu-monotonic-stack' (matches notes.valid_key)."""
+    slug = re.sub(r"[^a-z0-9]+", "-", (name or "").lower()).strip("-")[:56]
+    return f"cu-{slug}" if slug else ""
+
+
 def notebook(db: sqlite3.Connection, user_id: int) -> dict:
-    """Patterns (every pattern in our syllabus + the student's note), mistakes, revisit plan."""
+    """Patterns (our syllabus + the student's custom patterns + notes), mistakes, revisit plan."""
     mine = notes.get_many(db, user_id)
     topics: dict[str, list] = {}
-    seen = set()
+    seen: set[str] = set()
+    seen_names: set[str] = set()
+
+    def add_pat(topic: str, pid: str, name: str) -> None:
+        seen.add(pid)
+        seen_names.add(name.strip().lower())
+        topics.setdefault(topic, []).append({"id": pid, "name": name, "note": mine.get("p:" + pid, "")})
+
     for it in sheets.our_items():
-        if it["pattern_id"] in seen:
-            continue
-        seen.add(it["pattern_id"])
-        topics.setdefault(it["topic"], []).append(
-            {"id": it["pattern_id"], "name": it["pattern"], "note": mine.get("p:" + it["pattern_id"], "")})
+        if it["pattern_id"] not in seen:
+            add_pat(it["topic"], it["pattern_id"], it["pattern"])
     for t in sheets.list_patterns(db):                 # the revision problem list (DSA.md)
         for p in t["patterns"]:
             if p["id"] not in seen:
-                seen.add(p["id"])
-                topics.setdefault(t["topic"], []).append({**p, "note": mine.get("p:" + p["id"], "")})
+                add_pat(t["topic"], p["id"], p["name"])
+    # Student's own custom problem patterns
+    for r in db.execute("SELECT custom_json FROM user_problems WHERE user_id = ? AND problem_id IS NULL ORDER BY id", (user_id,)):
+        card = json.loads(r["custom_json"] or "{}")
+        pat = " ".join((card.get("pattern") or "").split())
+        if not pat or pat.lower() in seen_names:
+            continue
+        pid = custom_pattern_id(pat)
+        if pid and pid not in seen:
+            add_pat(card.get("topic") or "My patterns", pid, pat)
+    # Any custom pattern notes added directly in the Notebook (p:cu-...)
+    for key in sorted(mine):
+        if key.startswith("p:cu-"):
+            pid = key[2:]
+            if pid not in seen:
+                name = pid[3:].replace("-", " ").title()
+                add_pat("My patterns", pid, name)
     patterns = [{"topic": t, "patterns": ps} for t, ps in topics.items()]
     missed = [{"point": r["point"], "title": r["title"], "pattern": r["pattern"], "created_at": r["created_at"]}
               for r in db.execute("SELECT point, title, pattern, created_at FROM missed_points WHERE user_id = ? ORDER BY id DESC LIMIT 100",

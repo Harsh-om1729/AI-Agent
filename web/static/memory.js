@@ -5,7 +5,7 @@
    Uses $, api, me, show, setNav, paintTop, openAuth, floatXP, levelUp, confetti, esc from app.js; makeSteps from app.js. */
 
 const MEM = { list: [], mine: [], search: "", pick: null, timer: null, ticked: new Set(), filter: "", topic: "", level: "" };
-const NEW_TOPIC = "__new";
+const NEW_TOPIC = "__new", NEW_PATTERN = "__new";
 const RATINGS = [["easy", "😎 Easy"], ["hints", "💡 Took hints"], ["struggled", "😓 Struggled"]];
 const MEM_LABEL = { in_memory: ["🟢", "in memory"], fading: ["🟡", "fading"], forgotten: ["🔴", "forgotten"] };
 const GAPS = [1, 3, 7, 15, 30];
@@ -216,6 +216,7 @@ function paintTopics() {
   };
   grid.appendChild(add);
   paintTopicPicker();
+  paintPatternPicker();
 }
 
 /* the topic dropdown in "Add your own": our topics + yours + "New topic…" */
@@ -229,6 +230,27 @@ function paintTopicPicker() {
 }
 function pickedTopic() {
   return $("cTopic").value === NEW_TOPIC ? $("cTopicNew").value.trim() : $("cTopic").value;
+}
+
+/* the pattern dropdown in "Add your own": our patterns + yours + "New pattern…" */
+function allPatterns() {
+  const seen = new Set(), out = [];
+  for (const p of [...MEM.list.map(x => x.pattern), ...(MEM.mine || []).map(x => x.pattern).sort()]) {
+    const clean = (p || "").trim();
+    if (clean && !seen.has(clean.toLowerCase())) { seen.add(clean.toLowerCase()); out.push(clean); }
+  }
+  return out;
+}
+function paintPatternPicker() {
+  const sel = $("cPattern"), keep = sel.value;
+  const opts = [["", "Pattern (auto / optional)"], ...allPatterns().map(p => [p, p]), [NEW_PATTERN, "➕ New pattern…"]];
+  if (sel.options.length === opts.length && [...sel.options].every((o, i) => o.value === opts[i][0])) return;
+  sel.innerHTML = "";
+  opts.forEach(([v, label]) => { const o = document.createElement("option"); o.value = v; o.textContent = label; sel.appendChild(o); });
+  sel.value = opts.some(([v]) => v === keep) ? keep : "";
+}
+function pickedPattern() {
+  return $("cPattern").value === NEW_PATTERN ? $("cPatternNew").value.trim() : $("cPattern").value;
 }
 
 /* "https://leetcode.com/problems/odd-even-linked-list/" -> "Odd Even Linked List" (we never open the link) */
@@ -281,7 +303,9 @@ function paintCustomRate() {
   });
 }
 function clearCustom() {
-  ["cTitle", "cLink", "cApproach", "cTopicNew"].forEach(id => $(id).value = ""); $("cTopicNew").classList.add("hidden");
+  ["cTitle", "cLink", "cApproach", "cTopicNew", "cPatternNew"].forEach(id => $(id).value = "");
+  $("cTopicNew").classList.add("hidden"); $("cPatternNew").classList.add("hidden");
+  $("cPattern").value = "";
   MEM.pick = null; paintCustomRate();
 }
 const hostOf = link => { try { return new URL(link).hostname.replace(/^www\./, ""); } catch (e) { return "another site"; } };
@@ -327,8 +351,8 @@ async function saveCustom(e, sameOk = false) {
   e.preventDefault();
   const msg = $("customMsg"), btn = $("customForm").querySelector("button[type=submit]");
   if (!me) { openAuth("signup", "dsa"); return; }
-  const body = { title: $("cTitle").value.trim(), link: $("cLink").value.trim(), approach: $("cApproach").value.trim(), rating: MEM.pick, topic: pickedTopic(), same_ok: sameOk };
-  const miss = $("cTopic").value === NEW_TOPIC && !body.topic ? "Write the new topic name, or pick one." : !body.title ? "Write the title." : !/^https?:\/\//.test(body.link) ? "Paste the full link (https://...)." : body.approach.length < 10 ? "Write how you solved it, in 3 lines." : !body.rating ? "Tap how it went." : "";
+  const body = { title: $("cTitle").value.trim(), link: $("cLink").value.trim(), approach: $("cApproach").value.trim(), rating: MEM.pick, topic: pickedTopic(), pattern: pickedPattern(), same_ok: sameOk };
+  const miss = $("cTopic").value === NEW_TOPIC && !body.topic ? "Write the new topic name, or pick one." : $("cPattern").value === NEW_PATTERN && !body.pattern ? "Write the new pattern name, or pick one." : !body.title ? "Write the title." : !/^https?:\/\//.test(body.link) ? "Paste the full link (https://...)." : body.approach.length < 10 ? "Write how you solved it, in 3 lines." : !body.rating ? "Tap how it went." : "";
   if (miss) { msg.className = "small err"; msg.textContent = miss; return; }
   btn.disabled = true; msg.className = "small muted"; msg.textContent = "Turning your words into key points…";
   try {
@@ -361,7 +385,7 @@ function paintMine() {
     const top = memEl("div", "row"); top.style.gap = "8px"; top.append(memEl("b", "", p.title), diffBadge(p.difficulty));
     if (p.id === fresh) top.appendChild(memEl("mark", "small", freshTag));
     const [dot, word] = MEM_LABEL[p.memory];
-    const meta = memEl("div", "muted small", `${dot} ${word} · box ${p.box} · next ${dayName(p.due_on)} · ${p.topic}${p.custom ? " · yours" : ""}`);
+    const meta = memEl("div", "muted small", `${dot} ${word} · box ${p.box} · next ${dayName(p.due_on)} · ${p.topic}${p.pattern ? " · " + p.pattern : ""}${p.custom ? " · yours" : ""}`);
     main.append(top, meta);
     if (p.custom) {
       const tag = memEl("button", "link small", "🏷 change topic");
@@ -671,6 +695,7 @@ document.addEventListener("DOMContentLoaded", () => {
   $("tabRev").onclick = () => { location.hash = "#dsa"; };
   $("tabBank").onclick = () => { location.hash = "#guided"; };
   $("cTopic").onchange = () => { const isNew = $("cTopic").value === NEW_TOPIC; $("cTopicNew").classList.toggle("hidden", !isNew); if (isNew) $("cTopicNew").focus(); };
+  $("cPattern").onchange = () => { const isNew = $("cPattern").value === NEW_PATTERN; $("cPatternNew").classList.toggle("hidden", !isNew); if (isNew) $("cPatternNew").focus(); };
   const fillTitle = () => { if (!$("cTitle").value.trim()) $("cTitle").value = titleFromLink($("cLink").value.trim()); };
   $("cLink").addEventListener("change", fillTitle); $("cLink").addEventListener("paste", () => setTimeout(fillTitle, 0));
   $("obSearch").oninput = paintOnboarding;
@@ -679,6 +704,7 @@ document.addEventListener("DOMContentLoaded", () => {
   $("memSignup").onclick = () => openAuth("signup", "dsa");
   $("memLogin").onclick = () => openAuth("login", "dsa");
   $("customForm").onsubmit = saveCustom; paintCustomRate();
+  paintTopicPicker(); paintPatternPicker();
   $("mineFilter").onchange = () => { MEM.filter = $("mineFilter").value; paintMine(); };
   document.querySelectorAll("[data-mem]").forEach(b => b.onclick = () => { $("mineFilter").value = b.dataset.mem; MEM.filter = b.dataset.mem; paintMine(); $("memMine").scrollIntoView({ behavior: "smooth" }); });
   $("capPick").onchange = saveSettings; $("hourPick").onchange = saveSettings;

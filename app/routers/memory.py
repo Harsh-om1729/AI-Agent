@@ -37,6 +37,7 @@ class CustomIn(BaseModel):
     approach: str = Field(min_length=10, max_length=800)
     rating: str = Field(pattern=RATING)
     topic: str = Field(default="", max_length=40)          # e.g. "Dynamic Programming", or a new one like "Tries"
+    pattern: str = Field(default="", max_length=50)        # optional: e.g. "Monotonic Stack"
     same_ok: bool = False                                    # "No, it is a different problem" after a same-title warning
 
 
@@ -141,9 +142,10 @@ def custom(body: CustomIn, user: dict = Depends(require_user)):
         data, ai = custom_cleanup.fallback(body.approach), False     # no AI today: their own lines are the key points
     if not data["ok"] or not data["key_points"]:
         raise HTTPException(status_code=400, detail="Write how you solved it: the idea, the data structure, the time.")
-    card = {"title": title, "link": link, "topic": memory.clean_topic(body.topic), "pattern": data.get("pattern", ""), "difficulty": "",
-            "summary": "", "key_points": data["key_points"], "approach": body.approach.strip(), "time": data.get("time", ""),
-            "checked": False}
+    user_pattern = memory.clean_pattern(body.pattern)
+    card = {"title": title, "link": link, "topic": memory.clean_topic(body.topic), "pattern": user_pattern or data.get("pattern", ""),
+            "difficulty": "", "summary": "", "key_points": data["key_points"], "approach": body.approach.strip(),
+            "time": data.get("time", ""), "checked": False}
     with get_db() as db:
         r = memory.add_custom(db, user["id"], card, body.rating)
         r.update(card=card, ai=ai, progress=xp.progress(db, user["id"]))

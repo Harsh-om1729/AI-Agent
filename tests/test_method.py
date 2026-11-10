@@ -102,6 +102,29 @@ def test_pattern_note_shows_in_notebook(client):
     assert nb["patterns"][0]["patterns"][0]["note"] == "need counts? use a map" and nb["pattern_notes"] == 1
 
 
+def test_custom_pattern_in_problem_and_notebook(client):
+    # Direct custom pattern note in Notebook
+    assert client.post("/api/dsa/notes", json={"key": "p:cu-digit-dp", "body": "memoize tight bound"}).status_code == 200
+    assert client.post("/api/dsa/notes", json={"key": "p:nope", "body": "bad"}).status_code == 404
+
+    # Custom problem with a user-typed pattern (no AI key needed: falls back to user lines + keeps user pattern)
+    r = client.post("/api/my/problems/custom", json={
+        "title": "Range Sum Query Mutable",
+        "link": "https://leetcode.com/problems/range-sum-query-mutable/",
+        "approach": "Use a binary indexed tree for prefix sums and point updates.",
+        "rating": "easy",
+        "topic": "Trees",
+        "pattern": "Fenwick Tree",
+    })
+    assert r.status_code == 200
+    assert r.json()["card"]["pattern"] == "Fenwick Tree"
+
+    nb = client.get("/api/dsa/notebook").json()
+    all_pats = {p["name"]: p for t in nb["patterns"] for p in t["patterns"]}
+    assert "Fenwick Tree" in all_pats
+    assert "Digit Dp" in all_pats and all_pats["Digit Dp"]["note"] == "memoize tight bound"
+
+
 def test_brute_block_is_checked():
     base = {"title": "T", "difficulty": "Easy", "statement": "s", "example": "e",
             "steps": [{"label": "l", "question": "q", "options": ["a", "b", "c"], "answer": 1, "hint": "h", "wrong": "w", "explain": "x"}] * 5,

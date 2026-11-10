@@ -155,6 +155,8 @@
           <input id="cTitle" maxlength="120" placeholder="Title (fills itself from the link)" aria-label="Problem title">
           <div class="row ctopic"><select id="cTopic" aria-label="Topic"></select>
             <input class="hidden" id="cTopicNew" maxlength="40" placeholder="New topic, e.g. Tries" aria-label="New topic name"></div>
+          <div class="row ctopic"><select id="cPattern" aria-label="Pattern"></select>
+            <input class="hidden" id="cPatternNew" maxlength="50" placeholder="New pattern, e.g. Monotonic Stack" aria-label="New pattern name"></div>
           <textarea id="cApproach" maxlength="800" rows="3" placeholder="How you solved it, in 3 lines:&#10;- the idea / data structure&#10;- the key step&#10;- time and space" aria-label="Your approach"></textarea>
           <div class="rate" id="cRate" role="group" aria-label="How did it go?"></div>
           <p class="small" id="customMsg" aria-live="polite"></p>
@@ -250,6 +252,10 @@
     <div class="card" id="nbPatterns">
       <div class="row between"><h2>🧩 Patterns</h2><span class="muted small" id="nbPCount"></span></div>
       <div class="pbar" role="progressbar" aria-label="Patterns with a note"><i id="nbPBar"></i></div>
+      <form id="addPatternForm" class="row ctopic" style="margin-top:10px">
+        <input id="newPatternIn" maxlength="50" placeholder="➕ Add another pattern, e.g. Monotonic Stack" aria-label="New pattern name">
+        <button type="submit">Add</button>
+      </form>
       <div id="patternList"></div>
     </div>
   </section>

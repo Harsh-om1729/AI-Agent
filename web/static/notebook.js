@@ -185,44 +185,84 @@ function paintRevisits(list, today) {
 }
 
 /* ---------- 🧩 patterns: one note per pattern ---------- */
-function paintPatterns(nb) {
+function patternProgress(nb) {
   const total = nb.patterns.reduce((a, t) => a + t.patterns.length, 0);
   $("nbPCount").textContent = `${nb.pattern_notes} of ${total} written`;
   requestAnimationFrame(() => { $("nbPBar").style.width = (total ? nb.pattern_notes / total * 100 : 0) + "%"; });
+}
+
+function makePatternRow(p, nb) {
+  const key = "p:" + p.id, det = nEl("details", "topic nbpat");
+  det.dataset.patKey = key;
+  det.open = NB.open.has(key);
+  const sum = nEl("summary");
+  const mark = nEl("span", "small " + (p.note ? "okt" : "muted"), p.note ? "✓ written" : "✏️ write");
+  sum.append(nEl("b", "", p.name), mark);
+  det.addEventListener("notesaved", (e) => {
+    if (!!p.note === e.detail.has) return;
+    p.note = e.detail.has ? "x" : ""; nb.pattern_notes += e.detail.has ? 1 : -1;
+    mark.className = "small " + (p.note ? "okt" : "muted"); mark.textContent = p.note ? "✓ written" : "✏️ write";
+    patternProgress(nb);
+    if (e.detail.has) floatXP(mark, 0, "📒 Pattern noted!", "");
+  });
+  det.appendChild(sum);
+  det.ontoggle = () => {
+    if (!det.open) { NB.open.delete(key); return; }
+    NB.open.add(key);
+    if (!det.querySelector(".notebox")) {
+      NOTES.vals[key] = p.note;
+      det.appendChild(noteEditor(key, "What every problem of this pattern has in common", "Tap a chip above, or just write, e.g.\n- when: need counts? use a map\n- trick: count first, then check\n- example: Valid Anagram\n- trap: different lengths", { big: true }));
+    }
+    const ta = det.querySelector("textarea"); if (ta) ta.focus();
+  };
+  return det;
+}
+
+function paintPatterns(nb) {
+  NB.data = nb;
+  patternProgress(nb);
   const box = $("patternList"); box.innerHTML = "";
   nb.patterns.forEach(t => {
     box.appendChild(nEl("p", "label pat", t.topic));
-    t.patterns.forEach(p => {
-      const key = "p:" + p.id, det = nEl("details", "topic nbpat");
-      det.open = NB.open.has(key);
-      const sum = nEl("summary");
-      const mark = nEl("span", "small " + (p.note ? "okt" : "muted"), p.note ? "✓ written" : "✏️ write");
-      sum.append(nEl("b", "", p.name), mark);
-      det.addEventListener("notesaved", (e) => {
-        if (!!p.note === e.detail.has) return;
-        p.note = e.detail.has ? "x" : ""; nb.pattern_notes += e.detail.has ? 1 : -1;
-        mark.className = "small " + (p.note ? "okt" : "muted"); mark.textContent = p.note ? "✓ written" : "✏️ write";
-        $("nbPCount").textContent = `${nb.pattern_notes} of ${total} written`;
-        $("nbPBar").style.width = (total ? nb.pattern_notes / total * 100 : 0) + "%";
-        if (e.detail.has) floatXP(mark, 0, "📒 Pattern noted!", "");
-      });
-      det.appendChild(sum);
-      det.ontoggle = () => {
-        if (!det.open) { NB.open.delete(key); return; }
-        NB.open.add(key);
-        if (!det.querySelector(".notebox")) {
-          NOTES.vals[key] = p.note;
-          det.appendChild(noteEditor(key, "What every problem of this pattern has in common", "Tap a chip above, or just write, e.g.\n- when: need counts? use a map\n- trick: count first, then check\n- example: Valid Anagram\n- trap: different lengths", { big: true }));
-        }
-        const ta = det.querySelector("textarea"); if (ta) ta.focus();
-      };
-      box.appendChild(det);
-    });
+    t.patterns.forEach(p => box.appendChild(makePatternRow(p, nb)));
   });
+}
+
+function addCustomPattern(e) {
+  e.preventDefault();
+  const inp = $("newPatternIn"), name = inp.value.trim().replace(/\s+/g, " ");
+  if (!name || !NB.data) { inp.focus(); return; }
+  const existing = NB.data.patterns.flatMap(t => t.patterns).find(p => p.name.toLowerCase() === name.toLowerCase());
+  if (existing) {
+    const key = "p:" + existing.id;
+    NB.open.add(key);
+    const det = $("patternList").querySelector(`details[data-pat-key="${key}"]`);
+    if (det) { det.open = true; det.scrollIntoView({ behavior: "smooth", block: "center" }); }
+    inp.value = "";
+    return;
+  }
+  const slug = name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 56);
+  if (!slug) { inp.focus(); return; }
+  const pid = "cu-" + slug, pat = { id: pid, name, note: "" };
+  let sec = NB.data.patterns.find(t => t.topic === "My patterns");
+  if (!sec) {
+    sec = { topic: "My patterns", patterns: [] };
+    NB.data.patterns.push(sec);
+    $("patternList").appendChild(nEl("p", "label pat", "My patterns"));
+  }
+  sec.patterns.push(pat);
+  NB.open.add("p:" + pid);
+  const det = makePatternRow(pat, NB.data);
+  $("patternList").appendChild(det);
+  det.ontoggle();
+  patternProgress(NB.data);
+  inp.value = "";
+  det.scrollIntoView({ behavior: "smooth", block: "center" });
 }
 
 document.addEventListener("DOMContentLoaded", () => {
   $("mistakeForm").onsubmit = logGeneralMistake;
+  $("addPatternForm").onsubmit = addCustomPattern;
   paintTagPicker();
   const mi = $("mistakeIn"); autoGrow(mi);
   mi.addEventListener("input", () => { const n = mi.value.length; $("mistakeCount").textContent = n ? `${n} / 300` : "Tip: Ctrl + Enter logs it"; });
