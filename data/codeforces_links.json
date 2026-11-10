@@ -1,0 +1,150 @@
+{
+ "source": "Codeforces API problemset.problems",
+ "updated_at": "2026-11-10",
+ "patterns": {
+  "arr-freq": [
+   {
+    "name": "Incremental Path",
+    "rating": 1300,
+    "url": "https://codeforces.com/problemset/problem/2150/A"
+   },
+   {
+    "name": "Yarik and Musical Notes",
+    "rating": 1300,
+    "url": "https://codeforces.com/problemset/problem/1899/D"
+   }
+  ],
+  "arr-prefix": [
+   {
+    "name": "Replace and Compress",
+    "rating": 1000,
+    "url": "https://codeforces.com/problemset/problem/2276/B"
+   },
+   {
+    "name": "KiaKio and Squared Numbers",
+    "rating": 1000,
+    "url": "https://codeforces.com/problemset/problem/2269/B"
+   }
+  ],
+  "arr-complement": [
+   {
+    "name": "Bitwise Balancing",
+    "rating": 1400,
+    "url": "https://codeforces.com/problemset/problem/2020/C"
+   },
+   {
+    "name": "Torn Lucky Ticket",
+    "rating": 1400,
+    "url": "https://codeforces.com/problemset/problem/1895/C"
+   }
+  ],
+  "tp-opposite": [
+   {
+    "name": "Hypercarp and the Control Panel",
+    "rating": 1100,
+    "url": "https://codeforces.com/problemset/problem/2253/B"
+   },
+   {
+    "name": "Unstable Elements",
+    "rating": 1300,
+    "url": "https://codeforces.com/problemset/problem/2242/C"
+   }
+  ],
+  "tp-same": [
+   {
+    "name": "Rumb Needs a Hand",
+    "rating": 800,
+    "url": "https://codeforces.com/problemset/problem/2264/A"
+   },
+   {
+    "name": "Moo Language School",
+    "rating": 800,
+    "url": "https://codeforces.com/problemset/problem/2259/A"
+   }
+  ],
+  "tp-fastslow": [
+   {
+    "name": "Backrooms Hill",
+    "rating": 1400,
+    "url": "https://codeforces.com/problemset/problem/2267/D"
+   },
+   {
+    "name": "Far Cities",
+    "rating": 1600,
+    "url": "https://codeforces.com/problemset/problem/2258/C"
+   }
+  ],
+  "sw-fixed": [
+   {
+    "name": "Vessels, Heights and Two Versions (Easy Version)",
+    "rating": 1200,
+    "url": "https://codeforces.com/problemset/problem/2234/C"
+   },
+   {
+    "name": "Seating Arrangement (Easy Version)",
+    "rating": 1300,
+    "url": "https://codeforces.com/problemset/problem/2232/C1"
+   }
+  ],
+  "sw-variable": [
+   {
+    "name": "Target Infection",
+    "rating": 1700,
+    "url": "https://codeforces.com/problemset/problem/2271/D"
+   },
+   {
+    "name": "Bermuda Rectangle",
+    "rating": 1600,
+    "url": "https://codeforces.com/problemset/problem/2257/D"
+   }
+  ],
+  "stk-brackets": [
+   {
+    "name": "Catch Overflow!",
+    "rating": 1600,
+    "url": "https://codeforces.com/problemset/problem/1175/B"
+   },
+   {
+    "name": "Hyperspace Jump (easy)",
+    "rating": 1400,
+    "url": "https://codeforces.com/problemset/problem/958/D1"
+   }
+  ],
+  "stk-monotonic": [
+   {
+    "name": "What a SauSaGe! It's All Meat",
+    "rating": 1500,
+    "url": "https://codeforces.com/problemset/problem/2268/B"
+   },
+   {
+    "name": "Falling Concrete",
+    "rating": 1400,
+    "url": "https://codeforces.com/problemset/problem/2266/D"
+   }
+  ],
+  "bs-sorted": [
+   {
+    "name": "Precision Alignment",
+    "rating": 1300,
+    "url": "https://codeforces.com/problemset/problem/2275/D"
+   },
+   {
+    "name": "Lavencia Oranges",
+    "rating": 1300,
+    "url": "https://codeforces.com/problemset/problem/2273/A"
+   }
+  ],
+  "bs-answer": [
+   {
+    "name": "Chronostasis",
+    "rating": 1500,
+    "url": "https://codeforces.com/problemset/problem/2254/E"
+   },
+   {
+    "name": "Risky Tower",
+    "rating": 1400,
+    "url": "https://codeforces.com/problemset/problem/2252/C"
+   }
+  ]
+ }
+}

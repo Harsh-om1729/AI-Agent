@@ -79,4 +79,3 @@ python -m pytest
 - **Slow first answer**: normal; free models can take 10–20 seconds. The same problem
   is instant the second time (it's cached).
 - **Want a fresh start?** Stop the app and delete `data/app.db`.
-# AI-Agent

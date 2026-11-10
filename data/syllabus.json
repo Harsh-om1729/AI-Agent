@@ -1,0 +1,673 @@
+{
+ "version": 1,
+ "updated_at": "2026-11-10",
+ "note": "Our own titles and one-line ideas. LeetCode = title + link only (never copy statements).",
+ "topics": [
+  {
+   "id": "arr",
+   "name": "Arrays & Hashing",
+   "order": 1,
+   "patterns": [
+    {
+     "id": "arr-freq",
+     "name": "Frequency count",
+     "order": 1,
+     "families": [
+      {
+       "id": "arr-freq-f1",
+       "name": "Count and compare",
+       "order": 1,
+       "questions": [
+        {
+         "id": "arr-freq-01",
+         "order": 1,
+         "title": "Valid Anagram",
+         "difficulty": "Easy",
+         "idea": "Two strings: same letters with the same counts? Count letters with a map or 26-size array.",
+         "leetcode": "https://leetcode.com/problems/valid-anagram/"
+        },
+        {
+         "id": "arr-freq-02",
+         "order": 2,
+         "title": "First Unique Character",
+         "difficulty": "Easy",
+         "idea": "Index of the first letter that appears once. Count first, then scan again.",
+         "leetcode": "https://leetcode.com/problems/first-unique-character-in-a-string/"
+        },
+        {
+         "id": "arr-freq-03",
+         "order": 3,
+         "title": "Majority Element",
+         "difficulty": "Easy",
+         "idea": "Find the value that appears more than n/2 times. Count with a map (or Boyer-Moore).",
+         "leetcode": "https://leetcode.com/problems/majority-element/"
+        }
+       ]
+      },
+      {
+       "id": "arr-freq-f2",
+       "name": "Group and rank by count",
+       "order": 2,
+       "questions": [
+        {
+         "id": "arr-freq-04",
+         "order": 1,
+         "title": "Group Anagrams",
+         "difficulty": "Medium",
+         "idea": "Group words that are anagrams. Key = sorted word. Print groups sorted.",
+         "leetcode": "https://leetcode.com/problems/group-anagrams/"
+        },
+        {
+         "id": "arr-freq-05",
+         "order": 2,
+         "title": "Top K Frequent Numbers",
+         "difficulty": "Medium",
+         "idea": "Print the k most frequent numbers (ties: smaller number first). Count, then sort or bucket.",
+         "leetcode": "https://leetcode.com/problems/top-k-frequent-elements/"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "arr-prefix",
+     "name": "Prefix sum",
+     "order": 2,
+     "families": [
+      {
+       "id": "arr-prefix-f1",
+       "name": "Range sums",
+       "order": 1,
+       "questions": [
+        {
+         "id": "arr-prefix-01",
+         "order": 1,
+         "title": "Running Sum",
+         "difficulty": "Easy",
+         "idea": "Print the running total of the array. Each value = previous total + current.",
+         "leetcode": "https://leetcode.com/problems/running-sum-of-1d-array/"
+        },
+        {
+         "id": "arr-prefix-02",
+         "order": 2,
+         "title": "Range Sum Queries",
+         "difficulty": "Easy",
+         "idea": "Answer many sum(l..r) queries fast with a prefix array: pre[r+1] - pre[l].",
+         "leetcode": "https://leetcode.com/problems/range-sum-query-immutable/"
+        },
+        {
+         "id": "arr-prefix-03",
+         "order": 3,
+         "title": "Subarrays With Sum K",
+         "difficulty": "Medium",
+         "idea": "Count subarrays with sum k. Prefix sum + map of how often each prefix appeared.",
+         "leetcode": "https://leetcode.com/problems/subarray-sum-equals-k/"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "arr-complement",
+     "name": "Complement lookup",
+     "order": 3,
+     "families": [
+      {
+       "id": "arr-complement-f1",
+       "name": "Pair with target sum",
+       "order": 1,
+       "questions": [
+        {
+         "id": "arr-complement-01",
+         "order": 1,
+         "title": "Two Sum",
+         "difficulty": "Easy",
+         "idea": "Indexes of two numbers adding to target (exactly one answer, print smaller index first). Map value -> index, look up target - x.",
+         "leetcode": "https://leetcode.com/problems/two-sum/"
+        },
+        {
+         "id": "arr-complement-02",
+         "order": 2,
+         "title": "Contains Duplicate",
+         "difficulty": "Easy",
+         "idea": "Does any value appear twice? Keep a set of seen values.",
+         "leetcode": "https://leetcode.com/problems/contains-duplicate/"
+        },
+        {
+         "id": "arr-complement-03",
+         "order": 3,
+         "title": "Nearby Duplicate",
+         "difficulty": "Easy",
+         "idea": "Same value at two indexes at most k apart? Map value -> last index.",
+         "leetcode": "https://leetcode.com/problems/contains-duplicate-ii/"
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "tp",
+   "name": "Two Pointers",
+   "order": 2,
+   "patterns": [
+    {
+     "id": "tp-opposite",
+     "name": "Opposite ends",
+     "order": 1,
+     "families": [
+      {
+       "id": "tp-opposite-f1",
+       "name": "Squeeze from both ends",
+       "order": 1,
+       "questions": [
+        {
+         "id": "tp-opposite-01",
+         "order": 1,
+         "title": "Valid Palindrome",
+         "difficulty": "Easy",
+         "idea": "Is the string a palindrome, ignoring non-letters/digits and case? Left and right pointers move inwards.",
+         "leetcode": "https://leetcode.com/problems/valid-palindrome/"
+        },
+        {
+         "id": "tp-opposite-02",
+         "order": 2,
+         "title": "Pair Sum in Sorted Array",
+         "difficulty": "Medium",
+         "idea": "Sorted array: 1-based indexes of two numbers adding to target. Move left or right based on the sum.",
+         "leetcode": "https://leetcode.com/problems/two-sum-ii-input-array-is-sorted/"
+        },
+        {
+         "id": "tp-opposite-03",
+         "order": 3,
+         "title": "Container With Most Water",
+         "difficulty": "Medium",
+         "idea": "Max water between two lines. Always move the shorter line inwards.",
+         "leetcode": "https://leetcode.com/problems/container-with-most-water/"
+        },
+        {
+         "id": "tp-opposite-04",
+         "order": 4,
+         "title": "Three Sum to Zero",
+         "difficulty": "Medium",
+         "idea": "All unique triplets summing to 0 (print sorted). Sort, fix one, two pointers for the rest, skip duplicates.",
+         "leetcode": "https://leetcode.com/problems/3sum/"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "tp-same",
+     "name": "Same direction",
+     "order": 2,
+     "families": [
+      {
+       "id": "tp-same-f1",
+       "name": "In-place filter",
+       "order": 1,
+       "questions": [
+        {
+         "id": "tp-same-01",
+         "order": 1,
+         "title": "Remove Duplicates from Sorted Array",
+         "difficulty": "Easy",
+         "idea": "Keep one copy of each value in place; print the count and the kept values. Slow pointer writes, fast pointer reads.",
+         "leetcode": "https://leetcode.com/problems/remove-duplicates-from-sorted-array/"
+        },
+        {
+         "id": "tp-same-02",
+         "order": 2,
+         "title": "Move Zeroes",
+         "difficulty": "Easy",
+         "idea": "Move all zeros to the end, keep order of the rest. Write pointer for non-zeros.",
+         "leetcode": "https://leetcode.com/problems/move-zeroes/"
+        },
+        {
+         "id": "tp-same-03",
+         "order": 3,
+         "title": "Remove Element",
+         "difficulty": "Easy",
+         "idea": "Remove all copies of val in place; print the count and remaining values in order.",
+         "leetcode": "https://leetcode.com/problems/remove-element/"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "tp-fastslow",
+     "name": "Fast/slow",
+     "order": 3,
+     "families": [
+      {
+       "id": "tp-fastslow-f1",
+       "name": "Cycle finding",
+       "order": 1,
+       "questions": [
+        {
+         "id": "tp-fastslow-01",
+         "order": 1,
+         "title": "Happy Number",
+         "difficulty": "Easy",
+         "idea": "Repeat 'sum of squares of digits'. Reaches 1 = happy. Detect a loop with fast/slow.",
+         "leetcode": "https://leetcode.com/problems/happy-number/"
+        },
+        {
+         "id": "tp-fastslow-02",
+         "order": 2,
+         "title": "Find the Duplicate Number",
+         "difficulty": "Medium",
+         "idea": "n+1 numbers in 1..n, one repeats. Treat values as next pointers; Floyd's cycle finding.",
+         "leetcode": "https://leetcode.com/problems/find-the-duplicate-number/"
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "sw",
+   "name": "Sliding Window",
+   "order": 3,
+   "patterns": [
+    {
+     "id": "sw-fixed",
+     "name": "Fixed size",
+     "order": 1,
+     "families": [
+      {
+       "id": "sw-fixed-f1",
+       "name": "Window of size k",
+       "order": 1,
+       "questions": [
+        {
+         "id": "sw-fixed-01",
+         "order": 1,
+         "title": "Max Sum of K in a Row",
+         "difficulty": "Easy",
+         "idea": "Largest sum of k consecutive numbers. Add the new number, drop the old one.",
+         "leetcode": "https://leetcode.com/problems/maximum-average-subarray-i/"
+        },
+        {
+         "id": "sw-fixed-02",
+         "order": 2,
+         "title": "Find All Anagrams",
+         "difficulty": "Medium",
+         "idea": "Start indexes in s where an anagram of p begins. Fixed window with letter counts.",
+         "leetcode": "https://leetcode.com/problems/find-all-anagrams-in-a-string/"
+        },
+        {
+         "id": "sw-fixed-03",
+         "order": 3,
+         "title": "Sliding Window Maximum",
+         "difficulty": "Hard",
+         "idea": "Max of every window of size k. Monotonic deque of indexes.",
+         "leetcode": "https://leetcode.com/problems/sliding-window-maximum/"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "sw-variable",
+     "name": "Variable size",
+     "order": 2,
+     "families": [
+      {
+       "id": "sw-variable-f1",
+       "name": "Grow and shrink",
+       "order": 1,
+       "questions": [
+        {
+         "id": "sw-variable-01",
+         "order": 1,
+         "title": "Longest Substring Without Repeats",
+         "difficulty": "Medium",
+         "idea": "Length of the longest substring with all different letters. Grow right; shrink left on a repeat.",
+         "leetcode": "https://leetcode.com/problems/longest-substring-without-repeating-characters/"
+        },
+        {
+         "id": "sw-variable-02",
+         "order": 2,
+         "title": "Shortest Subarray With Sum At Least K",
+         "difficulty": "Medium",
+         "idea": "Positive numbers: shortest length with sum >= target (0 if none). Grow, then shrink while sum >= target.",
+         "leetcode": "https://leetcode.com/problems/minimum-size-subarray-sum/"
+        },
+        {
+         "id": "sw-variable-03",
+         "order": 3,
+         "title": "Longest Repeating Replacement",
+         "difficulty": "Medium",
+         "idea": "Longest substring of one letter after at most k changes. Window valid while len - maxCount <= k.",
+         "leetcode": "https://leetcode.com/problems/longest-repeating-character-replacement/"
+        },
+        {
+         "id": "sw-variable-04",
+         "order": 4,
+         "title": "Minimum Window Substring",
+         "difficulty": "Hard",
+         "idea": "Smallest window of s containing all letters of t (print it, or empty line). Need/have counts.",
+         "leetcode": "https://leetcode.com/problems/minimum-window-substring/"
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "stk",
+   "name": "Stack",
+   "order": 4,
+   "patterns": [
+    {
+     "id": "stk-brackets",
+     "name": "Matching brackets",
+     "order": 1,
+     "families": [
+      {
+       "id": "stk-brackets-f1",
+       "name": "Balance checking",
+       "order": 1,
+       "questions": [
+        {
+         "id": "stk-brackets-01",
+         "order": 1,
+         "title": "Valid Parentheses",
+         "difficulty": "Easy",
+         "idea": "Are ()[]{} correctly matched and nested? Push openers, pop on closers.",
+         "leetcode": "https://leetcode.com/problems/valid-parentheses/"
+        },
+        {
+         "id": "stk-brackets-02",
+         "order": 2,
+         "title": "Min Adds to Balance",
+         "difficulty": "Medium",
+         "idea": "Fewest brackets to add to make '(' ')' valid. Count open and unmatched closers.",
+         "leetcode": "https://leetcode.com/problems/minimum-add-to-make-parentheses-valid/"
+        },
+        {
+         "id": "stk-brackets-03",
+         "order": 3,
+         "title": "Evaluate Reverse Polish Notation",
+         "difficulty": "Medium",
+         "idea": "Compute a postfix expression (+ - * /, division truncates toward zero). Stack of numbers.",
+         "leetcode": "https://leetcode.com/problems/evaluate-reverse-polish-notation/"
+        },
+        {
+         "id": "stk-brackets-04",
+         "order": 4,
+         "title": "Longest Valid Parentheses",
+         "difficulty": "Hard",
+         "idea": "Length of the longest valid '()' substring. Stack of indexes with a base index.",
+         "leetcode": "https://leetcode.com/problems/longest-valid-parentheses/"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "stk-monotonic",
+     "name": "Monotonic stack",
+     "order": 2,
+     "families": [
+      {
+       "id": "stk-monotonic-f1",
+       "name": "Next greater",
+       "order": 1,
+       "questions": [
+        {
+         "id": "stk-monotonic-01",
+         "order": 1,
+         "title": "Next Greater Element",
+         "difficulty": "Easy",
+         "idea": "For each number, the next bigger number to its right (-1 if none). Decreasing stack.",
+         "leetcode": "https://leetcode.com/problems/next-greater-element-i/"
+        },
+        {
+         "id": "stk-monotonic-02",
+         "order": 2,
+         "title": "Daily Temperatures",
+         "difficulty": "Medium",
+         "idea": "Days to wait for a warmer day (0 if never). Stack of indexes.",
+         "leetcode": "https://leetcode.com/problems/daily-temperatures/"
+        },
+        {
+         "id": "stk-monotonic-03",
+         "order": 3,
+         "title": "Largest Rectangle in Histogram",
+         "difficulty": "Hard",
+         "idea": "Biggest rectangle area in a bar chart. Increasing stack; pop to compute widths.",
+         "leetcode": "https://leetcode.com/problems/largest-rectangle-in-histogram/"
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "bs",
+   "name": "Binary Search",
+   "order": 5,
+   "patterns": [
+    {
+     "id": "bs-sorted",
+     "name": "On sorted array",
+     "order": 1,
+     "families": [
+      {
+       "id": "bs-sorted-f1",
+       "name": "Find a position",
+       "order": 1,
+       "questions": [
+        {
+         "id": "bs-sorted-01",
+         "order": 1,
+         "title": "Binary Search",
+         "difficulty": "Easy",
+         "idea": "Index of target in a sorted array, or -1. Halve the range each step.",
+         "leetcode": "https://leetcode.com/problems/binary-search/"
+        },
+        {
+         "id": "bs-sorted-02",
+         "order": 2,
+         "title": "Search Insert Position",
+         "difficulty": "Easy",
+         "idea": "Index of target, or where it would be inserted. Lower bound.",
+         "leetcode": "https://leetcode.com/problems/search-insert-position/"
+        },
+        {
+         "id": "bs-sorted-03",
+         "order": 3,
+         "title": "First and Last Position",
+         "difficulty": "Medium",
+         "idea": "First and last index of target (-1 -1 if missing). Two lower-bound searches.",
+         "leetcode": "https://leetcode.com/problems/find-first-and-last-position-of-element-in-sorted-array/"
+        }
+       ]
+      },
+      {
+       "id": "bs-sorted-f2",
+       "name": "Rotated arrays",
+       "order": 2,
+       "questions": [
+        {
+         "id": "bs-sorted-04",
+         "order": 1,
+         "title": "Minimum in Rotated Sorted Array",
+         "difficulty": "Medium",
+         "idea": "Smallest value in a rotated sorted array (distinct values). Compare mid with right end.",
+         "leetcode": "https://leetcode.com/problems/find-minimum-in-rotated-sorted-array/"
+        },
+        {
+         "id": "bs-sorted-05",
+         "order": 2,
+         "title": "Search in Rotated Sorted Array",
+         "difficulty": "Medium",
+         "idea": "Index of target in a rotated sorted array, or -1. One half is always sorted.",
+         "leetcode": "https://leetcode.com/problems/search-in-rotated-sorted-array/"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "bs-answer",
+     "name": "On the answer",
+     "order": 2,
+     "families": [
+      {
+       "id": "bs-answer-f1",
+       "name": "Search the answer range",
+       "order": 1,
+       "questions": [
+        {
+         "id": "bs-answer-01",
+         "order": 1,
+         "title": "Integer Square Root",
+         "difficulty": "Easy",
+         "idea": "Floor of sqrt(x) without sqrt(). Binary search on the answer.",
+         "leetcode": "https://leetcode.com/problems/sqrtx/"
+        },
+        {
+         "id": "bs-answer-02",
+         "order": 2,
+         "title": "Koko Eating Bananas",
+         "difficulty": "Medium",
+         "idea": "Slowest eating speed to finish piles within h hours. Binary search on speed.",
+         "leetcode": "https://leetcode.com/problems/koko-eating-bananas/"
+        },
+        {
+         "id": "bs-answer-03",
+         "order": 3,
+         "title": "Ship Packages Within D Days",
+         "difficulty": "Medium",
+         "idea": "Smallest ship capacity to ship all packages in order within d days.",
+         "leetcode": "https://leetcode.com/problems/capacity-to-ship-packages-within-d-days/"
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ll",
+   "name": "Linked List",
+   "order": 6,
+   "patterns": [
+    {
+     "id": "ll-reversal",
+     "name": "Reversal",
+     "order": 1,
+     "families": [
+      {
+       "id": "ll-reversal-f1",
+       "name": "Flip the links",
+       "order": 1,
+       "questions": [
+        {
+         "id": "ll-reversal-01",
+         "order": 1,
+         "title": "Reverse Linked List",
+         "difficulty": "Easy",
+         "idea": "Build the list from input values, reverse it, print values. prev/curr/next pointers.",
+         "leetcode": "https://leetcode.com/problems/reverse-linked-list/"
+        },
+        {
+         "id": "ll-reversal-02",
+         "order": 2,
+         "title": "Reverse Between Positions",
+         "difficulty": "Medium",
+         "idea": "Reverse nodes from position left to right (1-based), print the list.",
+         "leetcode": "https://leetcode.com/problems/reverse-linked-list-ii/"
+        },
+        {
+         "id": "ll-reversal-03",
+         "order": 3,
+         "title": "Palindrome Linked List",
+         "difficulty": "Easy",
+         "idea": "Is the list a palindrome? Find middle, reverse second half, compare.",
+         "leetcode": "https://leetcode.com/problems/palindrome-linked-list/"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "ll-fastslow",
+     "name": "Fast/slow pointers",
+     "order": 2,
+     "families": [
+      {
+       "id": "ll-fastslow-f1",
+       "name": "Tortoise and hare",
+       "order": 1,
+       "questions": [
+        {
+         "id": "ll-fastslow-01",
+         "order": 1,
+         "title": "Middle of the Linked List",
+         "difficulty": "Easy",
+         "idea": "Value of the middle node (second middle if even). Fast moves 2, slow moves 1.",
+         "leetcode": "https://leetcode.com/problems/middle-of-the-linked-list/"
+        },
+        {
+         "id": "ll-fastslow-02",
+         "order": 2,
+         "title": "Linked List Cycle",
+         "difficulty": "Easy",
+         "idea": "Input gives values and pos (tail links to index pos, -1 = none). Is there a cycle? Floyd.",
+         "leetcode": "https://leetcode.com/problems/linked-list-cycle/"
+        },
+        {
+         "id": "ll-fastslow-03",
+         "order": 3,
+         "title": "Remove Nth Node From End",
+         "difficulty": "Medium",
+         "idea": "Remove the n-th node from the end, print the list. Fast pointer goes n ahead.",
+         "leetcode": "https://leetcode.com/problems/remove-nth-node-from-end-of-list/"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "ll-merge",
+     "name": "Merge",
+     "order": 3,
+     "families": [
+      {
+       "id": "ll-merge-f1",
+       "name": "Merge sorted lists",
+       "order": 1,
+       "questions": [
+        {
+         "id": "ll-merge-01",
+         "order": 1,
+         "title": "Merge Two Sorted Lists",
+         "difficulty": "Easy",
+         "idea": "Merge two sorted lists into one sorted list. Dummy head + two pointers.",
+         "leetcode": "https://leetcode.com/problems/merge-two-sorted-lists/"
+        },
+        {
+         "id": "ll-merge-02",
+         "order": 2,
+         "title": "Merge K Sorted Lists",
+         "difficulty": "Hard",
+         "idea": "Merge k sorted lists. Min-heap of current heads.",
+         "leetcode": "https://leetcode.com/problems/merge-k-sorted-lists/"
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

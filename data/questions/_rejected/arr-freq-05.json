@@ -1,0 +1,6 @@
+{
+ "id": "arr-freq-05",
+ "issues": [
+  "All providers failed: groq: no valid JSON after 3 tries: test_inputs[3]: nothing was printed | gemini: Error code: 429 | openrouter: Error code: 429 - Provider returned error"
+ ]
+}
