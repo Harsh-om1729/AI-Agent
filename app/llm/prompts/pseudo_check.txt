@@ -1,0 +1,44 @@
+A student is revising an old DSA question. They wrote their approach in
+a few lines. Grade what they remember, not how they write.
+
+QUESTION
+{statement}
+
+KEY POINTS (the marking list)
+{key_points_numbered}
+
+STUDENT'S APPROACH
+<student>
+{student_text}
+</student>
+Hints used: {hints_used} | Time taken: {time_sec} seconds
+
+HOW TO GRADE
+- For each key point, decide: hit or missed.
+  Hit = the idea is there, in any words, any language, any syntax.
+  "store seen numbers in a dict" hits "hash map of seen values".
+- Ignore syntax, spelling and variable names.
+- If the student's approach is different but correct with the same or
+  better complexity, count the matching points as hit and say so in the tip.
+- A brute-force approach when the key points need a faster one = the
+  pattern and complexity points are missed.
+- Empty, off-topic or "I don't know" = all missed.
+
+RESULT
+- "remembered": pattern and main step hit, and at most 1 point missed.
+- "partly": pattern hit but 2 or more points missed, or main step unclear.
+- "forgot": pattern missed, or the approach would not work.
+
+tip: one short line on the most important missed point. If nothing is
+missed, give one line of praise that names what they did well.
+
+OUTPUT JSON
+{
+  "result": "remembered" | "partly" | "forgot",
+  "hit": [1, 2],
+  "missed": [3, 4],
+  "different_but_correct": false,
+  "tip": "..."
+}
+
+{shared_rules}

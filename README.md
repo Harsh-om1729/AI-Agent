@@ -53,7 +53,7 @@ python -m pytest
 | `run.py` | One-command start |
 | `app/main.py` | Web server entry point |
 | `app/llm/client.py` | `call_llm()`: cache, provider fallback, JSON self-fix, usage log |
-| `app/llm/prompts/dsa_steps.py` | The teacher prompt. Edit `SYSTEM_PROMPT` to change how the AI teaches |
+| `app/llm/prompts/*.txt` | The AI prompts, one file each (`_shared_rules.txt` is added to every one). The `.py` file with the same name fills it in and checks the AI's JSON |
 | `app/services/` | Login (`auth.py`), XP / levels / streaks (`xp.py`) |
 | `app/routers/` | API endpoints (`/api/auth/*`, `/api/dsa/*`) |
 | `app/services/code_runner.py` | Sends student code to Judge0 (sandbox) and returns friendly results |
@@ -67,7 +67,7 @@ python -m pytest
 | `app/services/bank.py`, `app/routers/questions.py` | Question bank API: map, question, run, submit (+20 XP first Accepted) |
 | `app/services/judge.py` | Runs a student's Python on all tests in ONE Judge0 run |
 | `app/services/verify.py` | Content pipeline only: runs OUR reference code to prove test answers |
-| `scripts/` | `pregenerate.py`, `fetch_codeforces.py`, `seed_db.py` |
+| `scripts/` | `pregenerate.py`, `fetch_codeforces.py`, `seed_db.py`, `eval_prompts.py`, `grade_agreement.py` |
 | `web/static/theme.js` | Light / dark switch (🌙 / ☀️ button) |
 | `data/` | Demo problem; `app.db` (the database, created on first run) |
 | `tests/` | Automated tests |
@@ -116,6 +116,8 @@ keeping a 🔥 streak and levelling up. The AI never just gives the answer.
 .venv/bin/python scripts/fetch_codeforces.py           # "practise more" links (official API)
 .venv/bin/python scripts/seed_db.py                    # load checked questions into the app (also builds the doubt index)
 .venv/bin/python scripts/build_index.py                # rebuild only the doubt-helper index
+.venv/bin/python scripts/eval_prompts.py               # after ANY prompt change: run the saved cases in tests/prompts/ with the real AI
+.venv/bin/python scripts/grade_agreement.py            # Revise mode vs 3 human graders (goal: 85% agreement)
 ```
 - Ideas live in `data/syllabus.json` (6 topics, 50 questions). Edit titles/ideas there.
 - Each question is proven: the fast solution and a slow brute force must print the same answer on
@@ -141,7 +143,7 @@ python -m pytest
 | `run.py` | One-command start |
 | `app/main.py` | Web server entry point |
 | `app/llm/client.py` | `call_llm()`: cache, provider fallback, JSON self-fix, usage log |
-| `app/llm/prompts/dsa_steps.py` | The teacher prompt. Edit `SYSTEM_PROMPT` to change how the AI teaches |
+| `app/llm/prompts/*.txt` | The AI prompts, one file each (`_shared_rules.txt` is added to every one). The `.py` file with the same name fills it in and checks the AI's JSON |
 | `app/services/` | Login (`auth.py`), XP / levels / streaks (`xp.py`) |
 | `app/routers/` | API endpoints (`/api/auth/*`, `/api/dsa/*`) |
 | `app/services/code_runner.py` | Sends student code to Judge0 (sandbox) and returns friendly results |
@@ -167,7 +169,7 @@ python -m pytest
 | `POST /api/dsa/feedback/{id}` (in `app/routers/questions.py`) | 👩‍🏫 Teacher feedback: verdict, what is right, where it misses, a think-question, what to try (+3 XP first time per question; shares the 20/day limit with doubts) |
 | `app/services/judge.py` | Runs a student's Python on all tests in ONE Judge0 run |
 | `app/services/verify.py` | Content pipeline only: runs OUR reference code to prove test answers |
-| `scripts/` | `pregenerate.py`, `fetch_codeforces.py`, `seed_db.py`, `build_index.py` |
+| `scripts/` | `pregenerate.py`, `fetch_codeforces.py`, `seed_db.py`, `build_index.py`, `eval_prompts.py` (real-AI prompt tests), `grade_agreement.py` (Revise mode vs human graders) |
 | `web/static/theme.js` | Light / dark switch (🌙 / ☀️ button) |
 | `data/` | Demo problem; `app.db` (the database, created on first run) |
 | `tests/` | Automated tests |

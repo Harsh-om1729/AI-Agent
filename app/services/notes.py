@@ -1,6 +1,6 @@
 """The student's own notes (short markdown), one per key.
 
-Keys:  q:<our question id>   p:<pattern id>   m:<My Sheet item id>   w:<pasted problem key>
+Keys:  q:<our question id>   p:<pattern id>   m:<My Sheet item id>   s:<Striver A2Z id>   w:<pasted problem key>
 The same q: note shows on the Sheet tracker and on the question's Notes tab.
 """
 import re
@@ -16,7 +16,7 @@ def valid_key(db: sqlite3.Connection, user_id: int, key: str) -> bool:
     from app.services import sheets   # avoid an import loop (sheets uses notes)
     if key.startswith("p:"):
         return key[2:] in sheets.pattern_ids()
-    if key.startswith(("q:", "m:")):
+    if key.startswith(("q:", "m:", "s:")):
         return sheets.valid_key(db, user_id, key)
     return bool(_W_KEY.match(key))
 

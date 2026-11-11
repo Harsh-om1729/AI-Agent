@@ -132,6 +132,20 @@
    "explain": "A hashmap handles any character set."
   }
  ],
+ "brute": {
+  "question": "What is the simplest way that surely works?",
+  "options": [
+   "Always return index 0",
+   "For each letter, scan the whole string to check if it repeats",
+   "Sort the string and pick the first letter"
+  ],
+  "answer": 1,
+  "hint": "To know a letter is unique, compare it with every other letter.",
+  "wrong": "Sorting loses the original order, and index 0 may repeat later.",
+  "explain": "In 'leetcode', 'l' has no match anywhere else, so index 0 is the answer.",
+  "time": "O(n^2)",
+  "space": "O(1)"
+ },
  "trace": {
   "intro": "Run the solution on the first example \"leetcode\".",
   "turns": [

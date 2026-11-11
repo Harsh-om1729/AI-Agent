@@ -44,3 +44,7 @@ PROVIDER_SETTINGS = [
     ("gemini", "https://generativelanguage.googleapis.com/v1beta/openai/", "GEMINI_API_KEY", "GEMINI_MODEL", "gemini-3.5-flash"),
     ("openrouter", "https://openrouter.ai/api/v1", "OPENROUTER_API_KEY", "OPENROUTER_MODEL", "google/gemma-4-31b-it:free"),
 ]
+
+
+# Language of every AI explanation: "english" now, "hinglish" later (prompts/_shared_rules.txt).
+LANGUAGE = os.getenv("LANGUAGE", "english")

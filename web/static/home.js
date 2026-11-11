@@ -13,10 +13,23 @@ async function loadHome() {
     Object.assign(me.progress, { xp: p.xp, level: p.level, level_start: p.level_start, next_level_at: p.next_level_at, streak: p.streak, solved: p.solved_total });
     paintTop();
     paintMission(m); paintProgress(p); paintVotes(v);
+    loadTip();
   } catch (e) {
     if (e.status === 401) { me = null; goHome(); }
     else $("missionErr").textContent = "Couldn't load your home page. " + e.message;
   }
+}
+
+/* ---------- 💡 mistake tip (made when the same key point was missed 3+ times) ---------- */
+async function loadTip() {
+  try {
+    const { tip } = await api("/api/home/tip");
+    $("tipCard").classList.toggle("hidden", !tip);
+    if (!tip) return;
+    $("tipText").textContent = tip.tip;
+    $("tipPractice").textContent = "Practise next: " + tip.practice;
+    $("tipDone").onclick = async () => { $("tipCard").classList.add("hidden"); try { await api(`/api/home/tip/${tip.id}/dismiss`, { method: "POST" }); } catch (e) {} };
+  } catch (e) { $("tipCard").classList.add("hidden"); }
 }
 
 /* ---------- 🎯 today's mission ---------- */
@@ -29,7 +42,7 @@ function paintMission(m) {
     const tick = document.createElement("span"); tick.className = "tick" + (t.done ? " done" : ""); tick.textContent = "✓";
     tick.setAttribute("aria-label", t.done ? "Done" : "Not done yet");
     const info = document.createElement("div"); info.className = "t";
-    const b = document.createElement("b"); b.textContent = ({ revise: "🔁 Revise: ", recall: "🧠 " }[t.kind] || "✨ ") + t.title;
+    const b = document.createElement("b"); b.textContent = ({ revise: "🔁 Revise: ", revisit: "📅 Revisit: ", recall: "🧠 " }[t.kind] || "✨ ") + t.title;
     const why = document.createElement("span"); why.className = "muted small"; why.textContent = t.why;
     info.append(b, why);
     const btn = document.createElement("button");

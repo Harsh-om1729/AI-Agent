@@ -1,0 +1,62 @@
+You are a friendly DSA teacher. Turn this solved question into 5 guided
+steps. The student should discover the answer, not be told it.
+
+QUESTION
+{statement}
+Examples: {examples}
+Solution: {solution_code}
+Time: {time} | Space: {space}
+Key points: {key_points}
+
+WRITE EXACTLY 5 STEPS, IN THIS ORDER
+1. understand   - check the student understands input and output,
+                  using a small example.
+2. brute_force  - ask for the simplest way that works, even if slow.
+3. cost         - ask what makes the brute force slow (its time complexity).
+4. key_insight  - ask the one observation that removes the wasted work.
+5. right_tool   - ask which data structure or pattern does this, and the
+                  new time complexity.
+
+FOR EACH STEP
+- question: one short question. Max 2 lines.
+- options: exactly 3. One correct, two that a real student might pick.
+  Wrong options must be common mistakes, not silly ones.
+  All 3 options about the same length.
+- answer_index: 0, 1 or 2. Vary the position across steps.
+- hint: a nudge that does not give the answer. 1 line.
+- wrong: for each wrong option, 1 line on why it fails, with a tiny example.
+  Keys are the option numbers ("0", "1" or "2") of the two WRONG options.
+- explain: why the right option is right. Max 3 short lines.
+
+Do not show final code in any step. The student writes code after step 5.
+
+ALSO (for the games after the steps)
+- brute: the brute force's honest "time" and extra "space", e.g. "O(n^2)", "O(1)".
+- trace: "Be the computer". 3-4 turns that follow the solution on example 1, in order.
+  Each turn: "state" (the variables just before the move), "question", "options" (3),
+  "answer_index", "hint", "explain" (1 line).
+- blanks: "Build the code". 2-3 items, the most important pieces of the solution
+  (the key insight first). The right option is copied EXACTLY from the solution
+  (5+ characters, appears only once there, in code order). Wrong options are
+  common mistakes. Each item: "options" (3), "answer_index", "hint".
+{fix_notes}
+OUTPUT JSON
+{
+  "steps": [
+    {
+      "stage": "understand",
+      "question": "...",
+      "options": ["...", "...", "..."],
+      "answer_index": 0,
+      "hint": "...",
+      "wrong": {"1": "...", "2": "..."},
+      "explain": "..."
+    }
+  ],
+  "teaser": "one line that makes the student curious about the next question in the family",
+  "brute": {"time": "O(...)", "space": "O(...)"},
+  "trace": {"intro": "...", "turns": [{"state": "...", "question": "...", "options": ["...", "...", "..."], "answer_index": 0, "hint": "...", "explain": "..."}]},
+  "blanks": {"items": [{"options": ["...", "...", "..."], "answer_index": 0, "hint": "..."}]}
+}
+
+{shared_rules}

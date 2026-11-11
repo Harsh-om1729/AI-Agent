@@ -6,14 +6,18 @@ What it does, in order:
   3. Self-fix - if the reply is not valid JSON, send the error back and ask again (max 3 tries).
   4. Log     - every provider try is written to the llm_usage table (to watch free limits).
 
-Tests pass in fake `providers` and a fake `send` function, so no real API is called.
+run_agent(): the same, but the model may call our TOOLS (search the bank, run tests...) in a loop
+before it gives its final JSON. Used by the content builder and the tutor.
+
+Tests pass in fake `providers` and a fake `send` / `chat` function, so no real API is called.
 """
 import hashlib
+import inspect
 import json
 import os
 import re
 import time
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import Callable
 
 from app import config
@@ -46,16 +50,38 @@ def default_providers() -> list[Provider]:
     return found
 
 
-def openai_send(provider: Provider, messages: list[dict]) -> str:
-    """Send messages to a real provider and return the reply text."""
+def _client(provider: Provider):
     try:
         from openai import OpenAI  # imported here so tests don't need the package configured
     except ImportError:
         raise RuntimeError("the 'openai' package is missing. Start the app with: python3 run.py")
+    return OpenAI(base_url=provider.base_url, api_key=provider.api_key, timeout=60)
 
-    client = OpenAI(base_url=provider.base_url, api_key=provider.api_key, timeout=60)
-    reply = client.chat.completions.create(model=provider.model, messages=messages, temperature=0.4)
+
+def openai_send(provider: Provider, messages: list[dict], temperature: float = 0.5, json_mode: bool = True) -> str:
+    """Send messages to a real provider and return the reply text.
+
+    json_mode asks the provider for a JSON object. A provider that doesn't support it gets the plain request.
+    """
+    client = _client(provider)
+    args = {"model": provider.model, "messages": messages, "temperature": temperature}
+    if json_mode:
+        try:
+            reply = client.chat.completions.create(**args, response_format={"type": "json_object"})
+            return reply.choices[0].message.content or ""
+        except Exception as err:          # e.g. "response_format is not supported" -> ask again without it
+            if "response_format" not in str(err) and "json" not in str(err).lower():
+                raise
+    reply = client.chat.completions.create(**args)
     return reply.choices[0].message.content or ""
+
+
+def _send(send: Callable, provider: Provider, messages: list[dict], **opts) -> str:
+    """Call `send`, passing only the options it accepts (test fakes take just provider + messages)."""
+    params = inspect.signature(send).parameters
+    if not any(p.kind == p.VAR_KEYWORD for p in params.values()):
+        opts = {k: v for k, v in opts.items() if k in params}
+    return send(provider, messages, **opts)
 
 
 def extract_json(text: str) -> dict:
@@ -83,13 +109,13 @@ def _log_usage(prompt_name, provider, ok, tries, ms, error=None):
         )
 
 
-def _ask_one(provider, system, user, validate, send, max_tries, counter) -> dict:
+def _ask_one(provider, system, user, validate, send, max_tries, counter, opts) -> dict:
     """Ask one provider, with the self-fix loop. counter[0] counts the tries."""
     messages = [{"role": "system", "content": system}, {"role": "user", "content": user}]
     last_error = None
     for _ in range(max_tries):
         counter[0] += 1
-        text = send(provider, messages)
+        text = _send(send, provider, messages, **opts)
         try:
             data = extract_json(text)
             validate(data)
@@ -111,11 +137,15 @@ def call_llm(
     send: Callable[[Provider, list[dict]], str] = openai_send,
     use_cache: bool = True,
     max_tries: int = 3,
+    temperature: float = 0.5,
+    json_mode: bool = True,
+    avoid: str | None = None,
 ) -> tuple[dict, str]:
     """Return (validated JSON, provider name). Provider name is "cache" for cached answers.
 
     validate(data) must raise ValueError with a clear message when data is not usable.
-    Never put passwords or personal data in `user`.
+    avoid = a provider name NOT to use when another one is available (the checker must not
+    review its own work). Never put passwords or personal data in `user`.
     """
     key = _cache_key(prompt_name, system, user)
     if use_cache:
@@ -124,15 +154,16 @@ def call_llm(
         if row:
             return json.loads(row["response_json"]), "cache"
 
-    providers = default_providers() if providers is None else providers
+    providers = _order(default_providers() if providers is None else providers, avoid)
     if not providers:
         raise NoProviderError("no API key set in .env")
 
     errors = []
+    opts = {"temperature": temperature, "json_mode": json_mode}
     for provider in providers:
         counter, start = [0], time.monotonic()
         try:
-            data = _ask_one(provider, system, user, validate, send, max_tries, counter)
+            data = _ask_one(provider, system, user, validate, send, max_tries, counter, opts)
         except Exception as err:  # rate limit, network, bad JSON... -> try the next provider
             _log_usage(prompt_name, provider, False, counter[0], int((time.monotonic() - start) * 1000), str(err))
             errors.append(f"{provider.name}: {err}")
@@ -146,3 +177,128 @@ def call_llm(
                 )
         return data, provider.name
     raise LLMError("All providers failed: " + " | ".join(errors))
+
+
+def _order(providers: list[Provider], avoid: str | None) -> list[Provider]:
+    """Drop the provider to avoid, unless it is the only one we have."""
+    if not avoid:
+        return list(providers)
+    others = [p for p in providers if p.name != avoid]
+    return others or list(providers)
+
+
+# ---------- agents: the model may call our tools before answering ----------
+
+@dataclass
+class Tool:
+    name: str
+    description: str
+    parameters: dict                      # JSON schema of the arguments
+    fn: Callable[..., object]             # our Python code; the result goes back to the model as JSON
+
+    def spec(self) -> dict:
+        return {"type": "function", "function": {"name": self.name, "description": self.description, "parameters": self.parameters}}
+
+
+@dataclass
+class AgentResult:
+    data: dict
+    provider: str
+    steps: int
+    tool_calls: list[str] = field(default_factory=list)
+
+
+def openai_chat(provider: Provider, messages: list[dict], tools: list[dict], temperature: float = 0.5) -> dict:
+    """One model turn with tools. Returns {"content": str, "tool_calls": [{"id", "name", "arguments"}]}."""
+    reply = _client(provider).chat.completions.create(model=provider.model, messages=messages, tools=tools,
+                                                      tool_choice="auto", temperature=temperature)
+    msg = reply.choices[0].message
+    calls = [{"id": c.id, "name": c.function.name, "arguments": c.function.arguments or "{}"} for c in (msg.tool_calls or [])]
+    # Send the model's OWN message back next turn: some providers (Gemini) attach hidden data to tool calls
+    # (e.g. a "thought signature") and refuse the next turn (400) if it is missing.
+    return {"content": msg.content or "", "tool_calls": calls, "raw": msg.model_dump(exclude_none=True)}
+
+
+MAX_TOOL_RESULT = 6000   # characters of one tool result sent back to the model
+
+
+def _run_tool(tools: dict[str, Tool], call: dict) -> str:
+    tool = tools.get(call["name"])
+    if not tool:
+        return json.dumps({"error": f"unknown tool {call['name']!r}. Tools: {', '.join(tools)}"})
+    try:
+        args = json.loads(call["arguments"] or "{}")
+        if not isinstance(args, dict):
+            raise ValueError("arguments must be a JSON object")
+        result = tool.fn(**args)
+    except TypeError as err:
+        result = {"error": f"bad arguments for {tool.name}: {err}"}
+    except (ValueError, json.JSONDecodeError) as err:
+        result = {"error": str(err)}
+    return json.dumps(result, ensure_ascii=False)[:MAX_TOOL_RESULT]
+
+
+def _agent_one(provider, system, user, tools, validate, chat, max_steps, temperature, counter, used) -> dict:
+    messages = [{"role": "system", "content": system}, {"role": "user", "content": user}]
+    specs = [t.spec() for t in tools.values()]
+    for _ in range(max_steps):
+        counter[0] += 1
+        msg = chat(provider, messages, specs, temperature)
+        if msg["tool_calls"]:
+            messages.append(msg.get("raw") or {"role": "assistant", "content": msg["content"] or "", "tool_calls": [
+                {"id": c["id"], "type": "function", "function": {"name": c["name"], "arguments": c["arguments"]}} for c in msg["tool_calls"]]})
+            for c in msg["tool_calls"]:
+                used.append(c["name"])
+                messages.append({"role": "tool", "tool_call_id": c["id"], "content": _run_tool(tools, c)})
+            continue
+        try:
+            data = extract_json(msg["content"])
+            validate(data)
+            return data
+        except (ValueError, json.JSONDecodeError) as err:
+            messages.append({"role": "assistant", "content": msg["content"]})
+            messages.append({"role": "user", "content": f"Your JSON had a problem: {err}. Fix it (use the tools if needed) and return the full JSON only."})
+    raise ValueError(f"no valid answer within {max_steps} steps")
+
+
+def run_agent(
+    prompt_name: str,
+    system: str,
+    user: str,
+    tools: list[Tool],
+    validate: Callable[[dict], None],
+    *,
+    providers: list[Provider] | None = None,
+    chat: Callable[..., dict] = openai_chat,
+    max_steps: int = 8,
+    temperature: float = 0.5,
+    avoid: str | None = None,
+) -> AgentResult:
+    """Let the model use `tools` (at most max_steps model turns), then return its validated JSON.
+
+    Same fallback order and usage log as call_llm. No cache: tool results can change.
+    """
+    providers = _order(default_providers() if providers is None else providers, avoid)
+    if not providers:
+        raise NoProviderError("no API key set in .env")
+    by_name = {t.name: t for t in tools}
+    errors = []
+    for provider in providers:
+        counter, used, start = [0], [], time.monotonic()
+        try:
+            data = _agent_one(provider, system, user, by_name, validate, chat, max_steps, temperature, counter, used)
+        except Exception as err:
+            _log_usage(prompt_name, provider, False, counter[0], int((time.monotonic() - start) * 1000), str(err))
+            errors.append(f"{provider.name}: {err}")
+            continue
+        _log_usage(prompt_name, provider, True, counter[0], int((time.monotonic() - start) * 1000))
+        return AgentResult(data, provider.name, counter[0], used)
+    raise LLMError("All providers failed: " + " | ".join(errors))
+
+
+def friendly(err: Exception) -> str:
+    """What a STUDENT sees when the AI fails. The full error (with account details) stays in llm_usage only."""
+    text = str(err)
+    if "429" in text or "rate limit" in text.lower() or "quota" in text.lower():
+        return "The free AI is busy right now. Wait one minute and try again. 🙏"
+    return "The AI could not answer right now. Try again in a minute."

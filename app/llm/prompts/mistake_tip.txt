@@ -1,0 +1,16 @@
+A student keeps missing the same thing in DSA revision.
+
+Missed point: {missed_point}
+Missed {count} times, in these questions: {question_titles}
+Pattern: {pattern}
+
+Write one tip for their Today page.
+- Line 1: say what they miss, kindly, with the count.
+- Line 2: one tiny habit that fixes it.
+  Example: "Before coding, ask: what if the array is empty?"
+Keep it warm. No blame.
+
+OUTPUT JSON
+{"tip": "...", "practice_question_hint": "what kind of question to practise next"}
+
+{shared_rules}

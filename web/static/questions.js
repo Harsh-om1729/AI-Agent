@@ -79,7 +79,7 @@ function paintQuestionExtras(d) {
   $("runBtn").classList.toggle("primary", !isQ); $("runBtn").textContent = isQ ? "▶ Run my input" : "▶ Run";
   $("teachBtn").classList.toggle("hidden", !isQ); $("teachOut").innerHTML = ""; lastFail = null;
   $("dryOut").classList.add("hidden");   // dryrun.js: a new problem starts with no old dry run
-  $("doubtBox").classList.toggle("hidden", !isQ); $("doubtIn").value = ""; $("doubtOut").innerHTML = "";
+  $("doubtBox").classList.toggle("hidden", !isQ); $("doubtIn").value = ""; $("doubtOut").innerHTML = ""; lastSubmission = null;
 }
 
 /* ---------- Teacher feedback on MY code ---------- */
@@ -121,40 +121,58 @@ async function askTeacher() {
   } finally { btn.disabled = false; }
 }
 
-/* ---------- Ask a doubt ---------- */
-async function askDoubt(e) {
-  if (e) e.preventDefault();
-  const input = $("doubtIn"), out = $("doubtOut"), btn = $("doubtBtn"), doubt = input.value.trim();
-  if (doubt.length < 5) { out.innerHTML = '<p class="err small">Type your doubt in a few words first.</p>'; input.focus(); return; }
-  if (!me) { openAuth("signup", "doubt"); return; }   // after sign-up we come back and ask it
-  out.innerHTML = '<div class="answer loading"><span class="dotty">Looking in our notes</span></div>';
-  btn.disabled = true;
+/* ---------- 🧑‍🏫 Tutor (dsa_tutor agent): one hint level at a time ----------
+   Level 1 points at the problem, level 2 names the idea, level 3 gives the step in words. Never the code. */
+let lastSubmission = null;   // id of the last Run/Submit (the tutor reads its failing test)
+
+function ladder(level) {
+  const box = document.createElement("div"); box.className = "ladderdots";
+  ["Where", "Idea", "Step"].forEach((name, n) => {
+    const d = document.createElement("span"); d.className = n < level ? "on" : ""; d.textContent = `${n + 1} ${name}`; box.appendChild(d);
+  });
+  return box;
+}
+
+async function askTutor(mode, message, out, btn) {
+  if (!me) { openAuth("signup", mode === "doubt" ? "doubt" : "teach"); return; }
+  out.innerHTML = '<div class="answer loading"><span class="dotty">The tutor is thinking</span></div>';
+  out.scrollIntoView({ behavior: "smooth", block: "nearest" });
+  if (btn) btn.disabled = true;
   try {
-    const r = await api(`/api/dsa/ask/${data.question_id}`, { method: "POST", body: JSON.stringify({ doubt }) });
+    const r = await api(`/api/dsa/tutor/${data.question_id}`, { method: "POST", body: JSON.stringify({
+      mode, message, code: getCode().trim().length >= 20 ? getCode() : "", submission_id: mode === "code_failed" ? lastSubmission : null }) });
     out.innerHTML = "";
-    const card = document.createElement("div"); card.className = "answer" + (r.found ? "" : " nf");
-    const q = document.createElement("p"); q.className = "muted small"; q.textContent = "You asked: " + doubt;
-    const a = document.createElement("p"); a.className = "atext"; a.textContent = r.answer;
-    card.append(q, a);
-    if (r.found && r.sources.length) {
-      const src = document.createElement("p"); src.className = "muted small src";
-      src.textContent = "From: " + r.sources[0].title;     // best match first
-      card.appendChild(src);
+    const card = document.createElement("div"); card.className = "answer";
+    if (message) { const q = document.createElement("p"); q.className = "muted small"; q.textContent = "You asked: " + message; card.appendChild(q); }
+    card.appendChild(ladder(r.hint_level));
+    const a = document.createElement("p"); a.className = "atext"; a.textContent = r.reply; card.appendChild(a);
+    if (r.related) {
+      const rel = document.createElement("button"); rel.className = "link small"; rel.textContent = `🔗 Same trick: ${r.related.title}`;
+      rel.onclick = () => openQuestion(r.related.id, rel); card.appendChild(rel);
+    }
+    if (r.hint_level < 3) {
+      const more = document.createElement("button"); more.className = "small"; more.style.marginTop = "8px";
+      more.textContent = "Still stuck? Next hint →";
+      more.onclick = () => askTutor(mode, mode === "doubt" ? (message || "I am still stuck") : "I am still stuck", out, more);
+      card.appendChild(more);
     }
     out.appendChild(card);
-    input.value = "";
-    if (r.xp_earned) {
-      floatXP(btn, r.xp_earned); me.progress = r.progress; paintTop();
-      if (r.leveled_up) setTimeout(() => levelUp(r.progress.level), 900);
-    }
+    if (r.xp_earned) { floatXP(btn || card, r.xp_earned); me.progress = r.progress; paintTop(); if (r.leveled_up) setTimeout(() => levelUp(r.progress.level), 900); }
     if (typeof r.doubts_left === "number" && r.doubts_left <= 5) {
-      const left = document.createElement("p"); left.className = "muted small"; left.textContent = `${r.doubts_left} doubts left today`;
-      out.appendChild(left);
+      const left = document.createElement("p"); left.className = "muted small"; left.textContent = `${r.doubts_left} AI questions left today`; out.appendChild(left);
     }
   } catch (err) {
     if (err.status === 401) { me = null; paintTop(); openAuth("login", "doubt"); return; }
     out.innerHTML = ""; const p = document.createElement("p"); p.className = "err small"; p.textContent = err.message; out.appendChild(p);
-  } finally { btn.disabled = false; }
+  } finally { if (btn) btn.disabled = false; }
+}
+
+async function askDoubt(e) {
+  if (e) e.preventDefault();
+  const input = $("doubtIn"), doubt = input.value.trim();
+  if (doubt.length < 3) { $("doubtOut").innerHTML = '<p class="err small">Type your doubt in a few words first.</p>'; input.focus(); return; }
+  await askTutor("doubt", doubt, $("doubtOut"), $("doubtBtn"));
+  input.value = "";
 }
 
 function toCompiler() {
@@ -175,7 +193,8 @@ async function runTests(kind) {
   try {
     const r = await api(`/api/dsa/${kind}/${data.question_id}`, { method: "POST", body: JSON.stringify({ language: "python", code: getCode() }) });
     const ok = r.status === "Accepted";
-    if (ok && kind === "submit") data.done_now = true;   // unlocks key points in Notes
+    lastSubmission = r.submission_id || null;
+    if (ok && kind === "submit") { data.done_now = true; methodAccepted(); }   // unlocks key points + full solution
     const st = document.createElement("div"); st.className = "runstat " + (ok ? "ok" : "no");
     st.textContent = kind === "submit"
       ? (ok ? `✅ Accepted! All ${r.total} hidden tests passed` : `✗ ${r.status}: ${r.passed} of ${r.total} hidden tests passed`)
@@ -193,10 +212,18 @@ async function runTests(kind) {
     const bad = r.rows.find(row => !row.pass && "input" in row);
     lastFail = bad ? { input: String(bad.input).slice(0, 600), expected: String(bad.expected).slice(0, 300), got: String(bad.got || "").slice(0, 300) } : null;
     if (!ok) {   // stuck? one tap brings the teacher
-      const t = document.createElement("button"); t.className = "teachcta"; t.textContent = "👩‍🏫 Ask the teacher where I went wrong";
-      t.onclick = askTeacher; out.appendChild(t);
+      const t = document.createElement("button"); t.className = "teachcta"; t.textContent = "🧑‍🏫 Get a hint from the tutor";
+      const hintOut = document.createElement("div");
+      t.onclick = () => askTutor("code_failed", "My code fails this test. Where should I look?", hintOut, t);
+      out.append(t, hintOut);
+      if (me) out.appendChild(mistakeBox(data, "❌ Found the bug? Log the mistake so you don't repeat it."));
     }
     if (r.hint) { const h = document.createElement("div"); h.className = "match no"; h.textContent = "💡 Hint: " + r.hint; out.appendChild(h); }
+    if (r.revisit) {
+      const v = document.createElement("div"); v.className = "match ok";
+      v.textContent = r.revisit.mastered ? "🏆 All 3 revisits done. Mastered!" : `📅 Revisit ${r.revisit.stage} of 3 done ✓`;
+      out.appendChild(v);
+    }
     if (r.xp_earned) {
       floatXP(btn, r.xp_earned); confetti(60);
       me.progress = r.progress; paintTop();

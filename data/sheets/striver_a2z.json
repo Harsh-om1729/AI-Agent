@@ -1,0 +1,4029 @@
+{
+ "name": "Striver A2Z DSA Sheet",
+ "credit": "Problem list and order by Striver (takeuforward.org). Titles and links only; every problem opens on its own site.",
+ "source": "https://takeuforward.org/strivers-a2z-dsa-course/strivers-a2z-dsa-course-sheet-2/",
+ "via": "github.com/geckguy/striver-a2z-sheet (site/data.json, MIT code; the list belongs to takeuforward)",
+ "generated": "2026-09-20",
+ "items": [
+  {
+   "id": "a2z-401",
+   "order": 1,
+   "title": "Pattern 1",
+   "step": 1,
+   "step_title": "Beginner Problems",
+   "topic": "Patterns",
+   "difficulty": "",
+   "url": "https://takeuforward.org/practice/dsa/pattern-1?category=patterns&source=strivers-a2z-dsa-sheet"
+  },
+  {
+   "id": "a2z-412",
+   "order": 2,
+   "title": "Pattern 2",
+   "step": 1,
+   "step_title": "Beginner Problems",
+   "topic": "Patterns",
+   "difficulty": "",
+   "url": "https://takeuforward.org/practice/dsa/pattern-2?category=patterns&source=strivers-a2z-dsa-sheet"
+  },
+  {
+   "id": "a2z-416",
+   "order": 3,
+   "title": "Pattern 3",
+   "step": 1,
+   "step_title": "Beginner Problems",
+   "topic": "Patterns",
+   "difficulty": "",
+   "url": "https://takeuforward.org/practice/dsa/pattern-3?category=patterns&source=strivers-a2z-dsa-sheet"
+  },
+  {
+   "id": "a2z-417",
+   "order": 4,
+   "title": "Pattern 4",
+   "step": 1,
+   "step_title": "Beginner Problems",
+   "topic": "Patterns",
+   "difficulty": "",
+   "url": "https://takeuforward.org/practice/dsa/pattern-4?category=patterns&source=strivers-a2z-dsa-sheet"
+  },
+  {
+   "id": "a2z-418",
+   "order": 5,
+   "title": "Pattern 5",
+   "step": 1,
+   "step_title": "Beginner Problems",
+   "topic": "Patterns",
+   "difficulty": "",
+   "url": "https://takeuforward.org/practice/dsa/pattern-5?category=patterns&source=strivers-a2z-dsa-sheet"
+  },
+  {
+   "id": "a2z-419",
+   "order": 6,
+   "title": "Pattern 6",
+   "step": 1,
+   "step_title": "Beginner Problems",
+   "topic": "Patterns",
+   "difficulty": "",
+   "url": "https://takeuforward.org/practice/dsa/pattern-6?category=patterns&source=strivers-a2z-dsa-sheet"
+  },
+  {
+   "id": "a2z-420",
+   "order": 7,
+   "title": "Pattern 7",
+   "step": 1,
+   "step_title": "Beginner Problems",
+   "topic": "Patterns",
+   "difficulty": "",
+   "url": "https://takeuforward.org/practice/dsa/pattern-7?category=patterns&source=strivers-a2z-dsa-sheet"
+  },
+  {
+   "id": "a2z-421",
+   "order": 8,
+   "title": "Pattern 8",
+   "step": 1,
+   "step_title": "Beginner Problems",
+   "topic": "Patterns",
+   "difficulty": "",
+   "url": "https://takeuforward.org/practice/dsa/pattern-8?category=patterns&source=strivers-a2z-dsa-sheet"
+  },
+  {
+   "id": "a2z-422",
+   "order": 9,
+   "title": "Pattern 9",
+   "step": 1,
+   "step_title": "Beginner Problems",
+   "topic": "Patterns",
+   "difficulty": "",
+   "url": "https://takeuforward.org/practice/dsa/pattern-9?category=patterns&source=strivers-a2z-dsa-sheet"
+  },
+  {
+   "id": "a2z-402",
+   "order": 10,
+   "title": "Pattern 10",
+   "step": 1,
+   "step_title": "Beginner Problems",
+   "topic": "Patterns",
+   "difficulty": "",
+   "url": "https://takeuforward.org/practice/dsa/pattern-10?category=patterns&source=strivers-a2z-dsa-sheet"
+  },
+  {
+   "id": "a2z-403",
+   "order": 11,
+   "title": "Pattern 11",
+   "step": 1,
+   "step_title": "Beginner Problems",
+   "topic": "Patterns",
+   "difficulty": "",
+   "url": "https://takeuforward.org/practice/dsa/pattern-11?category=patterns&source=strivers-a2z-dsa-sheet"
+  },
+  {
+   "id": "a2z-404",
+   "order": 12,
+   "title": "Pattern 12",
+   "step": 1,
+   "step_title": "Beginner Problems",
+   "topic": "Patterns",
+   "difficulty": "",
+   "url": "https://takeuforward.org/practice/dsa/pattern-12?category=patterns&source=strivers-a2z-dsa-sheet"
+  },
+  {
+   "id": "a2z-405",
+   "order": 13,
+   "title": "Pattern 13",
+   "step": 1,
+   "step_title": "Beginner Problems",
+   "topic": "Patterns",
+   "difficulty": "",
+   "url": "https://takeuforward.org/practice/dsa/pattern-13?category=patterns&source=strivers-a2z-dsa-sheet"
+  },
+  {
+   "id": "a2z-406",
+   "order": 14,
+   "title": "Pattern 14",
+   "step": 1,
+   "step_title": "Beginner Problems",
+   "topic": "Patterns",
+   "difficulty": "",
+   "url": "https://takeuforward.org/practice/dsa/pattern-14?category=patterns&source=strivers-a2z-dsa-sheet"
+  },
+  {
+   "id": "a2z-407",
+   "order": 15,
+   "title": "Pattern 15",
+   "step": 1,
+   "step_title": "Beginner Problems",
+   "topic": "Patterns",
+   "difficulty": "",
+   "url": "https://takeuforward.org/practice/dsa/pattern-15?category=patterns&source=strivers-a2z-dsa-sheet"
+  },
+  {
+   "id": "a2z-408",
+   "order": 16,
+   "title": "Pattern 16",
+   "step": 1,
+   "step_title": "Beginner Problems",
+   "topic": "Patterns",
+   "difficulty": "",
+   "url": "https://takeuforward.org/practice/dsa/pattern-16?category=patterns&source=strivers-a2z-dsa-sheet"
+  },
+  {
+   "id": "a2z-409",
+   "order": 17,
+   "title": "Pattern 17",
+   "step": 1,
+   "step_title": "Beginner Problems",
+   "topic": "Patterns",
+   "difficulty": "",
+   "url": "https://takeuforward.org/practice/dsa/pattern-17?category=patterns&source=strivers-a2z-dsa-sheet"
+  },
+  {
+   "id": "a2z-410",
+   "order": 18,
+   "title": "Pattern 18",
+   "step": 1,
+   "step_title": "Beginner Problems",
+   "topic": "Patterns",
+   "difficulty": "",
+   "url": "https://takeuforward.org/practice/dsa/pattern-18?category=patterns&source=strivers-a2z-dsa-sheet"
+  },
+  {
+   "id": "a2z-411",
+   "order": 19,
+   "title": "Pattern 19",
+   "step": 1,
+   "step_title": "Beginner Problems",
+   "topic": "Patterns",
+   "difficulty": "",
+   "url": "https://takeuforward.org/practice/dsa/pattern-19?category=patterns&source=strivers-a2z-dsa-sheet"
+  },
+  {
+   "id": "a2z-413",
+   "order": 20,
+   "title": "Pattern 20",
+   "step": 1,
+   "step_title": "Beginner Problems",
+   "topic": "Patterns",
+   "difficulty": "",
+   "url": "https://takeuforward.org/practice/dsa/pattern-20?category=patterns&source=strivers-a2z-dsa-sheet"
+  },
+  {
+   "id": "a2z-414",
+   "order": 21,
+   "title": "Pattern 21",
+   "step": 1,
+   "step_title": "Beginner Problems",
+   "topic": "Patterns",
+   "difficulty": "",
+   "url": "https://takeuforward.org/practice/dsa/pattern-21?category=patterns&source=strivers-a2z-dsa-sheet"
+  },
+  {
+   "id": "a2z-415",
+   "order": 22,
+   "title": "Pattern 22",
+   "step": 1,
+   "step_title": "Beginner Problems",
+   "topic": "Patterns",
+   "difficulty": "",
+   "url": "https://takeuforward.org/practice/dsa/pattern-22?category=patterns&source=strivers-a2z-dsa-sheet"
+  },
+  {
+   "id": "a2z-367",
+   "order": 23,
+   "title": "Count all Digits of a Number",
+   "step": 1,
+   "step_title": "Beginner Problems",
+   "topic": "Basic Maths",
+   "difficulty": "Easy",
+   "url": "https://www.geeksforgeeks.org/problems/count-total-digits-in-a-number/1"
+  },
+  {
+   "id": "a2z-368",
+   "order": 24,
+   "title": "Count number of odd digits in a number",
+   "step": 1,
+   "step_title": "Beginner Problems",
+   "topic": "Basic Maths",
+   "difficulty": "",
+   "url": "https://takeuforward.org/practice/dsa/count-number-of-odd-digits-in-a-number?category=basic-maths&source=strivers-a2z-dsa-sheet"
+  },
+  {
+   "id": "a2z-376",
+   "order": 25,
+   "title": "Reverse a number",
+   "step": 1,
+   "step_title": "Beginner Problems",
+   "topic": "Basic Maths",
+   "difficulty": "Medium",
+   "url": "https://leetcode.com/problems/reverse-integer/"
+  },
+  {
+   "id": "a2z-374",
+   "order": 26,
+   "title": "Palindrome Number",
+   "step": 1,
+   "step_title": "Beginner Problems",
+   "topic": "Basic Maths",
+   "difficulty": "Easy",
+   "url": "https://leetcode.com/problems/palindrome-number/"
+  },
+  {
+   "id": "a2z-375",
+   "order": 27,
+   "title": "Return the Largest Digit in a Number",
+   "step": 1,
+   "step_title": "Beginner Problems",
+   "topic": "Basic Maths",
+   "difficulty": "",
+   "url": "https://takeuforward.org/practice/dsa/return-the-largest-digit-in-a-number?category=basic-maths&source=strivers-a2z-dsa-sheet"
+  },
+  {
+   "id": "a2z-371",
+   "order": 28,
+   "title": "Factorial of a given number",
+   "step": 1,
+   "step_title": "Beginner Problems",
+   "topic": "Basic Maths",
+   "difficulty": "",
+   "url": "https://takeuforward.org/practice/dsa/factorial-of-a-given-number-i?category=basic-maths&source=strivers-a2z-dsa-sheet"
+  },
+  {
+   "id": "a2z-366",
+   "order": 29,
+   "title": "Check if the Number is Armstrong",
+   "step": 1,
+   "step_title": "Beginner Problems",
+   "topic": "Basic Maths",
+   "difficulty": "Easy",
+   "url": "https://leetcode.com/problems/armstrong-number/"
+  },
+  {
+   "id": "a2z-364",
+   "order": 30,
+   "title": "Check for Perfect Number",
+   "step": 1,
+   "step_title": "Beginner Problems",
+   "topic": "Basic Maths",
+   "difficulty": "Easy",
+   "url": "https://www.geeksforgeeks.org/problems/perfect-numbers3207/1"
+  },
+  {
+   "id": "a2z-365",
+   "order": 31,
+   "title": "Check for Prime Number",
+   "step": 1,
+   "step_title": "Beginner Problems",
+   "topic": "Basic Maths",
+   "difficulty": "Easy",
+   "url": "https://www.geeksforgeeks.org/problems/prime-number2314/1"
+  },
+  {
+   "id": "a2z-369",
+   "order": 32,
+   "title": "Count of Prime Numbers till N",
+   "step": 1,
+   "step_title": "Beginner Problems",
+   "topic": "Basic Maths",
+   "difficulty": "",
+   "url": "https://takeuforward.org/practice/dsa/count-of-prime-numbers-till-n?category=basic-maths&source=strivers-a2z-dsa-sheet"
+  },
+  {
+   "id": "a2z-372",
+   "order": 33,
+   "title": "GCD of Two Numbers",
+   "step": 1,
+   "step_title": "Beginner Problems",
+   "topic": "Basic Maths",
+   "difficulty": "",
+   "url": "https://www.geeksforgeeks.org/problems/gcd-of-two-numbers3459/1"
+  },
+  {
+   "id": "a2z-373",
+   "order": 34,
+   "title": "LCM of two numbers",
+   "step": 1,
+   "step_title": "Beginner Problems",
+   "topic": "Basic Maths",
+   "difficulty": "Easy",
+   "url": "https://www.geeksforgeeks.org/problems/lcm-of-two-numbers/1"
+  },
+  {
+   "id": "a2z-370",
+   "order": 35,
+   "title": "Divisors of a Number",
+   "step": 1,
+   "step_title": "Beginner Problems",
+   "topic": "Basic Maths",
+   "difficulty": "Easy",
+   "url": "https://www.geeksforgeeks.org/problems/all-divisors-of-a-number/1"
+  },
+  {
+   "id": "a2z-343",
+   "order": 36,
+   "title": "Sum of Array Elements",
+   "step": 1,
+   "step_title": "Beginner Problems",
+   "topic": "Basic Arrays",
+   "difficulty": "",
+   "url": "https://www.geeksforgeeks.org/problems/sum-all-array-elements/1"
+  },
+  {
+   "id": "a2z-341",
+   "order": 37,
+   "title": "Count of odd numbers in Array",
+   "step": 1,
+   "step_title": "Beginner Problems",
+   "topic": "Basic Arrays",
+   "difficulty": "",
+   "url": "https://takeuforward.org/practice/dsa/count-of-odd-numbers-in-array?category=basic-arrays&source=strivers-a2z-dsa-sheet"
+  },
+  {
+   "id": "a2z-340",
+   "order": 38,
+   "title": "Check if the Array is Sorted I",
+   "step": 1,
+   "step_title": "Beginner Problems",
+   "topic": "Basic Arrays",
+   "difficulty": "Easy",
+   "url": "https://www.geeksforgeeks.org/problems/check-if-an-array-is-sorted0701/1"
+  },
+  {
+   "id": "a2z-342",
+   "order": 39,
+   "title": "Reverse an array",
+   "step": 1,
+   "step_title": "Beginner Problems",
+   "topic": "Basic Arrays",
+   "difficulty": "Easy",
+   "url": "https://www.geeksforgeeks.org/problems/reverse-an-array/1"
+  },
+  {
+   "id": "a2z-344",
+   "order": 40,
+   "title": "Highest Occurring Element in an Array",
+   "step": 1,
+   "step_title": "Beginner Problems",
+   "topic": "Basic Hashing",
+   "difficulty": "Medium",
+   "url": "https://leetcode.com/problems/frequency-of-the-most-frequent-element/"
+  },
+  {
+   "id": "a2z-345",
+   "order": 41,
+   "title": "Second Highest Occurring Element",
+   "step": 1,
+   "step_title": "Beginner Problems",
+   "topic": "Basic Hashing",
+   "difficulty": "",
+   "url": "https://takeuforward.org/practice/dsa/second-highest-occurring-element?category=basic-hashing&source=strivers-a2z-dsa-sheet"
+  },
+  {
+   "id": "a2z-346",
+   "order": 42,
+   "title": "Sum of Highest and Lowest Frequency",
+   "step": 1,
+   "step_title": "Beginner Problems",
+   "topic": "Basic Hashing",
+   "difficulty": "",
+   "url": "https://takeuforward.org/practice/dsa/sum-of-highest-and-lowest-frequency?category=basic-hashing&source=strivers-a2z-dsa-sheet"
+  },
+  {
+   "id": "a2z-397",
+   "order": 43,
+   "title": "Reverse a String II",
+   "step": 1,
+   "step_title": "Beginner Problems",
+   "topic": "Basic Strings",
+   "difficulty": "",
+   "url": "https://www.geeksforgeeks.org/problems/reverse-a-string/1"
+  },
+  {
+   "id": "a2z-396",
+   "order": 44,
+   "title": "Palindrome Check",
+   "step": 1,
+   "step_title": "Beginner Problems",
+   "topic": "Basic Strings",
+   "difficulty": "",
+   "url": "https://www.geeksforgeeks.org/problems/check-palindrome--141628/1"
+  },
+  {
+   "id": "a2z-394",
+   "order": 45,
+   "title": "Largest Odd Number in a String",
+   "step": 1,
+   "step_title": "Beginner Problems",
+   "topic": "Basic Strings",
+   "difficulty": "Easy",
+   "url": "https://leetcode.com/problems/largest-odd-number-in-string/"
+  },
+  {
+   "id": "a2z-395",
+   "order": 46,
+   "title": "Longest Common Prefix",
+   "step": 1,
+   "step_title": "Beginner Problems",
+   "topic": "Basic Strings",
+   "difficulty": "Easy",
+   "url": "https://leetcode.com/problems/longest-common-prefix/"
+  },
+  {
+   "id": "a2z-393",
+   "order": 47,
+   "title": "Isomorphic Strings",
+   "step": 1,
+   "step_title": "Beginner Problems",
+   "topic": "Basic Strings",
+   "difficulty": "Easy",
+   "url": "https://leetcode.com/problems/isomorphic-strings/"
+  },
+  {
+   "id": "a2z-398",
+   "order": 48,
+   "title": "Rotate String",
+   "step": 1,
+   "step_title": "Beginner Problems",
+   "topic": "Basic Strings",
+   "difficulty": "Easy",
+   "url": "https://leetcode.com/problems/rotate-string/"
+  },
+  {
+   "id": "a2z-400",
+   "order": 49,
+   "title": "Valid Anagram",
+   "step": 1,
+   "step_title": "Beginner Problems",
+   "topic": "Basic Strings",
+   "difficulty": "Easy",
+   "url": "https://leetcode.com/problems/valid-anagram/"
+  },
+  {
+   "id": "a2z-399",
+   "order": 50,
+   "title": "Sort Characters by Frequency",
+   "step": 1,
+   "step_title": "Beginner Problems",
+   "topic": "Basic Strings",
+   "difficulty": "Medium",
+   "url": "https://leetcode.com/problems/sort-characters-by-frequency/"
+  },
+  {
+   "id": "a2z-386",
+   "order": 51,
+   "title": "Sum of First N Numbers",
+   "step": 1,
+   "step_title": "Beginner Problems",
+   "topic": "Basic Recursion",
+   "difficulty": "Easy",
+   "url": "https://www.geeksforgeeks.org/problems/recursively-sum-n-numbers/1"
+  },
+  {
+   "id": "a2z-380",
+   "order": 52,
+   "title": "Factorial of a Given Number",
+   "step": 1,
+   "step_title": "Beginner Problems",
+   "topic": "Basic Recursion",
+   "difficulty": "",
+   "url": "https://takeuforward.org/practice/dsa/factorial-of-a-given-number-ii?category=basic-recursion&source=strivers-a2z-dsa-sheet"
+  },
+  {
+   "id": "a2z-384",
+   "order": 53,
+   "title": "Sum of Array Elements II",
+   "step": 1,
+   "step_title": "Beginner Problems",
+   "topic": "Basic Recursion",
+   "difficulty": "",
+   "url": "https://takeuforward.org/practice/dsa/sum-of-array-elements-ii?category=basic-recursion&source=strivers-a2z-dsa-sheet"
+  },
+  {
+   "id": "a2z-383",
+   "order": 54,
+   "title": "Reverse a String I",
+   "step": 1,
+   "step_title": "Beginner Problems",
+   "topic": "Basic Recursion",
+   "difficulty": "",
+   "url": "https://takeuforward.org/practice/dsa/reverse-a-string-i?category=basic-recursion&source=strivers-a2z-dsa-sheet"
+  },
+  {
+   "id": "a2z-378",
+   "order": 55,
+   "title": "Check if String is Palindrome or Not",
+   "step": 1,
+   "step_title": "Beginner Problems",
+   "topic": "Basic Recursion",
+   "difficulty": "Easy",
+   "url": "https://leetcode.com/problems/valid-palindrome/"
+  },
+  {
+   "id": "a2z-377",
+   "order": 56,
+   "title": "Check if a Number is Prime or Not",
+   "step": 1,
+   "step_title": "Beginner Problems",
+   "topic": "Basic Recursion",
+   "difficulty": "",
+   "url": "https://takeuforward.org/practice/dsa/check-if-a-number-is-prime-or-not?category=basic-recursion&source=strivers-a2z-dsa-sheet"
+  },
+  {
+   "id": "a2z-382",
+   "order": 57,
+   "title": "Reverse an array 2",
+   "step": 1,
+   "step_title": "Beginner Problems",
+   "topic": "Basic Recursion",
+   "difficulty": "",
+   "url": "https://takeuforward.org/practice/dsa/reverse-an-array-ii?category=basic-recursion&source=strivers-a2z-dsa-sheet"
+  },
+  {
+   "id": "a2z-379",
+   "order": 58,
+   "title": "Check if the Array is Sorted II",
+   "step": 1,
+   "step_title": "Beginner Problems",
+   "topic": "Basic Recursion",
+   "difficulty": "Easy",
+   "url": "https://leetcode.com/problems/check-if-array-is-sorted-and-rotated/"
+  },
+  {
+   "id": "a2z-385",
+   "order": 59,
+   "title": "Sum of Digits in a Given Number",
+   "step": 1,
+   "step_title": "Beginner Problems",
+   "topic": "Basic Recursion",
+   "difficulty": "Easy",
+   "url": "https://www.geeksforgeeks.org/problems/sum-of-digits1742/1"
+  },
+  {
+   "id": "a2z-381",
+   "order": 60,
+   "title": "Fibonacci Number",
+   "step": 1,
+   "step_title": "Beginner Problems",
+   "topic": "Basic Recursion",
+   "difficulty": "Easy",
+   "url": "https://leetcode.com/problems/fibonacci-number/"
+  },
+  {
+   "id": "a2z-947",
+   "order": 61,
+   "title": "Selection Sort",
+   "step": 2,
+   "step_title": "Sorting",
+   "topic": "Algorithms",
+   "difficulty": "Easy",
+   "url": "https://www.geeksforgeeks.org/problems/selection-sort/1"
+  },
+  {
+   "id": "a2z-943",
+   "order": 62,
+   "title": "Bubble Sort",
+   "step": 2,
+   "step_title": "Sorting",
+   "topic": "Algorithms",
+   "difficulty": "Easy",
+   "url": "https://www.geeksforgeeks.org/problems/bubble-sort/1"
+  },
+  {
+   "id": "a2z-944",
+   "order": 63,
+   "title": "Insertion Sorting",
+   "step": 2,
+   "step_title": "Sorting",
+   "topic": "Algorithms",
+   "difficulty": "Easy",
+   "url": "https://www.geeksforgeeks.org/problems/insertion-sort/1"
+  },
+  {
+   "id": "a2z-945",
+   "order": 64,
+   "title": "Merge Sorting",
+   "step": 2,
+   "step_title": "Sorting",
+   "topic": "Algorithms",
+   "difficulty": "Medium",
+   "url": "https://www.geeksforgeeks.org/problems/merge-sort/1"
+  },
+  {
+   "id": "a2z-946",
+   "order": 65,
+   "title": "Quick Sorting",
+   "step": 2,
+   "step_title": "Sorting",
+   "topic": "Algorithms",
+   "difficulty": "Medium",
+   "url": "https://www.geeksforgeeks.org/problems/quick-sort/1"
+  },
+  {
+   "id": "a2z-41",
+   "order": 66,
+   "title": "Linear Search",
+   "step": 3,
+   "step_title": "Arrays",
+   "topic": "Fundamentals",
+   "difficulty": "",
+   "url": "https://www.geeksforgeeks.org/problems/who-will-win-1587115621/1"
+  },
+  {
+   "id": "a2z-38",
+   "order": 67,
+   "title": "Largest Element",
+   "step": 3,
+   "step_title": "Arrays",
+   "topic": "Fundamentals",
+   "difficulty": "",
+   "url": "https://takeuforward.org/practice/dsa/largest-element?category=fundamentals&source=strivers-a2z-dsa-sheet"
+  },
+  {
+   "id": "a2z-43",
+   "order": 68,
+   "title": "Second Largest Element",
+   "step": 3,
+   "step_title": "Arrays",
+   "topic": "Fundamentals",
+   "difficulty": "Easy",
+   "url": "https://www.geeksforgeeks.org/problems/second-largest3735/1"
+  },
+  {
+   "id": "a2z-42",
+   "order": 69,
+   "title": "Maximum Consecutive Ones",
+   "step": 3,
+   "step_title": "Arrays",
+   "topic": "Fundamentals",
+   "difficulty": "Easy",
+   "url": "https://leetcode.com/problems/max-consecutive-ones/"
+  },
+  {
+   "id": "a2z-40",
+   "order": 70,
+   "title": "Left Rotate Array by One",
+   "step": 3,
+   "step_title": "Arrays",
+   "topic": "Fundamentals",
+   "difficulty": "Medium",
+   "url": "https://leetcode.com/problems/rotate-array/"
+  },
+  {
+   "id": "a2z-39",
+   "order": 71,
+   "title": "Left Rotate Array by K Places",
+   "step": 3,
+   "step_title": "Arrays",
+   "topic": "Fundamentals",
+   "difficulty": "Medium",
+   "url": "https://leetcode.com/problems/rotate-array/"
+  },
+  {
+   "id": "a2z-46",
+   "order": 72,
+   "title": "Move Zeros to End",
+   "step": 3,
+   "step_title": "Arrays",
+   "topic": "Logic Building",
+   "difficulty": "Easy",
+   "url": "https://leetcode.com/problems/move-zeroes/"
+  },
+  {
+   "id": "a2z-47",
+   "order": 73,
+   "title": "Remove duplicates from sorted array",
+   "step": 3,
+   "step_title": "Arrays",
+   "topic": "Logic Building",
+   "difficulty": "Easy",
+   "url": "https://leetcode.com/problems/remove-duplicates-from-sorted-array/"
+  },
+  {
+   "id": "a2z-44",
+   "order": 74,
+   "title": "Find missing number",
+   "step": 3,
+   "step_title": "Arrays",
+   "topic": "Logic Building",
+   "difficulty": "",
+   "url": "https://takeuforward.org/practice/dsa/find-missing-number?category=logic-building&source=strivers-a2z-dsa-sheet"
+  },
+  {
+   "id": "a2z-48",
+   "order": 75,
+   "title": "Union of two sorted arrays",
+   "step": 3,
+   "step_title": "Arrays",
+   "topic": "Logic Building",
+   "difficulty": "Medium",
+   "url": "https://www.geeksforgeeks.org/problems/union-of-two-sorted-arrays-1587115621/1"
+  },
+  {
+   "id": "a2z-45",
+   "order": 76,
+   "title": "Intersection of two sorted arrays",
+   "step": 3,
+   "step_title": "Arrays",
+   "topic": "Logic Building",
+   "difficulty": "Easy",
+   "url": "https://www.geeksforgeeks.org/problems/intersection-of-two-sorted-array-1587115620/1"
+  },
+  {
+   "id": "a2z-22",
+   "order": 77,
+   "title": "Majority Element-I",
+   "step": 3,
+   "step_title": "Arrays",
+   "topic": "FAQs(Medium)",
+   "difficulty": "Easy",
+   "url": "https://leetcode.com/problems/majority-element/"
+  },
+  {
+   "id": "a2z-30",
+   "order": 78,
+   "title": "Leaders in an Array",
+   "step": 3,
+   "step_title": "Arrays",
+   "topic": "FAQs(Medium)",
+   "difficulty": "Easy",
+   "url": "https://www.geeksforgeeks.org/problems/leaders-in-an-array-1587115620/1"
+  },
+  {
+   "id": "a2z-34",
+   "order": 79,
+   "title": "Rearrange array elements by sign",
+   "step": 3,
+   "step_title": "Arrays",
+   "topic": "FAQs(Medium)",
+   "difficulty": "Medium",
+   "url": "https://leetcode.com/problems/rearrange-array-elements-by-sign/"
+  },
+  {
+   "id": "a2z-33",
+   "order": 80,
+   "title": "Print the matrix in spiral manner",
+   "step": 3,
+   "step_title": "Arrays",
+   "topic": "FAQs(Medium)",
+   "difficulty": "Medium",
+   "url": "https://leetcode.com/problems/spiral-matrix/"
+  },
+  {
+   "id": "a2z-813",
+   "order": 81,
+   "title": "Pascal's Triangle I",
+   "step": 3,
+   "step_title": "Arrays",
+   "topic": "FAQs(Medium)",
+   "difficulty": "Easy",
+   "url": "https://leetcode.com/problems/pascals-triangle/"
+  },
+  {
+   "id": "a2z-812",
+   "order": 82,
+   "title": "Pascal's Triangle II",
+   "step": 3,
+   "step_title": "Arrays",
+   "topic": "FAQs(Medium)",
+   "difficulty": "Medium",
+   "url": "https://www.geeksforgeeks.org/problems/pascal-triangle0652/1"
+  },
+  {
+   "id": "a2z-32",
+   "order": 83,
+   "title": "Pascal's Triangle III",
+   "step": 3,
+   "step_title": "Arrays",
+   "topic": "FAQs(Medium)",
+   "difficulty": "",
+   "url": "https://takeuforward.org/practice/dsa/pascals-triangle-iii?category=faqs-medium&source=strivers-a2z-dsa-sheet"
+  },
+  {
+   "id": "a2z-35",
+   "order": 84,
+   "title": "Rotate matrix by 90 degrees",
+   "step": 3,
+   "step_title": "Arrays",
+   "topic": "FAQs(Medium)",
+   "difficulty": "Medium",
+   "url": "https://leetcode.com/problems/rotate-image/"
+  },
+  {
+   "id": "a2z-911",
+   "order": 85,
+   "title": "Set Matrix Zeroes",
+   "step": 3,
+   "step_title": "Arrays",
+   "topic": "FAQs(Medium)",
+   "difficulty": "Medium",
+   "url": "https://leetcode.com/problems/set-matrix-zeroes/"
+  },
+  {
+   "id": "a2z-37",
+   "order": 86,
+   "title": "Two Sum",
+   "step": 3,
+   "step_title": "Arrays",
+   "topic": "FAQs(Medium)",
+   "difficulty": "Easy",
+   "url": "https://leetcode.com/problems/two-sum/"
+  },
+  {
+   "id": "a2z-27",
+   "order": 87,
+   "title": "3 Sum",
+   "step": 3,
+   "step_title": "Arrays",
+   "topic": "FAQs(Medium)",
+   "difficulty": "Medium",
+   "url": "https://leetcode.com/problems/3sum/"
+  },
+  {
+   "id": "a2z-28",
+   "order": 88,
+   "title": "4 Sum",
+   "step": 3,
+   "step_title": "Arrays",
+   "topic": "FAQs(Medium)",
+   "difficulty": "Medium",
+   "url": "https://leetcode.com/problems/4sum/"
+  },
+  {
+   "id": "a2z-36",
+   "order": 89,
+   "title": "Sort an array of 0's 1's and 2's",
+   "step": 3,
+   "step_title": "Arrays",
+   "topic": "FAQs(Medium)",
+   "difficulty": "Medium",
+   "url": "https://leetcode.com/problems/sort-colors/"
+  },
+  {
+   "id": "a2z-29",
+   "order": 90,
+   "title": "Kadane's Algorithm",
+   "step": 3,
+   "step_title": "Arrays",
+   "topic": "FAQs(Medium)",
+   "difficulty": "Medium",
+   "url": "https://www.geeksforgeeks.org/problems/kadanes-algorithm-1587115620/1"
+  },
+  {
+   "id": "a2z-31",
+   "order": 91,
+   "title": "Next Permutation",
+   "step": 3,
+   "step_title": "Arrays",
+   "topic": "FAQs(Medium)",
+   "difficulty": "Medium",
+   "url": "https://leetcode.com/problems/next-permutation/"
+  },
+  {
+   "id": "a2z-23",
+   "order": 92,
+   "title": "Majority Element-II",
+   "step": 3,
+   "step_title": "Arrays",
+   "topic": "FAQs(Hard)",
+   "difficulty": "Medium",
+   "url": "https://leetcode.com/problems/majority-element-ii/"
+  },
+  {
+   "id": "a2z-21",
+   "order": 93,
+   "title": "Find the repeating and missing number",
+   "step": 3,
+   "step_title": "Arrays",
+   "topic": "FAQs(Hard)",
+   "difficulty": "Easy",
+   "url": "https://www.geeksforgeeks.org/problems/find-missing-and-repeating2512/1"
+  },
+  {
+   "id": "a2z-20",
+   "order": 94,
+   "title": "Count Inversions",
+   "step": 3,
+   "step_title": "Arrays",
+   "topic": "FAQs(Hard)",
+   "difficulty": "Medium",
+   "url": "https://www.geeksforgeeks.org/problems/inversion-of-array-1587115620/1"
+  },
+  {
+   "id": "a2z-26",
+   "order": 95,
+   "title": "Reverse Pairs",
+   "step": 3,
+   "step_title": "Arrays",
+   "topic": "FAQs(Hard)",
+   "difficulty": "Hard",
+   "url": "https://leetcode.com/problems/reverse-pairs/"
+  },
+  {
+   "id": "a2z-24",
+   "order": 96,
+   "title": "Maximum Product Subarray in an Array",
+   "step": 3,
+   "step_title": "Arrays",
+   "topic": "FAQs(Hard)",
+   "difficulty": "Medium",
+   "url": "https://leetcode.com/problems/maximum-product-subarray/"
+  },
+  {
+   "id": "a2z-25",
+   "order": 97,
+   "title": "Merge two sorted arrays without extra space",
+   "step": 3,
+   "step_title": "Arrays",
+   "topic": "FAQs(Hard)",
+   "difficulty": "Easy",
+   "url": "https://leetcode.com/problems/merge-sorted-array/"
+  },
+  {
+   "id": "a2z-563",
+   "order": 98,
+   "title": "Longest Consecutive Sequence in an Array",
+   "step": 4,
+   "step_title": "Hashing",
+   "topic": "FAQs",
+   "difficulty": "Medium",
+   "url": "https://leetcode.com/problems/longest-consecutive-sequence/"
+  },
+  {
+   "id": "a2z-564",
+   "order": 99,
+   "title": "Longest subarray with sum K",
+   "step": 4,
+   "step_title": "Hashing",
+   "topic": "FAQs",
+   "difficulty": "Medium",
+   "url": "https://www.geeksforgeeks.org/problems/longest-sub-array-with-sum-k0809/1"
+  },
+  {
+   "id": "a2z-605",
+   "order": 100,
+   "title": "Largest Subarray with Sum 0",
+   "step": 4,
+   "step_title": "Hashing",
+   "topic": "FAQs",
+   "difficulty": "Medium",
+   "url": "https://www.geeksforgeeks.org/problems/largest-subarray-with-0-sum/1"
+  },
+  {
+   "id": "a2z-561",
+   "order": 101,
+   "title": "Count subarrays with given sum",
+   "step": 4,
+   "step_title": "Hashing",
+   "topic": "FAQs",
+   "difficulty": "Medium",
+   "url": "https://leetcode.com/problems/subarray-sum-equals-k/"
+  },
+  {
+   "id": "a2z-562",
+   "order": 102,
+   "title": "Count subarrays with given xor K",
+   "step": 4,
+   "step_title": "Hashing",
+   "topic": "FAQs",
+   "difficulty": "Medium",
+   "url": "https://www.geeksforgeeks.org/problems/count-subarray-with-given-xor/1"
+  },
+  {
+   "id": "a2z-81",
+   "order": 103,
+   "title": "Search X in sorted array",
+   "step": 5,
+   "step_title": "Binary Search",
+   "topic": "Fundamentals",
+   "difficulty": "Easy",
+   "url": "https://leetcode.com/problems/binary-search/"
+  },
+  {
+   "id": "a2z-80",
+   "order": 104,
+   "title": "Lower Bound",
+   "step": 5,
+   "step_title": "Binary Search",
+   "topic": "Fundamentals",
+   "difficulty": "Easy",
+   "url": "https://www.geeksforgeeks.org/problems/implement-lower-bound/1"
+  },
+  {
+   "id": "a2z-82",
+   "order": 105,
+   "title": "Upper Bound",
+   "step": 5,
+   "step_title": "Binary Search",
+   "topic": "Fundamentals",
+   "difficulty": "Easy",
+   "url": "https://www.geeksforgeeks.org/problems/implement-upper-bound/1"
+  },
+  {
+   "id": "a2z-89",
+   "order": 106,
+   "title": "Search insert position",
+   "step": 5,
+   "step_title": "Binary Search",
+   "topic": "Logic Building",
+   "difficulty": "Easy",
+   "url": "https://leetcode.com/problems/search-insert-position/"
+  },
+  {
+   "id": "a2z-86",
+   "order": 107,
+   "title": "Floor and Ceil in Sorted Array",
+   "step": 5,
+   "step_title": "Binary Search",
+   "topic": "Logic Building",
+   "difficulty": "Medium",
+   "url": "https://takeuforward.org/practice/dsa/floor-and-ceil-in-sorted-array?category=logic-building&source=strivers-a2z-dsa-sheet"
+  },
+  {
+   "id": "a2z-85",
+   "order": 108,
+   "title": "First and last occurrence",
+   "step": 5,
+   "step_title": "Binary Search",
+   "topic": "Logic Building",
+   "difficulty": "Medium",
+   "url": "https://leetcode.com/problems/find-first-and-last-position-of-element-in-sorted-array/"
+  },
+  {
+   "id": "a2z-87",
+   "order": 109,
+   "title": "Search in rotated sorted array-I",
+   "step": 5,
+   "step_title": "Binary Search",
+   "topic": "Logic Building",
+   "difficulty": "Medium",
+   "url": "https://leetcode.com/problems/search-in-rotated-sorted-array/"
+  },
+  {
+   "id": "a2z-88",
+   "order": 110,
+   "title": "Search in rotated sorted array-II",
+   "step": 5,
+   "step_title": "Binary Search",
+   "topic": "Logic Building",
+   "difficulty": "Medium",
+   "url": "https://leetcode.com/problems/search-in-rotated-sorted-array-ii/"
+  },
+  {
+   "id": "a2z-83",
+   "order": 111,
+   "title": "Find minimum in Rotated Sorted Array",
+   "step": 5,
+   "step_title": "Binary Search",
+   "topic": "Logic Building",
+   "difficulty": "Medium",
+   "url": "https://leetcode.com/problems/find-minimum-in-rotated-sorted-array/"
+  },
+  {
+   "id": "a2z-84",
+   "order": 112,
+   "title": "Find out how many times the array is rotated",
+   "step": 5,
+   "step_title": "Binary Search",
+   "topic": "Logic Building",
+   "difficulty": "",
+   "url": "https://takeuforward.org/practice/dsa/find-out-how-many-times-the-array-is-rotated?category=logic-building&source=strivers-a2z-dsa-sheet"
+  },
+  {
+   "id": "a2z-90",
+   "order": 113,
+   "title": "Single element in sorted array",
+   "step": 5,
+   "step_title": "Binary Search",
+   "topic": "Logic Building",
+   "difficulty": "Medium",
+   "url": "https://leetcode.com/problems/single-element-in-a-sorted-array/"
+  },
+  {
+   "id": "a2z-92",
+   "order": 114,
+   "title": "Find square root of a number",
+   "step": 5,
+   "step_title": "Binary Search",
+   "topic": "On answers",
+   "difficulty": "Easy",
+   "url": "https://www.geeksforgeeks.org/problems/square-root/1"
+  },
+  {
+   "id": "a2z-91",
+   "order": 115,
+   "title": "Find Nth root of a number",
+   "step": 5,
+   "step_title": "Binary Search",
+   "topic": "On answers",
+   "difficulty": "Medium",
+   "url": "https://www.geeksforgeeks.org/problems/find-nth-root-of-m5843/1"
+  },
+  {
+   "id": "a2z-93",
+   "order": 116,
+   "title": "Find the smallest divisor",
+   "step": 5,
+   "step_title": "Binary Search",
+   "topic": "On answers",
+   "difficulty": "Medium",
+   "url": "https://leetcode.com/problems/find-the-smallest-divisor-given-a-threshold/"
+  },
+  {
+   "id": "a2z-94",
+   "order": 117,
+   "title": "Koko eating bananas",
+   "step": 5,
+   "step_title": "Binary Search",
+   "topic": "On answers",
+   "difficulty": "Medium",
+   "url": "https://leetcode.com/problems/koko-eating-bananas/"
+  },
+  {
+   "id": "a2z-95",
+   "order": 118,
+   "title": "Minimum days to make M bouquets",
+   "step": 5,
+   "step_title": "Binary Search",
+   "topic": "On answers",
+   "difficulty": "Medium",
+   "url": "https://leetcode.com/problems/minimum-number-of-days-to-make-m-bouquets/"
+  },
+  {
+   "id": "a2z-161",
+   "order": 119,
+   "title": "Capacity to Ship Packages Within D Days",
+   "step": 5,
+   "step_title": "Binary Search",
+   "topic": "On answers",
+   "difficulty": "Medium",
+   "url": "https://leetcode.com/problems/capacity-to-ship-packages-within-d-days/"
+  },
+  {
+   "id": "a2z-600",
+   "order": 120,
+   "title": "Kth Missing Positive Number",
+   "step": 5,
+   "step_title": "Binary Search",
+   "topic": "On answers",
+   "difficulty": "Easy",
+   "url": "https://leetcode.com/problems/kth-missing-positive-number/"
+  },
+  {
+   "id": "a2z-805",
+   "order": 121,
+   "title": "Painter's Partition",
+   "step": 5,
+   "step_title": "Binary Search",
+   "topic": "On answers",
+   "difficulty": "Hard",
+   "url": "https://www.geeksforgeeks.org/problems/the-painters-partition-problem1535/1"
+  },
+  {
+   "id": "a2z-73",
+   "order": 122,
+   "title": "Aggressive Cows",
+   "step": 5,
+   "step_title": "Binary Search",
+   "topic": "FAQs",
+   "difficulty": "Medium",
+   "url": "https://www.geeksforgeeks.org/problems/aggressive-cows/1"
+  },
+  {
+   "id": "a2z-74",
+   "order": 123,
+   "title": "Book Allocation Problem",
+   "step": 5,
+   "step_title": "Binary Search",
+   "topic": "FAQs",
+   "difficulty": "Medium",
+   "url": "https://takeuforward.org/practice/dsa/book-allocation-problem?category=faqs&source=strivers-a2z-dsa-sheet"
+  },
+  {
+   "id": "a2z-75",
+   "order": 124,
+   "title": "Find peak element",
+   "step": 5,
+   "step_title": "Binary Search",
+   "topic": "FAQs",
+   "difficulty": "Medium",
+   "url": "https://leetcode.com/problems/find-peak-element/"
+  },
+  {
+   "id": "a2z-77",
+   "order": 125,
+   "title": "Median of 2 sorted arrays",
+   "step": 5,
+   "step_title": "Binary Search",
+   "topic": "FAQs",
+   "difficulty": "Hard",
+   "url": "https://leetcode.com/problems/median-of-two-sorted-arrays/"
+  },
+  {
+   "id": "a2z-76",
+   "order": 126,
+   "title": "Kth element of 2 sorted arrays",
+   "step": 5,
+   "step_title": "Binary Search",
+   "topic": "FAQs",
+   "difficulty": "Medium",
+   "url": "https://takeuforward.org/practice/dsa/kth-element-of-2-sorted-arrays?category=faqs&source=strivers-a2z-dsa-sheet"
+  },
+  {
+   "id": "a2z-78",
+   "order": 127,
+   "title": "Minimize Max Distance to Gas Station",
+   "step": 5,
+   "step_title": "Binary Search",
+   "topic": "FAQs",
+   "difficulty": "Hard",
+   "url": "https://leetcode.com/problems/minimize-max-distance-to-gas-station/"
+  },
+  {
+   "id": "a2z-79",
+   "order": 128,
+   "title": "Split array - largest sum",
+   "step": 5,
+   "step_title": "Binary Search",
+   "topic": "FAQs",
+   "difficulty": "Hard",
+   "url": "https://leetcode.com/problems/split-array-largest-sum/"
+  },
+  {
+   "id": "a2z-66",
+   "order": 129,
+   "title": "Find row with maximum 1's",
+   "step": 5,
+   "step_title": "Binary Search",
+   "topic": "2D Arrays",
+   "difficulty": "",
+   "url": "https://takeuforward.org/practice/dsa/find-row-with-maximum-1's?category=2d-arrays&source=strivers-a2z-dsa-sheet"
+  },
+  {
+   "id": "a2z-69",
+   "order": 130,
+   "title": "Search in a 2D Matrix",
+   "step": 5,
+   "step_title": "Binary Search",
+   "topic": "2D Arrays",
+   "difficulty": "Medium",
+   "url": "https://leetcode.com/problems/search-a-2d-matrix/"
+  },
+  {
+   "id": "a2z-68",
+   "order": 131,
+   "title": "Search in 2D matrix - II",
+   "step": 5,
+   "step_title": "Binary Search",
+   "topic": "2D Arrays",
+   "difficulty": "Medium",
+   "url": "https://leetcode.com/problems/search-a-2d-matrix-ii/"
+  },
+  {
+   "id": "a2z-65",
+   "order": 132,
+   "title": "Find Peak Element - II",
+   "step": 5,
+   "step_title": "Binary Search",
+   "topic": "2D Arrays",
+   "difficulty": "Medium",
+   "url": "https://leetcode.com/problems/find-a-peak-element-ii/"
+  },
+  {
+   "id": "a2z-67",
+   "order": 133,
+   "title": "Matrix Median",
+   "step": 5,
+   "step_title": "Binary Search",
+   "topic": "2D Arrays",
+   "difficulty": "Medium",
+   "url": "https://www.geeksforgeeks.org/problems/median-in-a-row-wise-sorted-matrix1527/1"
+  },
+  {
+   "id": "a2z-877",
+   "order": 134,
+   "title": "Pow(x,n)",
+   "step": 6,
+   "step_title": "Recursion",
+   "topic": "Implementation Problems",
+   "difficulty": "Medium",
+   "url": "https://leetcode.com/problems/powx-n/"
+  },
+  {
+   "id": "a2z-876",
+   "order": 135,
+   "title": "Generate Parentheses",
+   "step": 6,
+   "step_title": "Recursion",
+   "topic": "Implementation Problems",
+   "difficulty": "Medium",
+   "url": "https://leetcode.com/problems/generate-parentheses/"
+  },
+  {
+   "id": "a2z-878",
+   "order": 136,
+   "title": "Power Set",
+   "step": 6,
+   "step_title": "Recursion",
+   "topic": "Implementation Problems",
+   "difficulty": "Medium",
+   "url": "https://takeuforward.org/practice/dsa/power-set?category=implementation-problems&source=strivers-a2z-dsa-sheet"
+  },
+  {
+   "id": "a2z-879",
+   "order": 137,
+   "title": "Check if there exists a subsequence with sum K",
+   "step": 6,
+   "step_title": "Recursion",
+   "topic": "Subsequence Pattern Problems",
+   "difficulty": "Medium",
+   "url": "https://takeuforward.org/practice/dsa/check-if-there-exists-a-subsequence-with-sum-k?category=subsequence-pattern-problems&source=strivers-a2z-dsa-sheet"
+  },
+  {
+   "id": "a2z-880",
+   "order": 138,
+   "title": "Count all subsequences with sum K",
+   "step": 6,
+   "step_title": "Recursion",
+   "topic": "Subsequence Pattern Problems",
+   "difficulty": "Medium",
+   "url": "https://takeuforward.org/practice/dsa/count-all-subsequences-with-sum-k?category=subsequence-pattern-problems&source=strivers-a2z-dsa-sheet"
+  },
+  {
+   "id": "a2z-864",
+   "order": 139,
+   "title": "Combination Sum",
+   "step": 6,
+   "step_title": "Recursion",
+   "topic": "FAQs (Medium)",
+   "difficulty": "Medium",
+   "url": "https://leetcode.com/problems/combination-sum/"
+  },
+  {
+   "id": "a2z-865",
+   "order": 140,
+   "title": "Combination Sum II",
+   "step": 6,
+   "step_title": "Recursion",
+   "topic": "FAQs (Medium)",
+   "difficulty": "Medium",
+   "url": "https://leetcode.com/problems/combination-sum-ii/"
+  },
+  {
+   "id": "a2z-867",
+   "order": 141,
+   "title": "Subsets I",
+   "step": 6,
+   "step_title": "Recursion",
+   "topic": "FAQs (Medium)",
+   "difficulty": "Medium",
+   "url": "https://www.geeksforgeeks.org/problems/subset-sums2234/1"
+  },
+  {
+   "id": "a2z-868",
+   "order": 142,
+   "title": "Subsets II",
+   "step": 6,
+   "step_title": "Recursion",
+   "topic": "FAQs (Medium)",
+   "difficulty": "Medium",
+   "url": "https://leetcode.com/problems/subsets-ii/"
+  },
+  {
+   "id": "a2z-866",
+   "order": 143,
+   "title": "Combination Sum III",
+   "step": 6,
+   "step_title": "Recursion",
+   "topic": "FAQs (Medium)",
+   "difficulty": "Medium",
+   "url": "https://leetcode.com/problems/combination-sum-iii/"
+  },
+  {
+   "id": "a2z-875",
+   "order": 144,
+   "title": "Letter Combinations of a Phone Number",
+   "step": 6,
+   "step_title": "Recursion",
+   "topic": "Hard",
+   "difficulty": "Medium",
+   "url": "https://leetcode.com/problems/letter-combinations-of-a-phone-number/"
+  },
+  {
+   "id": "a2z-871",
+   "order": 145,
+   "title": "Palindrome partitioning",
+   "step": 6,
+   "step_title": "Recursion",
+   "topic": "FAQs (Hard)",
+   "difficulty": "Medium",
+   "url": "https://leetcode.com/problems/palindrome-partitioning/"
+  },
+  {
+   "id": "a2z-874",
+   "order": 146,
+   "title": "Word Search",
+   "step": 6,
+   "step_title": "Recursion",
+   "topic": "FAQs (Hard)",
+   "difficulty": "Medium",
+   "url": "https://leetcode.com/problems/word-search/"
+  },
+  {
+   "id": "a2z-870",
+   "order": 147,
+   "title": "N Queen",
+   "step": 6,
+   "step_title": "Recursion",
+   "topic": "FAQs (Hard)",
+   "difficulty": "Hard",
+   "url": "https://leetcode.com/problems/n-queens/"
+  },
+  {
+   "id": "a2z-872",
+   "order": 148,
+   "title": "Rat in a Maze",
+   "step": 6,
+   "step_title": "Recursion",
+   "topic": "FAQs (Hard)",
+   "difficulty": "Medium",
+   "url": "https://www.geeksforgeeks.org/problems/rat-in-a-maze-problem/1"
+  },
+  {
+   "id": "a2z-869",
+   "order": 149,
+   "title": "M Coloring Problem",
+   "step": 6,
+   "step_title": "Recursion",
+   "topic": "FAQs (Hard)",
+   "difficulty": "Medium",
+   "url": "https://www.geeksforgeeks.org/problems/m-coloring-problem-1587115620/1"
+  },
+  {
+   "id": "a2z-873",
+   "order": 150,
+   "title": "Sudoku Solver",
+   "step": 6,
+   "step_title": "Recursion",
+   "topic": "FAQs (Hard)",
+   "difficulty": "Hard",
+   "url": "https://leetcode.com/problems/sudoku-solver/"
+  },
+  {
+   "id": "a2z-624",
+   "order": 151,
+   "title": "Traversal in Linked List",
+   "step": 7,
+   "step_title": "Linked-List",
+   "topic": "Fundamentals (Single LL)",
+   "difficulty": "",
+   "url": "https://www.geeksforgeeks.org/problems/linkedlist-traversal/1"
+  },
+  {
+   "id": "a2z-352",
+   "order": 152,
+   "title": "Deletion of the head of LL",
+   "step": 7,
+   "step_title": "Linked-List",
+   "topic": "Fundamentals (Single LL)",
+   "difficulty": "Medium",
+   "url": "https://leetcode.com/problems/delete-node-in-a-linked-list/"
+  },
+  {
+   "id": "a2z-354",
+   "order": 153,
+   "title": "Deletion of the tail of Linked List",
+   "step": 7,
+   "step_title": "Linked-List",
+   "topic": "Fundamentals (Single LL)",
+   "difficulty": "Easy",
+   "url": "https://www.geeksforgeeks.org/problems/deletion-at-the-end-of-a-linked-list/1"
+  },
+  {
+   "id": "a2z-353",
+   "order": 154,
+   "title": "Deletion of the Kth element of Linked List",
+   "step": 7,
+   "step_title": "Linked-List",
+   "topic": "Fundamentals (Single LL)",
+   "difficulty": "",
+   "url": "https://takeuforward.org/practice/dsa/deletion-of-the-kth-element-of-ll?category=fundamentals-single-ll&source=strivers-a2z-dsa-sheet"
+  },
+  {
+   "id": "a2z-351",
+   "order": 155,
+   "title": "Delete the element with value X",
+   "step": 7,
+   "step_title": "Linked-List",
+   "topic": "Fundamentals (Single LL)",
+   "difficulty": "",
+   "url": "https://takeuforward.org/practice/dsa/delete-the-element-with-value-x?category=fundamentals-single-ll&source=strivers-a2z-dsa-sheet"
+  },
+  {
+   "id": "a2z-356",
+   "order": 156,
+   "title": "Insertion at the head of Linked List",
+   "step": 7,
+   "step_title": "Linked-List",
+   "topic": "Fundamentals (Single LL)",
+   "difficulty": "",
+   "url": "https://takeuforward.org/practice/dsa/insertion-at-the-head-of-ll?category=fundamentals-single-ll&source=strivers-a2z-dsa-sheet"
+  },
+  {
+   "id": "a2z-358",
+   "order": 157,
+   "title": "Insertion at the tail of Linked List",
+   "step": 7,
+   "step_title": "Linked-List",
+   "topic": "Fundamentals (Single LL)",
+   "difficulty": "",
+   "url": "https://www.geeksforgeeks.org/problems/linked-list-insertion-1587115620/1"
+  },
+  {
+   "id": "a2z-357",
+   "order": 158,
+   "title": "Insertion at the Kth position of Linked List",
+   "step": 7,
+   "step_title": "Linked-List",
+   "topic": "Fundamentals (Single LL)",
+   "difficulty": "",
+   "url": "https://takeuforward.org/practice/dsa/insertion-at-the-kth-position-of-ll?category=fundamentals-single-ll&source=strivers-a2z-dsa-sheet"
+  },
+  {
+   "id": "a2z-359",
+   "order": 159,
+   "title": "Insertion before the value X in Linked List",
+   "step": 7,
+   "step_title": "Linked-List",
+   "topic": "Fundamentals (Single LL)",
+   "difficulty": "",
+   "url": "https://takeuforward.org/practice/dsa/insertion-before-the-value-x-in-ll?category=fundamentals-single-ll&source=strivers-a2z-dsa-sheet"
+  },
+  {
+   "id": "a2z-347",
+   "order": 160,
+   "title": "Convert Array to Doubly Linked List",
+   "step": 7,
+   "step_title": "Linked-List",
+   "topic": "Fundamentals (Doubly LL)",
+   "difficulty": "Easy",
+   "url": "https://www.geeksforgeeks.org/problems/create-a-doubly-linked-list-from-a-given-array/1"
+  },
+  {
+   "id": "a2z-350",
+   "order": 161,
+   "title": "Delete Tail of Doubly Linked List",
+   "step": 7,
+   "step_title": "Linked-List",
+   "topic": "Fundamentals (Doubly LL)",
+   "difficulty": "",
+   "url": "https://takeuforward.org/practice/dsa/delete-tail-of-dll?category=fundamentals-doubly-ll&source=strivers-a2z-dsa-sheet"
+  },
+  {
+   "id": "a2z-349",
+   "order": 162,
+   "title": "Delete Kth Element of Doubly Linked List",
+   "step": 7,
+   "step_title": "Linked-List",
+   "topic": "Fundamentals (Doubly LL)",
+   "difficulty": "",
+   "url": "https://takeuforward.org/practice/dsa/delete-kth-element-of-dll?category=fundamentals-doubly-ll&source=strivers-a2z-dsa-sheet"
+  },
+  {
+   "id": "a2z-363",
+   "order": 163,
+   "title": "Removing given node in Doubly Linked List",
+   "step": 7,
+   "step_title": "Linked-List",
+   "topic": "Fundamentals (Doubly LL)",
+   "difficulty": "",
+   "url": "https://takeuforward.org/practice/dsa/removing-given-node-in-dll?category=fundamentals-doubly-ll&source=strivers-a2z-dsa-sheet"
+  },
+  {
+   "id": "a2z-361",
+   "order": 164,
+   "title": "Insert node before head in Doubly Linked List",
+   "step": 7,
+   "step_title": "Linked-List",
+   "topic": "Fundamentals (Doubly LL)",
+   "difficulty": "",
+   "url": "https://takeuforward.org/practice/dsa/insert-node-before-head-in-dll?category=fundamentals-doubly-ll&source=strivers-a2z-dsa-sheet"
+  },
+  {
+   "id": "a2z-362",
+   "order": 165,
+   "title": "Insert node before tail in Doubly Linked List",
+   "step": 7,
+   "step_title": "Linked-List",
+   "topic": "Fundamentals (Doubly LL)",
+   "difficulty": "",
+   "url": "https://takeuforward.org/practice/dsa/insert-node-before-tail-in-dll?category=fundamentals-doubly-ll&source=strivers-a2z-dsa-sheet"
+  },
+  {
+   "id": "a2z-360",
+   "order": 166,
+   "title": "Insert node before (kth node) in Doubly Linked List",
+   "step": 7,
+   "step_title": "Linked-List",
+   "topic": "Fundamentals (Doubly LL)",
+   "difficulty": "",
+   "url": "https://takeuforward.org/practice/dsa/insert-node-before-kth-node-in-dll?category=fundamentals-doubly-ll&source=strivers-a2z-dsa-sheet"
+  },
+  {
+   "id": "a2z-355",
+   "order": 167,
+   "title": "Insert before given node in Doubly Linked List",
+   "step": 7,
+   "step_title": "Linked-List",
+   "topic": "Fundamentals (Doubly LL)",
+   "difficulty": "",
+   "url": "https://takeuforward.org/practice/dsa/insert-before-given-node-in-dll?category=fundamentals-doubly-ll&source=strivers-a2z-dsa-sheet"
+  },
+  {
+   "id": "a2z-625",
+   "order": 168,
+   "title": "Add two numbers in Linked List",
+   "step": 7,
+   "step_title": "Linked-List",
+   "topic": "Logic Building",
+   "difficulty": "Medium",
+   "url": "https://leetcode.com/problems/add-two-numbers/"
+  },
+  {
+   "id": "a2z-628",
+   "order": 169,
+   "title": "Segregate odd and even nodes in Linked List",
+   "step": 7,
+   "step_title": "Linked-List",
+   "topic": "Logic Building",
+   "difficulty": "Medium",
+   "url": "https://leetcode.com/problems/odd-even-linked-list/"
+  },
+  {
+   "id": "a2z-629",
+   "order": 170,
+   "title": "Sort a Linked List of 0's 1's and 2's",
+   "step": 7,
+   "step_title": "Linked-List",
+   "topic": "Logic Building",
+   "difficulty": "Medium",
+   "url": "https://www.geeksforgeeks.org/problems/given-a-linked-list-of-0s-1s-and-2s-sort-it/1"
+  },
+  {
+   "id": "a2z-626",
+   "order": 171,
+   "title": "Remove Nth node from the back of the LL",
+   "step": 7,
+   "step_title": "Linked-List",
+   "topic": "Logic Building",
+   "difficulty": "Medium",
+   "url": "https://leetcode.com/problems/remove-nth-node-from-end-of-list/"
+  },
+  {
+   "id": "a2z-627",
+   "order": 172,
+   "title": "Reverse a LL",
+   "step": 7,
+   "step_title": "Linked-List",
+   "topic": "Logic Building",
+   "difficulty": "Easy",
+   "url": "https://leetcode.com/problems/reverse-linked-list/"
+  },
+  {
+   "id": "a2z-617",
+   "order": 173,
+   "title": "Add one to a number represented by LL",
+   "step": 7,
+   "step_title": "Linked-List",
+   "topic": "FAQs (Medium)",
+   "difficulty": "",
+   "url": "https://takeuforward.org/practice/dsa/add-one-to-a-number-represented-by-ll?category=faqs--medium&source=strivers-a2z-dsa-sheet"
+  },
+  {
+   "id": "a2z-448",
+   "order": 174,
+   "title": "Find Middle of Linked List",
+   "step": 7,
+   "step_title": "Linked-List",
+   "topic": "FAQs (Medium)",
+   "difficulty": "Easy",
+   "url": "https://leetcode.com/problems/middle-of-the-linked-list/"
+  },
+  {
+   "id": "a2z-619",
+   "order": 175,
+   "title": "Delete the middle node in LL",
+   "step": 7,
+   "step_title": "Linked-List",
+   "topic": "FAQs (Medium)",
+   "difficulty": "Medium",
+   "url": "https://leetcode.com/problems/delete-the-middle-node-of-a-linked-list/"
+  },
+  {
+   "id": "a2z-618",
+   "order": 176,
+   "title": "Check if LL is palindrome or not",
+   "step": 7,
+   "step_title": "Linked-List",
+   "topic": "FAQs (Medium)",
+   "difficulty": "Easy",
+   "url": "https://leetcode.com/problems/palindrome-linked-list/"
+  },
+  {
+   "id": "a2z-621",
+   "order": 177,
+   "title": "Find the intersection point of Y LL",
+   "step": 7,
+   "step_title": "Linked-List",
+   "topic": "FAQs (Medium)",
+   "difficulty": "Easy",
+   "url": "https://leetcode.com/problems/intersection-of-two-linked-lists/"
+  },
+  {
+   "id": "a2z-620",
+   "order": 178,
+   "title": "Detect a loop in LL",
+   "step": 7,
+   "step_title": "Linked-List",
+   "topic": "FAQs (Medium)",
+   "difficulty": "Easy",
+   "url": "https://leetcode.com/problems/linked-list-cycle/"
+  },
+  {
+   "id": "a2z-622",
+   "order": 179,
+   "title": "Find the starting point in LL",
+   "step": 7,
+   "step_title": "Linked-List",
+   "topic": "FAQs (Medium)",
+   "difficulty": "Medium",
+   "url": "https://leetcode.com/problems/linked-list-cycle-ii/"
+  },
+  {
+   "id": "a2z-623",
+   "order": 180,
+   "title": "Length of loop in LL",
+   "step": 7,
+   "step_title": "Linked-List",
+   "topic": "FAQs (Medium)",
+   "difficulty": "Medium",
+   "url": "https://takeuforward.org/practice/dsa/length-of-loop-in-ll?category=faqs--medium&source=strivers-a2z-dsa-sheet"
+  },
+  {
+   "id": "a2z-614",
+   "order": 181,
+   "title": "Reverse LL in group of given size K",
+   "step": 7,
+   "step_title": "Linked-List",
+   "topic": "FAQs (Hard)",
+   "difficulty": "Hard",
+   "url": "https://leetcode.com/problems/reverse-nodes-in-k-group/"
+  },
+  {
+   "id": "a2z-615",
+   "order": 182,
+   "title": "Rotate a LL",
+   "step": 7,
+   "step_title": "Linked-List",
+   "topic": "FAQs (Hard)",
+   "difficulty": "Medium",
+   "url": "https://leetcode.com/problems/rotate-list/"
+  },
+  {
+   "id": "a2z-613",
+   "order": 183,
+   "title": "Merge two Sorted Lists",
+   "step": 7,
+   "step_title": "Linked-List",
+   "topic": "FAQs (Hard)",
+   "difficulty": "Easy",
+   "url": "https://leetcode.com/problems/merge-two-sorted-lists/"
+  },
+  {
+   "id": "a2z-612",
+   "order": 184,
+   "title": "Flattening of LL",
+   "step": 7,
+   "step_title": "Linked-List",
+   "topic": "FAQs (Hard)",
+   "difficulty": "Medium",
+   "url": "https://www.geeksforgeeks.org/problems/flattening-a-linked-list/1"
+  },
+  {
+   "id": "a2z-616",
+   "order": 185,
+   "title": "Sort LL",
+   "step": 7,
+   "step_title": "Linked-List",
+   "topic": "FAQs (Hard)",
+   "difficulty": "Medium",
+   "url": "https://leetcode.com/problems/sort-list/"
+  },
+  {
+   "id": "a2z-611",
+   "order": 186,
+   "title": "Clone a LL with random and next pointer",
+   "step": 7,
+   "step_title": "Linked-List",
+   "topic": "FAQs (Hard)",
+   "difficulty": "Medium",
+   "url": "https://leetcode.com/problems/copy-list-with-random-pointer/"
+  },
+  {
+   "id": "a2z-609",
+   "order": 187,
+   "title": "Delete all occurrences of a key in DLL",
+   "step": 7,
+   "step_title": "Linked-List",
+   "topic": "FAQS (DLL)",
+   "difficulty": "Medium",
+   "url": "https://www.geeksforgeeks.org/problems/delete-all-occurrences-of-a-given-key-in-a-doubly-linked-list/1"
+  },
+  {
+   "id": "a2z-610",
+   "order": 188,
+   "title": "Remove duplicates from sorted DLL",
+   "step": 7,
+   "step_title": "Linked-List",
+   "topic": "FAQS (DLL)",
+   "difficulty": "Easy",
+   "url": "https://www.geeksforgeeks.org/problems/remove-duplicates-from-a-sorted-doubly-linked-list/1"
+  },
+  {
+   "id": "a2z-452",
+   "order": 189,
+   "title": "Find Pairs with Given Sum in Doubly Linked List",
+   "step": 7,
+   "step_title": "Linked-List",
+   "topic": "FAQS (DLL)",
+   "difficulty": "Easy",
+   "url": "https://www.geeksforgeeks.org/problems/find-pairs-with-given-sum-in-doubly-linked-list/1"
+  },
+  {
+   "id": "a2z-141",
+   "order": 190,
+   "title": "Minimum Bit Flips to Convert Number",
+   "step": 8,
+   "step_title": "Bit Manipulation",
+   "topic": "Problems",
+   "difficulty": "Easy",
+   "url": "https://leetcode.com/problems/minimum-bit-flips-to-convert-number/"
+  },
+  {
+   "id": "a2z-143",
+   "order": 191,
+   "title": "Single Number - I",
+   "step": 8,
+   "step_title": "Bit Manipulation",
+   "topic": "Problems",
+   "difficulty": "Easy",
+   "url": "https://leetcode.com/problems/single-number/"
+  },
+  {
+   "id": "a2z-144",
+   "order": 192,
+   "title": "Single Number - II",
+   "step": 8,
+   "step_title": "Bit Manipulation",
+   "topic": "Problems",
+   "difficulty": "",
+   "url": "https://takeuforward.org/practice/dsa/single-number---ii?category=problems&source=strivers-a2z-dsa-sheet"
+  },
+  {
+   "id": "a2z-145",
+   "order": 193,
+   "title": "Single Number - III",
+   "step": 8,
+   "step_title": "Bit Manipulation",
+   "topic": "Problems",
+   "difficulty": "",
+   "url": "https://takeuforward.org/practice/dsa/single-number---iii?category=problems&source=strivers-a2z-dsa-sheet"
+  },
+  {
+   "id": "a2z-140",
+   "order": 194,
+   "title": "Divide two numbers without multiplication and division",
+   "step": 8,
+   "step_title": "Bit Manipulation",
+   "topic": "Problems",
+   "difficulty": "Medium",
+   "url": "https://leetcode.com/problems/divide-two-integers/"
+  },
+  {
+   "id": "a2z-142",
+   "order": 195,
+   "title": "Power Set Bit Manipulation",
+   "step": 8,
+   "step_title": "Bit Manipulation",
+   "topic": "Problems",
+   "difficulty": "Medium",
+   "url": "https://leetcode.com/problems/subsets/"
+  },
+  {
+   "id": "a2z-146",
+   "order": 196,
+   "title": "XOR of numbers in a given range",
+   "step": 8,
+   "step_title": "Bit Manipulation",
+   "topic": "Problems",
+   "difficulty": "Easy",
+   "url": "https://www.geeksforgeeks.org/problems/find-xor-of-numbers-from-l-to-r/1"
+  },
+  {
+   "id": "a2z-541",
+   "order": 197,
+   "title": "Assign Cookies",
+   "step": 9,
+   "step_title": "Greedy Algorithms",
+   "topic": "Easy",
+   "difficulty": "Easy",
+   "url": "https://leetcode.com/problems/assign-cookies/"
+  },
+  {
+   "id": "a2z-543",
+   "order": 198,
+   "title": "Lemonade Change",
+   "step": 9,
+   "step_title": "Greedy Algorithms",
+   "topic": "Easy",
+   "difficulty": "Easy",
+   "url": "https://leetcode.com/problems/lemonade-change/"
+  },
+  {
+   "id": "a2z-489",
+   "order": 199,
+   "title": "Fractional Knapsack",
+   "step": 9,
+   "step_title": "Greedy Algorithms",
+   "topic": "Easy",
+   "difficulty": "Easy",
+   "url": "https://www.geeksforgeeks.org/problems/fractional-knapsack-1587115620/1"
+  },
+  {
+   "id": "a2z-542",
+   "order": 200,
+   "title": "Jump Game - I",
+   "step": 9,
+   "step_title": "Greedy Algorithms",
+   "topic": "Easy",
+   "difficulty": "Medium",
+   "url": "https://leetcode.com/problems/jump-game/"
+  },
+  {
+   "id": "a2z-551",
+   "order": 201,
+   "title": "Shortest Job First",
+   "step": 9,
+   "step_title": "Greedy Algorithms",
+   "topic": "Scheduling and Interval Problems",
+   "difficulty": "Medium",
+   "url": "https://www.geeksforgeeks.org/problems/shortest-job-first/1"
+  },
+  {
+   "id": "a2z-547",
+   "order": 202,
+   "title": "Job sequencing Problem",
+   "step": 9,
+   "step_title": "Greedy Algorithms",
+   "topic": "Scheduling and Interval Problems",
+   "difficulty": "Medium",
+   "url": "https://www.geeksforgeeks.org/problems/job-sequencing-problem-1587115620/1"
+  },
+  {
+   "id": "a2z-549",
+   "order": 203,
+   "title": "N meetings in one room",
+   "step": 9,
+   "step_title": "Greedy Algorithms",
+   "topic": "Scheduling and Interval Problems",
+   "difficulty": "Medium",
+   "url": "https://www.geeksforgeeks.org/problems/maximum-meetings-in-one-room/1"
+  },
+  {
+   "id": "a2z-550",
+   "order": 204,
+   "title": "Non-overlapping Intervals",
+   "step": 9,
+   "step_title": "Greedy Algorithms",
+   "topic": "Scheduling and Interval Problems",
+   "difficulty": "Medium",
+   "url": "https://leetcode.com/problems/non-overlapping-intervals/"
+  },
+  {
+   "id": "a2z-546",
+   "order": 205,
+   "title": "Insert Interval",
+   "step": 9,
+   "step_title": "Greedy Algorithms",
+   "topic": "Scheduling and Interval Problems",
+   "difficulty": "Medium",
+   "url": "https://leetcode.com/problems/insert-interval/"
+  },
+  {
+   "id": "a2z-712",
+   "order": 206,
+   "title": "Merge Intervals",
+   "step": 9,
+   "step_title": "Greedy Algorithms",
+   "topic": "Scheduling and Interval Problems",
+   "difficulty": "Medium",
+   "url": "https://leetcode.com/problems/merge-intervals/"
+  },
+  {
+   "id": "a2z-548",
+   "order": 207,
+   "title": "Minimum number of platforms required for a railway",
+   "step": 9,
+   "step_title": "Greedy Algorithms",
+   "topic": "Scheduling and Interval Problems",
+   "difficulty": "Medium",
+   "url": "https://takeuforward.org/practice/dsa/minimum-number-of-platforms-required-for-a-railway?category=scheduling-and-interval-problems&source=strivers-a2z-dsa-sheet"
+  },
+  {
+   "id": "a2z-545",
+   "order": 208,
+   "title": "Valid Paranthesis Checker",
+   "step": 9,
+   "step_title": "Greedy Algorithms",
+   "topic": "Hard",
+   "difficulty": "Medium",
+   "url": "https://leetcode.com/problems/valid-parenthesis-string/"
+  },
+  {
+   "id": "a2z-544",
+   "order": 209,
+   "title": "Candy",
+   "step": 9,
+   "step_title": "Greedy Algorithms",
+   "topic": "Hard",
+   "difficulty": "Hard",
+   "url": "https://leetcode.com/problems/candy/"
+  },
+  {
+   "id": "a2z-595",
+   "order": 210,
+   "title": "Jump Game II",
+   "step": 9,
+   "step_title": "Greedy Algorithms",
+   "topic": "Hard",
+   "difficulty": "Medium",
+   "url": "https://leetcode.com/problems/jump-game-ii/"
+  },
+  {
+   "id": "a2z-922",
+   "order": 211,
+   "title": "Maximum Points You Can Obtain from Cards",
+   "step": 10,
+   "step_title": "Sliding Window / 2 Pointer",
+   "topic": "Constant Window",
+   "difficulty": "Medium",
+   "url": "https://leetcode.com/problems/maximum-points-you-can-obtain-from-cards/"
+  },
+  {
+   "id": "a2z-929",
+   "order": 212,
+   "title": "Longest Substring Without Repeating Characters",
+   "step": 10,
+   "step_title": "Sliding Window / 2 Pointer",
+   "topic": "Longest and Smallest Window Problems",
+   "difficulty": "Medium",
+   "url": "https://leetcode.com/problems/longest-substring-without-repeating-characters/"
+  },
+  {
+   "id": "a2z-930",
+   "order": 213,
+   "title": "Max Consecutive Ones III",
+   "step": 10,
+   "step_title": "Sliding Window / 2 Pointer",
+   "topic": "Longest and Smallest Window Problems",
+   "difficulty": "Medium",
+   "url": "https://leetcode.com/problems/max-consecutive-ones-iii/"
+  },
+  {
+   "id": "a2z-926",
+   "order": 214,
+   "title": "Fruit Into Baskets",
+   "step": 10,
+   "step_title": "Sliding Window / 2 Pointer",
+   "topic": "Longest and Smallest Window Problems",
+   "difficulty": "Medium",
+   "url": "https://leetcode.com/problems/fruit-into-baskets/"
+  },
+  {
+   "id": "a2z-928",
+   "order": 215,
+   "title": "Longest Substring With At Most K Distinct Characters",
+   "step": 10,
+   "step_title": "Sliding Window / 2 Pointer",
+   "topic": "Longest and Smallest Window Problems",
+   "difficulty": "Medium",
+   "url": "https://leetcode.com/problems/longest-substring-with-at-most-k-distinct-characters/"
+  },
+  {
+   "id": "a2z-927",
+   "order": 216,
+   "title": "Longest Repeating Character Replacement",
+   "step": 10,
+   "step_title": "Sliding Window / 2 Pointer",
+   "topic": "Longest and Smallest Window Problems",
+   "difficulty": "Medium",
+   "url": "https://leetcode.com/problems/longest-repeating-character-replacement/"
+  },
+  {
+   "id": "a2z-931",
+   "order": 217,
+   "title": "Minimum Window Substring",
+   "step": 10,
+   "step_title": "Sliding Window / 2 Pointer",
+   "topic": "Longest and Smallest Window Problems",
+   "difficulty": "Hard",
+   "url": "https://leetcode.com/problems/minimum-window-substring/"
+  },
+  {
+   "id": "a2z-925",
+   "order": 218,
+   "title": "Number of Substrings Containing All Three Characters",
+   "step": 10,
+   "step_title": "Sliding Window / 2 Pointer",
+   "topic": "Counting Subarrays / Substrings Problems",
+   "difficulty": "Medium",
+   "url": "https://leetcode.com/problems/number-of-substrings-containing-all-three-characters/"
+  },
+  {
+   "id": "a2z-923",
+   "order": 219,
+   "title": "Binary Subarrays With Sum",
+   "step": 10,
+   "step_title": "Sliding Window / 2 Pointer",
+   "topic": "Counting Subarrays / Substrings Problems",
+   "difficulty": "Medium",
+   "url": "https://leetcode.com/problems/binary-subarrays-with-sum/"
+  },
+  {
+   "id": "a2z-924",
+   "order": 220,
+   "title": "Count number of Nice subarrays",
+   "step": 10,
+   "step_title": "Sliding Window / 2 Pointer",
+   "topic": "Counting Subarrays / Substrings Problems",
+   "difficulty": "Medium",
+   "url": "https://leetcode.com/problems/count-number-of-nice-subarrays/"
+  },
+  {
+   "id": "a2z-988",
+   "order": 221,
+   "title": "Subarrays with K Different Integers",
+   "step": 10,
+   "step_title": "Sliding Window / 2 Pointer",
+   "topic": "Counting Subarrays / Substrings Problems",
+   "difficulty": "Hard",
+   "url": "https://leetcode.com/problems/subarrays-with-k-different-integers/"
+  },
+  {
+   "id": "a2z-390",
+   "order": 222,
+   "title": "Implement Stack using Arrays",
+   "step": 11,
+   "step_title": "Stack / Queues",
+   "topic": "Implementation",
+   "difficulty": "Easy",
+   "url": "https://www.geeksforgeeks.org/problems/implement-stack-using-array/1"
+  },
+  {
+   "id": "a2z-387",
+   "order": 223,
+   "title": "Implement Queue using Arrays",
+   "step": 11,
+   "step_title": "Stack / Queues",
+   "topic": "Implementation",
+   "difficulty": "",
+   "url": "https://www.geeksforgeeks.org/problems/implement-queue-using-array/1"
+  },
+  {
+   "id": "a2z-392",
+   "order": 224,
+   "title": "Implement Stack using Queue",
+   "step": 11,
+   "step_title": "Stack / Queues",
+   "topic": "Implementation",
+   "difficulty": "Easy",
+   "url": "https://leetcode.com/problems/implement-stack-using-queues/"
+  },
+  {
+   "id": "a2z-389",
+   "order": 225,
+   "title": "Implement Queue using Stack",
+   "step": 11,
+   "step_title": "Stack / Queues",
+   "topic": "Implementation",
+   "difficulty": "Easy",
+   "url": "https://leetcode.com/problems/implement-queue-using-stacks/"
+  },
+  {
+   "id": "a2z-391",
+   "order": 226,
+   "title": "Implement stack using Linkedlist",
+   "step": 11,
+   "step_title": "Stack / Queues",
+   "topic": "Implementation",
+   "difficulty": "Easy",
+   "url": "https://takeuforward.org/practice/dsa/implement-stack-using-linkedlist?category=implementation&source=strivers-a2z-dsa-sheet"
+  },
+  {
+   "id": "a2z-388",
+   "order": 227,
+   "title": "Implement queue using Linkedlist",
+   "step": 11,
+   "step_title": "Stack / Queues",
+   "topic": "Implementation",
+   "difficulty": "",
+   "url": "https://takeuforward.org/practice/dsa/implement-queue-using-linkedlist?category=implementation&source=strivers-a2z-dsa-sheet"
+  },
+  {
+   "id": "a2z-966",
+   "order": 228,
+   "title": "Balanced Paranthesis",
+   "step": 11,
+   "step_title": "Stack / Queues",
+   "topic": "Implementation",
+   "difficulty": "Easy",
+   "url": "https://leetcode.com/problems/valid-parentheses/"
+  },
+  {
+   "id": "a2z-968",
+   "order": 229,
+   "title": "Next Greater Element",
+   "step": 11,
+   "step_title": "Stack / Queues",
+   "topic": "Monotonic Stack",
+   "difficulty": "Easy",
+   "url": "https://leetcode.com/problems/next-greater-element-i/"
+  },
+  {
+   "id": "a2z-969",
+   "order": 230,
+   "title": "Next Greater Element - 2",
+   "step": 11,
+   "step_title": "Stack / Queues",
+   "topic": "Monotonic Stack",
+   "difficulty": "Medium",
+   "url": "https://leetcode.com/problems/next-greater-element-ii/"
+  },
+  {
+   "id": "a2z-967",
+   "order": 231,
+   "title": "Asteroid Collision",
+   "step": 11,
+   "step_title": "Stack / Queues",
+   "topic": "Monotonic Stack",
+   "difficulty": "Medium",
+   "url": "https://leetcode.com/problems/asteroid-collision/"
+  },
+  {
+   "id": "a2z-971",
+   "order": 232,
+   "title": "Sum of Subarray Minimums",
+   "step": 11,
+   "step_title": "Stack / Queues",
+   "topic": "Monotonic Stack",
+   "difficulty": "Medium",
+   "url": "https://leetcode.com/problems/sum-of-subarray-minimums/"
+  },
+  {
+   "id": "a2z-972",
+   "order": 233,
+   "title": "Sum of Subarray Ranges",
+   "step": 11,
+   "step_title": "Stack / Queues",
+   "topic": "Monotonic Stack",
+   "difficulty": "Medium",
+   "url": "https://leetcode.com/problems/sum-of-subarray-ranges/"
+  },
+  {
+   "id": "a2z-970",
+   "order": 234,
+   "title": "Remove K Digits",
+   "step": 11,
+   "step_title": "Stack / Queues",
+   "topic": "Monotonic Stack",
+   "difficulty": "Medium",
+   "url": "https://leetcode.com/problems/remove-k-digits/"
+  },
+  {
+   "id": "a2z-958",
+   "order": 235,
+   "title": "Implement Min Stack",
+   "step": 11,
+   "step_title": "Stack / Queues",
+   "topic": "FAQs",
+   "difficulty": "Medium",
+   "url": "https://leetcode.com/problems/min-stack/"
+  },
+  {
+   "id": "a2z-963",
+   "order": 236,
+   "title": "Sliding Window Maximum",
+   "step": 11,
+   "step_title": "Stack / Queues",
+   "topic": "FAQs",
+   "difficulty": "Hard",
+   "url": "https://leetcode.com/problems/sliding-window-maximum/"
+  },
+  {
+   "id": "a2z-965",
+   "order": 237,
+   "title": "Trapping Rainwater",
+   "step": 11,
+   "step_title": "Stack / Queues",
+   "topic": "FAQs",
+   "difficulty": "Hard",
+   "url": "https://leetcode.com/problems/trapping-rain-water/"
+  },
+  {
+   "id": "a2z-959",
+   "order": 238,
+   "title": "Largest rectangle in a histogram",
+   "step": 11,
+   "step_title": "Stack / Queues",
+   "topic": "FAQs",
+   "difficulty": "Hard",
+   "url": "https://leetcode.com/problems/largest-rectangle-in-histogram/"
+  },
+  {
+   "id": "a2z-962",
+   "order": 239,
+   "title": "Maximum Rectangles",
+   "step": 11,
+   "step_title": "Stack / Queues",
+   "topic": "FAQs",
+   "difficulty": "Hard",
+   "url": "https://leetcode.com/problems/maximal-rectangle/"
+  },
+  {
+   "id": "a2z-964",
+   "order": 240,
+   "title": "Stock span problem",
+   "step": 11,
+   "step_title": "Stack / Queues",
+   "topic": "FAQs",
+   "difficulty": "Medium",
+   "url": "https://leetcode.com/problems/online-stock-span/"
+  },
+  {
+   "id": "a2z-957",
+   "order": 241,
+   "title": "Celebrity Problem",
+   "step": 11,
+   "step_title": "Stack / Queues",
+   "topic": "FAQs",
+   "difficulty": "Medium",
+   "url": "https://leetcode.com/problems/find-the-celebrity/"
+  },
+  {
+   "id": "a2z-961",
+   "order": 242,
+   "title": "LRU Cache",
+   "step": 11,
+   "step_title": "Stack / Queues",
+   "topic": "FAQs",
+   "difficulty": "Medium",
+   "url": "https://leetcode.com/problems/lru-cache/"
+  },
+  {
+   "id": "a2z-960",
+   "order": 243,
+   "title": "LFU Cache",
+   "step": 11,
+   "step_title": "Stack / Queues",
+   "topic": "FAQs",
+   "difficulty": "Hard",
+   "url": "https://leetcode.com/problems/lfu-cache/"
+  },
+  {
+   "id": "a2z-133",
+   "order": 244,
+   "title": "Inorder Traversal",
+   "step": 12,
+   "step_title": "Binary Trees",
+   "topic": "Theory/Traversals",
+   "difficulty": "Easy",
+   "url": "https://leetcode.com/problems/binary-tree-inorder-traversal/"
+  },
+  {
+   "id": "a2z-137",
+   "order": 245,
+   "title": "Preorder Traversal",
+   "step": 12,
+   "step_title": "Binary Trees",
+   "topic": "Theory/Traversals",
+   "difficulty": "Easy",
+   "url": "https://leetcode.com/problems/binary-tree-preorder-traversal/"
+  },
+  {
+   "id": "a2z-135",
+   "order": 246,
+   "title": "Postorder Traversal",
+   "step": 12,
+   "step_title": "Binary Trees",
+   "topic": "Theory/Traversals",
+   "difficulty": "Easy",
+   "url": "https://leetcode.com/problems/binary-tree-postorder-traversal/"
+  },
+  {
+   "id": "a2z-134",
+   "order": 247,
+   "title": "Level Order Traversal",
+   "step": 12,
+   "step_title": "Binary Trees",
+   "topic": "Theory/Traversals",
+   "difficulty": "Medium",
+   "url": "https://leetcode.com/problems/binary-tree-level-order-traversal/"
+  },
+  {
+   "id": "a2z-136",
+   "order": 248,
+   "title": "Pre, Post, Inorder in one traversal",
+   "step": 12,
+   "step_title": "Binary Trees",
+   "topic": "Theory/Traversals",
+   "difficulty": "",
+   "url": "https://takeuforward.org/practice/dsa/pre,-post,-inorder-in-one-traversal"
+  },
+  {
+   "id": "a2z-131",
+   "order": 249,
+   "title": "Maximum Depth in BT",
+   "step": 12,
+   "step_title": "Binary Trees",
+   "topic": "Medium Problems",
+   "difficulty": "Easy",
+   "url": "https://leetcode.com/problems/maximum-depth-of-binary-tree/"
+  },
+  {
+   "id": "a2z-129",
+   "order": 250,
+   "title": "Check if two trees are identical or not",
+   "step": 12,
+   "step_title": "Binary Trees",
+   "topic": "Medium Problems",
+   "difficulty": "Easy",
+   "url": "https://leetcode.com/problems/same-tree/"
+  },
+  {
+   "id": "a2z-127",
+   "order": 251,
+   "title": "Check for balanced binary tree",
+   "step": 12,
+   "step_title": "Binary Trees",
+   "topic": "Medium Problems",
+   "difficulty": "Easy",
+   "url": "https://leetcode.com/problems/balanced-binary-tree/"
+  },
+  {
+   "id": "a2z-130",
+   "order": 252,
+   "title": "Diameter of Binary Tree",
+   "step": 12,
+   "step_title": "Binary Trees",
+   "topic": "Medium Problems",
+   "difficulty": "Easy",
+   "url": "https://leetcode.com/problems/diameter-of-binary-tree/"
+  },
+  {
+   "id": "a2z-132",
+   "order": 253,
+   "title": "Maximum path sum",
+   "step": 12,
+   "step_title": "Binary Trees",
+   "topic": "Medium Problems",
+   "difficulty": "Hard",
+   "url": "https://leetcode.com/problems/binary-tree-maximum-path-sum/"
+  },
+  {
+   "id": "a2z-128",
+   "order": 254,
+   "title": "Check for symmetrical BTs",
+   "step": 12,
+   "step_title": "Binary Trees",
+   "topic": "Medium Problems",
+   "difficulty": "Easy",
+   "url": "https://leetcode.com/problems/symmetric-tree/"
+  },
+  {
+   "id": "a2z-185",
+   "order": 255,
+   "title": "Children Sum Property in Binary Tree",
+   "step": 12,
+   "step_title": "Binary Trees",
+   "topic": "Medium Problems",
+   "difficulty": "Medium",
+   "url": "https://www.geeksforgeeks.org/problems/children-sum-parent/1"
+  },
+  {
+   "id": "a2z-126",
+   "order": 256,
+   "title": "Zig Zag or Spiral Traversal",
+   "step": 12,
+   "step_title": "Binary Trees",
+   "topic": "FAQs",
+   "difficulty": "Medium",
+   "url": "https://leetcode.com/problems/binary-tree-zigzag-level-order-traversal/"
+  },
+  {
+   "id": "a2z-116",
+   "order": 257,
+   "title": "Boundary Traversal",
+   "step": 12,
+   "step_title": "Binary Trees",
+   "topic": "FAQs",
+   "difficulty": "Medium",
+   "url": "https://leetcode.com/problems/boundary-of-binary-tree/"
+  },
+  {
+   "id": "a2z-125",
+   "order": 258,
+   "title": "Vertical Order Traversal",
+   "step": 12,
+   "step_title": "Binary Trees",
+   "topic": "FAQs",
+   "difficulty": "Hard",
+   "url": "https://leetcode.com/problems/vertical-order-traversal-of-a-binary-tree/"
+  },
+  {
+   "id": "a2z-124",
+   "order": 259,
+   "title": "Top View of BT",
+   "step": 12,
+   "step_title": "Binary Trees",
+   "topic": "FAQs",
+   "difficulty": "Medium",
+   "url": "https://www.geeksforgeeks.org/problems/top-view-of-binary-tree/1"
+  },
+  {
+   "id": "a2z-115",
+   "order": 260,
+   "title": "Bottom view of BT",
+   "step": 12,
+   "step_title": "Binary Trees",
+   "topic": "FAQs",
+   "difficulty": "Medium",
+   "url": "https://www.geeksforgeeks.org/problems/bottom-view-of-binary-tree/1"
+  },
+  {
+   "id": "a2z-123",
+   "order": 261,
+   "title": "Right/Left View of BT",
+   "step": 12,
+   "step_title": "Binary Trees",
+   "topic": "FAQs",
+   "difficulty": "Medium",
+   "url": "https://leetcode.com/problems/binary-tree-right-side-view/"
+  },
+  {
+   "id": "a2z-122",
+   "order": 262,
+   "title": "Print root to leaf path in BT",
+   "step": 12,
+   "step_title": "Binary Trees",
+   "topic": "FAQs",
+   "difficulty": "Medium",
+   "url": "https://www.geeksforgeeks.org/problems/root-to-leaf-paths/1"
+  },
+  {
+   "id": "a2z-118",
+   "order": 263,
+   "title": "LCA in BT",
+   "step": 12,
+   "step_title": "Binary Trees",
+   "topic": "FAQs",
+   "difficulty": "Medium",
+   "url": "https://leetcode.com/problems/lowest-common-ancestor-of-a-binary-tree/"
+  },
+  {
+   "id": "a2z-119",
+   "order": 264,
+   "title": "Maximum Width of BT",
+   "step": 12,
+   "step_title": "Binary Trees",
+   "topic": "FAQs",
+   "difficulty": "Medium",
+   "url": "https://leetcode.com/problems/maximum-width-of-binary-tree/"
+  },
+  {
+   "id": "a2z-121",
+   "order": 265,
+   "title": "Print all nodes at a distance of K in BT",
+   "step": 12,
+   "step_title": "Binary Trees",
+   "topic": "FAQs",
+   "difficulty": "Medium",
+   "url": "https://leetcode.com/problems/all-nodes-distance-k-in-binary-tree/"
+  },
+  {
+   "id": "a2z-120",
+   "order": 266,
+   "title": "Minimum time taken to burn the BT from a given Node",
+   "step": 12,
+   "step_title": "Binary Trees",
+   "topic": "FAQs",
+   "difficulty": "",
+   "url": "https://takeuforward.org/practice/dsa/minimum-time-taken-to-burn-the-bt-from-a-given-node?category=faqs&source=strivers-a2z-dsa-sheet"
+  },
+  {
+   "id": "a2z-117",
+   "order": 267,
+   "title": "Count total nodes in a complete BT",
+   "step": 12,
+   "step_title": "Binary Trees",
+   "topic": "FAQs",
+   "difficulty": "Medium",
+   "url": "https://leetcode.com/problems/count-complete-tree-nodes/"
+  },
+  {
+   "id": "a2z-486",
+   "order": 268,
+   "title": "Flatten Binary Tree to Linked List",
+   "step": 12,
+   "step_title": "Binary Trees",
+   "topic": "FAQs",
+   "difficulty": "Medium",
+   "url": "https://leetcode.com/problems/flatten-binary-tree-to-linked-list/"
+  },
+  {
+   "id": "a2z-111",
+   "order": 269,
+   "title": "Requirements needed to construct a unique BT",
+   "step": 12,
+   "step_title": "Binary Trees",
+   "topic": "Construction Problems",
+   "difficulty": "",
+   "url": "https://takeuforward.org/practice/dsa/requirements-needed-to-construct-a-unique-bt?category=construction-problems&source=strivers-a2z-dsa-sheet"
+  },
+  {
+   "id": "a2z-110",
+   "order": 270,
+   "title": "Construct a BT from Preorder and Inorder",
+   "step": 12,
+   "step_title": "Binary Trees",
+   "topic": "Construction Problems",
+   "difficulty": "Medium",
+   "url": "https://leetcode.com/problems/construct-binary-tree-from-preorder-and-inorder-traversal/"
+  },
+  {
+   "id": "a2z-109",
+   "order": 271,
+   "title": "Construct a BT from Postorder and Inorder",
+   "step": 12,
+   "step_title": "Binary Trees",
+   "topic": "Construction Problems",
+   "difficulty": "Medium",
+   "url": "https://leetcode.com/problems/construct-binary-tree-from-inorder-and-postorder-traversal/"
+  },
+  {
+   "id": "a2z-112",
+   "order": 272,
+   "title": "Serialize and De-serialize BT",
+   "step": 12,
+   "step_title": "Binary Trees",
+   "topic": "Construction Problems",
+   "difficulty": "Hard",
+   "url": "https://leetcode.com/problems/serialize-and-deserialize-binary-tree/"
+  },
+  {
+   "id": "a2z-139",
+   "order": 273,
+   "title": "Morris Inorder Traversal",
+   "step": 12,
+   "step_title": "Binary Trees",
+   "topic": "Traversal in Constant Space",
+   "difficulty": "Easy",
+   "url": "https://leetcode.com/problems/binary-tree-inorder-traversal/"
+  },
+  {
+   "id": "a2z-138",
+   "order": 274,
+   "title": "Morris Preorder Traversal",
+   "step": 12,
+   "step_title": "Binary Trees",
+   "topic": "Traversal in Constant Space",
+   "difficulty": "Easy",
+   "url": "https://leetcode.com/problems/binary-tree-inorder-traversal/"
+  },
+  {
+   "id": "a2z-108",
+   "order": 275,
+   "title": "Search in BST",
+   "step": 13,
+   "step_title": "Binary Search Trees",
+   "topic": "Theory and Basics",
+   "difficulty": "Easy",
+   "url": "https://leetcode.com/problems/search-in-a-binary-search-tree/"
+  },
+  {
+   "id": "a2z-107",
+   "order": 276,
+   "title": "Floor and Ceil in a BST",
+   "step": 13,
+   "step_title": "Binary Search Trees",
+   "topic": "Theory and Basics",
+   "difficulty": "",
+   "url": "https://takeuforward.org/practice/dsa/floor-and-ceil-in-a-bst?category=theory-and-basics&source=strivers-a2z-dsa-sheet"
+  },
+  {
+   "id": "a2z-104",
+   "order": 277,
+   "title": "Insert a given node in BST",
+   "step": 13,
+   "step_title": "Binary Search Trees",
+   "topic": "Medium",
+   "difficulty": "Medium",
+   "url": "https://leetcode.com/problems/insert-into-a-binary-search-tree/"
+  },
+  {
+   "id": "a2z-102",
+   "order": 278,
+   "title": "Delete a node in BST",
+   "step": 13,
+   "step_title": "Binary Search Trees",
+   "topic": "Medium",
+   "difficulty": "Medium",
+   "url": "https://leetcode.com/problems/delete-node-in-a-bst/"
+  },
+  {
+   "id": "a2z-105",
+   "order": 279,
+   "title": "Kth Smallest and Largest element in BST",
+   "step": 13,
+   "step_title": "Binary Search Trees",
+   "topic": "Medium",
+   "difficulty": "Medium",
+   "url": "https://leetcode.com/problems/kth-smallest-element-in-a-bst/"
+  },
+  {
+   "id": "a2z-100",
+   "order": 280,
+   "title": "Check if a tree is a BST or not",
+   "step": 13,
+   "step_title": "Binary Search Trees",
+   "topic": "Medium",
+   "difficulty": "Medium",
+   "url": "https://leetcode.com/problems/validate-binary-search-tree/"
+  },
+  {
+   "id": "a2z-106",
+   "order": 281,
+   "title": "LCA in BST",
+   "step": 13,
+   "step_title": "Binary Search Trees",
+   "topic": "Medium",
+   "difficulty": "Medium",
+   "url": "https://leetcode.com/problems/lowest-common-ancestor-of-a-binary-search-tree/"
+  },
+  {
+   "id": "a2z-101",
+   "order": 282,
+   "title": "Construct a BST from a preorder traversal",
+   "step": 13,
+   "step_title": "Binary Search Trees",
+   "topic": "Medium",
+   "difficulty": "Medium",
+   "url": "https://leetcode.com/problems/construct-binary-search-tree-from-preorder-traversal/"
+  },
+  {
+   "id": "a2z-103",
+   "order": 283,
+   "title": "Inorder successor and predecessor in BST",
+   "step": 13,
+   "step_title": "Binary Search Trees",
+   "topic": "Medium",
+   "difficulty": "Medium",
+   "url": "https://leetcode.com/problems/inorder-successor-in-bst/"
+  },
+  {
+   "id": "a2z-96",
+   "order": 284,
+   "title": "BST iterator",
+   "step": 13,
+   "step_title": "Binary Search Trees",
+   "topic": "FAQs",
+   "difficulty": "Medium",
+   "url": "https://leetcode.com/problems/binary-search-tree-iterator/"
+  },
+  {
+   "id": "a2z-99",
+   "order": 285,
+   "title": "Two sum in BST",
+   "step": 13,
+   "step_title": "Binary Search Trees",
+   "topic": "FAQs",
+   "difficulty": "Easy",
+   "url": "https://leetcode.com/problems/two-sum-iv-input-is-a-bst/"
+  },
+  {
+   "id": "a2z-97",
+   "order": 286,
+   "title": "Correct BST with two nodes swapped",
+   "step": 13,
+   "step_title": "Binary Search Trees",
+   "topic": "FAQs",
+   "difficulty": "Medium",
+   "url": "https://leetcode.com/problems/recover-binary-search-tree/"
+  },
+  {
+   "id": "a2z-98",
+   "order": 287,
+   "title": "Largest BST in Binary Tree",
+   "step": 13,
+   "step_title": "Binary Search Trees",
+   "topic": "FAQs",
+   "difficulty": "Hard",
+   "url": "https://leetcode.com/problems/maximum-sum-bst-in-binary-tree/"
+  },
+  {
+   "id": "a2z-573",
+   "order": 288,
+   "title": "Heapify Algorithm",
+   "step": 14,
+   "step_title": "Heaps",
+   "topic": "Theory and Implementation",
+   "difficulty": "",
+   "url": "https://takeuforward.org/practice/dsa/heapify-algorithm?category=theory-and-implementation&source=strivers-a2z-dsa-sheet"
+  },
+  {
+   "id": "a2z-570",
+   "order": 289,
+   "title": "Build heap from a given Array",
+   "step": 14,
+   "step_title": "Heaps",
+   "topic": "Theory and Implementation",
+   "difficulty": "Easy",
+   "url": "https://www.geeksforgeeks.org/problems/heapify-the-vector--102013/1"
+  },
+  {
+   "id": "a2z-576",
+   "order": 290,
+   "title": "Implement Min Heap",
+   "step": 14,
+   "step_title": "Heaps",
+   "topic": "Theory and Implementation",
+   "difficulty": "Easy",
+   "url": "https://www.geeksforgeeks.org/problems/min-heap-implementation/1"
+  },
+  {
+   "id": "a2z-575",
+   "order": 291,
+   "title": "Implement Max Heap",
+   "step": 14,
+   "step_title": "Heaps",
+   "topic": "Theory and Implementation",
+   "difficulty": "Easy",
+   "url": "https://www.geeksforgeeks.org/problems/max-heap-implementation/1"
+  },
+  {
+   "id": "a2z-571",
+   "order": 292,
+   "title": "Check if an array represents a min heap",
+   "step": 14,
+   "step_title": "Heaps",
+   "topic": "Theory and Implementation",
+   "difficulty": "",
+   "url": "https://takeuforward.org/practice/dsa/check-if-an-array-represents-a-min-heap-?category=theory-and-implementation&source=strivers-a2z-dsa-sheet"
+  },
+  {
+   "id": "a2z-572",
+   "order": 293,
+   "title": "Convert Min Heap to Max Heap",
+   "step": 14,
+   "step_title": "Heaps",
+   "topic": "Theory and Implementation",
+   "difficulty": "Medium",
+   "url": "https://takeuforward.org/practice/dsa/convert-min-heap-to-max-heap?category=theory-and-implementation&source=strivers-a2z-dsa-sheet"
+  },
+  {
+   "id": "a2z-574",
+   "order": 294,
+   "title": "Heap Sort",
+   "step": 14,
+   "step_title": "Heaps",
+   "topic": "Theory and Implementation",
+   "difficulty": "Medium",
+   "url": "https://www.geeksforgeeks.org/problems/heap-sort/1"
+  },
+  {
+   "id": "a2z-578",
+   "order": 295,
+   "title": "K-th Largest element in an array",
+   "step": 14,
+   "step_title": "Heaps",
+   "topic": "Theory and Implementation",
+   "difficulty": "",
+   "url": "https://takeuforward.org/practice/dsa/k-th-largest-element-in-an-array?category=theory-and-implementation&source=strivers-a2z-dsa-sheet"
+  },
+  {
+   "id": "a2z-567",
+   "order": 296,
+   "title": "Kth largest element in a stream of running integers",
+   "step": 14,
+   "step_title": "Heaps",
+   "topic": "FAQs",
+   "difficulty": "Easy",
+   "url": "https://leetcode.com/problems/kth-largest-element-in-a-stream/"
+  },
+  {
+   "id": "a2z-529",
+   "order": 297,
+   "title": "Traversal Techniques",
+   "step": 15,
+   "step_title": "Graphs",
+   "topic": "Theory and traversals",
+   "difficulty": "",
+   "url": "https://takeuforward.org/practice/dsa/traversal-techniques?category=theory-and-traversals&source=strivers-a2z-dsa-sheet"
+  },
+  {
+   "id": "a2z-528",
+   "order": 298,
+   "title": "Connected Components",
+   "step": 15,
+   "step_title": "Graphs",
+   "topic": "Theory and traversals",
+   "difficulty": "Medium",
+   "url": "https://www.geeksforgeeks.org/problems/number-of-provinces/1"
+  },
+  {
+   "id": "a2z-535",
+   "order": 299,
+   "title": "Number of provinces",
+   "step": 15,
+   "step_title": "Graphs",
+   "topic": "Traversal Problems",
+   "difficulty": "Medium",
+   "url": "https://leetcode.com/problems/number-of-provinces/"
+  },
+  {
+   "id": "a2z-534",
+   "order": 300,
+   "title": "Number of islands",
+   "step": 15,
+   "step_title": "Graphs",
+   "topic": "Traversal Problems",
+   "difficulty": "Medium",
+   "url": "https://leetcode.com/problems/number-of-islands/"
+  },
+  {
+   "id": "a2z-531",
+   "order": 301,
+   "title": "Flood fill algorithm",
+   "step": 15,
+   "step_title": "Graphs",
+   "topic": "Traversal Problems",
+   "difficulty": "Easy",
+   "url": "https://leetcode.com/problems/flood-fill/"
+  },
+  {
+   "id": "a2z-533",
+   "order": 302,
+   "title": "Number of enclaves",
+   "step": 15,
+   "step_title": "Graphs",
+   "topic": "Traversal Problems",
+   "difficulty": "Medium",
+   "url": "https://leetcode.com/problems/number-of-enclaves/"
+  },
+  {
+   "id": "a2z-536",
+   "order": 303,
+   "title": "Rotten Oranges",
+   "step": 15,
+   "step_title": "Graphs",
+   "topic": "Traversal Problems",
+   "difficulty": "Medium",
+   "url": "https://leetcode.com/problems/rotting-oranges/"
+  },
+  {
+   "id": "a2z-530",
+   "order": 304,
+   "title": "Distance of nearest cell having one",
+   "step": 15,
+   "step_title": "Graphs",
+   "topic": "Traversal Problems",
+   "difficulty": "Medium",
+   "url": "https://leetcode.com/problems/01-matrix/"
+  },
+  {
+   "id": "a2z-537",
+   "order": 305,
+   "title": "Surrounded Regions",
+   "step": 15,
+   "step_title": "Graphs",
+   "topic": "Traversal Problems",
+   "difficulty": "Medium",
+   "url": "https://leetcode.com/problems/surrounded-regions/"
+  },
+  {
+   "id": "a2z-532",
+   "order": 306,
+   "title": "Number of distinct islands",
+   "step": 15,
+   "step_title": "Graphs",
+   "topic": "Traversal Problems",
+   "difficulty": "Medium",
+   "url": "https://www.geeksforgeeks.org/problems/number-of-distinct-islands/1"
+  },
+  {
+   "id": "a2z-501",
+   "order": 307,
+   "title": "Detect a cycle in an undirected graph",
+   "step": 15,
+   "step_title": "Graphs",
+   "topic": "Cycles",
+   "difficulty": "Medium",
+   "url": "https://leetcode.com/problems/course-schedule/"
+  },
+  {
+   "id": "a2z-499",
+   "order": 308,
+   "title": "Bipartite graph",
+   "step": 15,
+   "step_title": "Graphs",
+   "topic": "Cycles",
+   "difficulty": "Medium",
+   "url": "https://leetcode.com/problems/is-graph-bipartite/"
+  },
+  {
+   "id": "a2z-502",
+   "order": 309,
+   "title": "Topological sort or Kahn's algorithm",
+   "step": 15,
+   "step_title": "Graphs",
+   "topic": "Cycles",
+   "difficulty": "Medium",
+   "url": "https://www.geeksforgeeks.org/problems/topological-sort/1"
+  },
+  {
+   "id": "a2z-500",
+   "order": 310,
+   "title": "Detect a cycle in a directed graph",
+   "step": 15,
+   "step_title": "Graphs",
+   "topic": "Cycles",
+   "difficulty": "Medium",
+   "url": "https://leetcode.com/problems/course-schedule/"
+  },
+  {
+   "id": "a2z-506",
+   "order": 311,
+   "title": "Find eventual safe states",
+   "step": 15,
+   "step_title": "Graphs",
+   "topic": "Hard Problems",
+   "difficulty": "Medium",
+   "url": "https://leetcode.com/problems/find-eventual-safe-states/"
+  },
+  {
+   "id": "a2z-504",
+   "order": 312,
+   "title": "Course Schedule I",
+   "step": 15,
+   "step_title": "Graphs",
+   "topic": "Hard Problems",
+   "difficulty": "Medium",
+   "url": "https://leetcode.com/problems/course-schedule/"
+  },
+  {
+   "id": "a2z-505",
+   "order": 313,
+   "title": "Course Schedule II",
+   "step": 15,
+   "step_title": "Graphs",
+   "topic": "Hard Problems",
+   "difficulty": "Medium",
+   "url": "https://leetcode.com/problems/course-schedule-ii/"
+  },
+  {
+   "id": "a2z-503",
+   "order": 314,
+   "title": "Alien Dictionary",
+   "step": 15,
+   "step_title": "Graphs",
+   "topic": "Hard Problems",
+   "difficulty": "Hard",
+   "url": "https://leetcode.com/problems/alien-dictionary/"
+  },
+  {
+   "id": "a2z-507",
+   "order": 315,
+   "title": "Shortest path in DAG",
+   "step": 15,
+   "step_title": "Graphs",
+   "topic": "Hard Problems",
+   "difficulty": "Medium",
+   "url": "https://www.geeksforgeeks.org/problems/shortest-path-in-directed-acyclic-graph/1"
+  },
+  {
+   "id": "a2z-508",
+   "order": 316,
+   "title": "Shortest path in undirected graph with unit weights",
+   "step": 15,
+   "step_title": "Graphs",
+   "topic": "Hard Problems",
+   "difficulty": "",
+   "url": "https://takeuforward.org/practice/dsa/shortest-path-in-undirected-graph-with-unit-weights?category=hard-problems&source=strivers-a2z-dsa-sheet"
+  },
+  {
+   "id": "a2z-509",
+   "order": 317,
+   "title": "Word ladder I",
+   "step": 15,
+   "step_title": "Graphs",
+   "topic": "Hard Problems",
+   "difficulty": "Hard",
+   "url": "https://leetcode.com/problems/word-ladder/"
+  },
+  {
+   "id": "a2z-510",
+   "order": 318,
+   "title": "Word ladder II",
+   "step": 15,
+   "step_title": "Graphs",
+   "topic": "Hard Problems",
+   "difficulty": "Hard",
+   "url": "https://leetcode.com/problems/word-ladder-ii/"
+  },
+  {
+   "id": "a2z-520",
+   "order": 319,
+   "title": "Dijkstra's algorithm",
+   "step": 15,
+   "step_title": "Graphs",
+   "topic": "Shortest Path Algorithms",
+   "difficulty": "Medium",
+   "url": "https://www.geeksforgeeks.org/problems/implementing-dijkstra-set-1-adjacency-matrix/1"
+  },
+  {
+   "id": "a2z-526",
+   "order": 320,
+   "title": "Print Shortest Path",
+   "step": 15,
+   "step_title": "Graphs",
+   "topic": "Shortest Path Algorithms",
+   "difficulty": "Medium",
+   "url": "https://www.geeksforgeeks.org/problems/shortest-path-in-undirected-graph-having-unit-distance/1"
+  },
+  {
+   "id": "a2z-527",
+   "order": 321,
+   "title": "Shortest Distance in a Binary Maze",
+   "step": 15,
+   "step_title": "Graphs",
+   "topic": "Shortest Path Algorithms",
+   "difficulty": "Medium",
+   "url": "https://leetcode.com/problems/shortest-path-in-binary-matrix/"
+  },
+  {
+   "id": "a2z-525",
+   "order": 322,
+   "title": "Path with minimum effort",
+   "step": 15,
+   "step_title": "Graphs",
+   "topic": "Shortest Path Algorithms",
+   "difficulty": "Medium",
+   "url": "https://leetcode.com/problems/path-with-minimum-effort/"
+  },
+  {
+   "id": "a2z-519",
+   "order": 323,
+   "title": "Cheapest flight within K stops",
+   "step": 15,
+   "step_title": "Graphs",
+   "topic": "Shortest Path Algorithms",
+   "difficulty": "Medium",
+   "url": "https://leetcode.com/problems/cheapest-flights-within-k-stops/"
+  },
+  {
+   "id": "a2z-523",
+   "order": 324,
+   "title": "Minimum multiplications to reach end",
+   "step": 15,
+   "step_title": "Graphs",
+   "topic": "Shortest Path Algorithms",
+   "difficulty": "Medium",
+   "url": "https://www.geeksforgeeks.org/problems/minimum-multiplications-to-reach-end/1"
+  },
+  {
+   "id": "a2z-524",
+   "order": 325,
+   "title": "Number of ways to arrive at destination",
+   "step": 15,
+   "step_title": "Graphs",
+   "topic": "Shortest Path Algorithms",
+   "difficulty": "Medium",
+   "url": "https://leetcode.com/problems/number-of-ways-to-arrive-at-destination/"
+  },
+  {
+   "id": "a2z-518",
+   "order": 326,
+   "title": "Bellman ford algorithm",
+   "step": 15,
+   "step_title": "Graphs",
+   "topic": "Shortest Path Algorithms",
+   "difficulty": "Medium",
+   "url": "https://www.geeksforgeeks.org/problems/distance-from-the-source-bellman-ford-algorithm/1"
+  },
+  {
+   "id": "a2z-522",
+   "order": 327,
+   "title": "Floyd warshall algorithm",
+   "step": 15,
+   "step_title": "Graphs",
+   "topic": "Shortest Path Algorithms",
+   "difficulty": "Medium",
+   "url": "https://www.geeksforgeeks.org/problems/implementing-floyd-warshall2042/1"
+  },
+  {
+   "id": "a2z-521",
+   "order": 328,
+   "title": "Find the city with the smallest number of neighbors",
+   "step": 15,
+   "step_title": "Graphs",
+   "topic": "Shortest Path Algorithms",
+   "difficulty": "Medium",
+   "url": "https://leetcode.com/problems/find-the-city-with-the-smallest-number-of-neighbors-at-a-threshold-distance/"
+  },
+  {
+   "id": "a2z-516",
+   "order": 329,
+   "title": "Disjoint Set",
+   "step": 15,
+   "step_title": "Graphs",
+   "topic": "Minimum Spanning Tree",
+   "difficulty": "Medium",
+   "url": "https://www.geeksforgeeks.org/problems/disjoint-set-union-find/1"
+  },
+  {
+   "id": "a2z-517",
+   "order": 330,
+   "title": "Find the MST weight",
+   "step": 15,
+   "step_title": "Graphs",
+   "topic": "Minimum Spanning Tree",
+   "difficulty": "",
+   "url": "https://takeuforward.org/practice/dsa/find-the-mst-weight?category=minimum-spanning-tree&source=strivers-a2z-dsa-sheet"
+  },
+  {
+   "id": "a2z-515",
+   "order": 331,
+   "title": "Number of operations to make network connected",
+   "step": 15,
+   "step_title": "Graphs",
+   "topic": "Hard Problems II",
+   "difficulty": "Medium",
+   "url": "https://leetcode.com/problems/number-of-operations-to-make-network-connected/"
+  },
+  {
+   "id": "a2z-511",
+   "order": 332,
+   "title": "Accounts merge",
+   "step": 15,
+   "step_title": "Graphs",
+   "topic": "Hard Problems II",
+   "difficulty": "Medium",
+   "url": "https://leetcode.com/problems/accounts-merge/"
+  },
+  {
+   "id": "a2z-514",
+   "order": 333,
+   "title": "Number of islands II",
+   "step": 15,
+   "step_title": "Graphs",
+   "topic": "Hard Problems II",
+   "difficulty": "Hard",
+   "url": "https://leetcode.com/problems/number-of-islands-ii/"
+  },
+  {
+   "id": "a2z-512",
+   "order": 334,
+   "title": "Making a large island",
+   "step": 15,
+   "step_title": "Graphs",
+   "topic": "Hard Problems II",
+   "difficulty": "Hard",
+   "url": "https://leetcode.com/problems/making-a-large-island/"
+  },
+  {
+   "id": "a2z-513",
+   "order": 335,
+   "title": "Most stones removed with same row or column",
+   "step": 15,
+   "step_title": "Graphs",
+   "topic": "Hard Problems II",
+   "difficulty": "Medium",
+   "url": "https://leetcode.com/problems/most-stones-removed-with-same-row-or-column/"
+  },
+  {
+   "id": "a2z-498",
+   "order": 336,
+   "title": "Kosaraju's algorithm",
+   "step": 15,
+   "step_title": "Graphs",
+   "topic": "Additional Algorithms",
+   "difficulty": "Hard",
+   "url": "https://leetcode.com/problems/maximum-number-of-non-overlapping-substrings/"
+  },
+  {
+   "id": "a2z-497",
+   "order": 337,
+   "title": "Bridges in graph",
+   "step": 15,
+   "step_title": "Graphs",
+   "topic": "Additional Algorithms",
+   "difficulty": "Hard",
+   "url": "https://leetcode.com/problems/critical-connections-in-a-network/"
+  },
+  {
+   "id": "a2z-496",
+   "order": 338,
+   "title": "Articulation point in graph",
+   "step": 15,
+   "step_title": "Graphs",
+   "topic": "Additional Algorithms",
+   "difficulty": "Hard",
+   "url": "https://www.geeksforgeeks.org/problems/articulation-point2616/1"
+  },
+  {
+   "id": "a2z-287",
+   "order": 339,
+   "title": "Climbing stairs",
+   "step": 16,
+   "step_title": "Dynamic Programming",
+   "topic": "1D DP",
+   "difficulty": "Easy",
+   "url": "https://leetcode.com/problems/climbing-stairs/"
+  },
+  {
+   "id": "a2z-288",
+   "order": 340,
+   "title": "Frog Jump",
+   "step": 16,
+   "step_title": "Dynamic Programming",
+   "topic": "1D DP",
+   "difficulty": "Medium",
+   "url": "https://www.geeksforgeeks.org/problems/geek-jump/1"
+  },
+  {
+   "id": "a2z-289",
+   "order": 341,
+   "title": "Frog jump with K distances",
+   "step": 16,
+   "step_title": "Dynamic Programming",
+   "topic": "1D DP",
+   "difficulty": "Medium",
+   "url": "https://takeuforward.org/practice/dsa/frog-jump-with-k-distances?category=1d-dp&source=strivers-a2z-dsa-sheet"
+  },
+  {
+   "id": "a2z-291",
+   "order": 342,
+   "title": "Maximum sum of non adjacent elements",
+   "step": 16,
+   "step_title": "Dynamic Programming",
+   "topic": "1D DP",
+   "difficulty": "Medium",
+   "url": "https://leetcode.com/problems/house-robber/"
+  },
+  {
+   "id": "a2z-290",
+   "order": 343,
+   "title": "House robber",
+   "step": 16,
+   "step_title": "Dynamic Programming",
+   "topic": "1D DP",
+   "difficulty": "Medium",
+   "url": "https://leetcode.com/problems/house-robber-ii/"
+  },
+  {
+   "id": "a2z-292",
+   "order": 344,
+   "title": "Ninja's training",
+   "step": 16,
+   "step_title": "Dynamic Programming",
+   "topic": "2D DP",
+   "difficulty": "Medium",
+   "url": "https://www.geeksforgeeks.org/problems/geeks-training/1"
+  },
+  {
+   "id": "a2z-297",
+   "order": 345,
+   "title": "Grid unique paths",
+   "step": 16,
+   "step_title": "Dynamic Programming",
+   "topic": "DP on grids",
+   "difficulty": "Medium",
+   "url": "https://leetcode.com/problems/unique-paths/"
+  },
+  {
+   "id": "a2z-300",
+   "order": 346,
+   "title": "Unique paths II",
+   "step": 16,
+   "step_title": "Dynamic Programming",
+   "topic": "DP on grids",
+   "difficulty": "Medium",
+   "url": "https://leetcode.com/problems/unique-paths-ii/"
+  },
+  {
+   "id": "a2z-298",
+   "order": 347,
+   "title": "Minimum Falling Path Sum",
+   "step": 16,
+   "step_title": "Dynamic Programming",
+   "topic": "DP on grids",
+   "difficulty": "Medium",
+   "url": "https://leetcode.com/problems/minimum-path-sum/"
+  },
+  {
+   "id": "a2z-299",
+   "order": 348,
+   "title": "Triangle",
+   "step": 16,
+   "step_title": "Dynamic Programming",
+   "topic": "DP on grids",
+   "difficulty": "Medium",
+   "url": "https://leetcode.com/problems/triangle/"
+  },
+  {
+   "id": "a2z-296",
+   "order": 349,
+   "title": "Cherry pickup II",
+   "step": 16,
+   "step_title": "Dynamic Programming",
+   "topic": "DP on grids",
+   "difficulty": "Hard",
+   "url": "https://www.geeksforgeeks.org/problems/chocolate-pickup-ii/1"
+  },
+  {
+   "id": "a2z-301",
+   "order": 350,
+   "title": "Best time to buy and sell stock",
+   "step": 16,
+   "step_title": "Dynamic Programming",
+   "topic": "DP on stocks",
+   "difficulty": "Easy",
+   "url": "https://leetcode.com/problems/best-time-to-buy-and-sell-stock/"
+  },
+  {
+   "id": "a2z-302",
+   "order": 351,
+   "title": "Best time to buy and sell stock II",
+   "step": 16,
+   "step_title": "Dynamic Programming",
+   "topic": "DP on stocks",
+   "difficulty": "Medium",
+   "url": "https://leetcode.com/problems/best-time-to-buy-and-sell-stock-ii/"
+  },
+  {
+   "id": "a2z-303",
+   "order": 352,
+   "title": "Best time to buy and sell stock III",
+   "step": 16,
+   "step_title": "Dynamic Programming",
+   "topic": "DP on stocks",
+   "difficulty": "Hard",
+   "url": "https://leetcode.com/problems/best-time-to-buy-and-sell-stock-iii/"
+  },
+  {
+   "id": "a2z-304",
+   "order": 353,
+   "title": "Best time to buy and sell stock IV",
+   "step": 16,
+   "step_title": "Dynamic Programming",
+   "topic": "DP on stocks",
+   "difficulty": "Hard",
+   "url": "https://leetcode.com/problems/best-time-to-buy-and-sell-stock-iv/"
+  },
+  {
+   "id": "a2z-305",
+   "order": 354,
+   "title": "Best time to buy and sell stock with transaction fees",
+   "step": 16,
+   "step_title": "Dynamic Programming",
+   "topic": "DP on stocks",
+   "difficulty": "Medium",
+   "url": "https://leetcode.com/problems/best-time-to-buy-and-sell-stock-with-transaction-fee/"
+  },
+  {
+   "id": "a2z-323",
+   "order": 355,
+   "title": "Subset sum equals to target",
+   "step": 16,
+   "step_title": "Dynamic Programming",
+   "topic": "DP on subsequences",
+   "difficulty": "Medium",
+   "url": "https://www.geeksforgeeks.org/problems/subset-sum-problem-1611555638/1"
+  },
+  {
+   "id": "a2z-321",
+   "order": 356,
+   "title": "Partition equal subset sum",
+   "step": 16,
+   "step_title": "Dynamic Programming",
+   "topic": "DP on subsequences",
+   "difficulty": "Medium",
+   "url": "https://leetcode.com/problems/partition-equal-subset-sum/"
+  },
+  {
+   "id": "a2z-320",
+   "order": 357,
+   "title": "Partition a set into two subsets with minimum absolute sum difference",
+   "step": 16,
+   "step_title": "Dynamic Programming",
+   "topic": "DP on subsequences",
+   "difficulty": "Hard",
+   "url": "https://leetcode.com/problems/partition-array-into-two-arrays-to-minimize-sum-difference/"
+  },
+  {
+   "id": "a2z-318",
+   "order": 358,
+   "title": "Count subsets with sum K",
+   "step": 16,
+   "step_title": "Dynamic Programming",
+   "topic": "DP on subsequences",
+   "difficulty": "Medium",
+   "url": "https://www.geeksforgeeks.org/problems/perfect-sum-problem5633/1"
+  },
+  {
+   "id": "a2z-317",
+   "order": 359,
+   "title": "Count partitions with given difference",
+   "step": 16,
+   "step_title": "Dynamic Programming",
+   "topic": "DP on subsequences",
+   "difficulty": "Medium",
+   "url": "https://www.geeksforgeeks.org/problems/partitions-with-given-difference/1"
+  },
+  {
+   "id": "a2z-315",
+   "order": 360,
+   "title": "0 and 1 Knapsack",
+   "step": 16,
+   "step_title": "Dynamic Programming",
+   "topic": "DP on subsequences",
+   "difficulty": "Medium",
+   "url": "https://www.geeksforgeeks.org/problems/0-1-knapsack-problem0945/1"
+  },
+  {
+   "id": "a2z-319",
+   "order": 361,
+   "title": "Minimum coins",
+   "step": 16,
+   "step_title": "Dynamic Programming",
+   "topic": "DP on subsequences",
+   "difficulty": "Medium",
+   "url": "https://leetcode.com/problems/coin-change/"
+  },
+  {
+   "id": "a2z-324",
+   "order": 362,
+   "title": "Target sum",
+   "step": 16,
+   "step_title": "Dynamic Programming",
+   "topic": "DP on subsequences",
+   "difficulty": "Medium",
+   "url": "https://leetcode.com/problems/target-sum/"
+  },
+  {
+   "id": "a2z-316",
+   "order": 363,
+   "title": "Coin change II",
+   "step": 16,
+   "step_title": "Dynamic Programming",
+   "topic": "DP on subsequences",
+   "difficulty": "Medium",
+   "url": "https://leetcode.com/problems/coin-change-ii/"
+  },
+  {
+   "id": "a2z-325",
+   "order": 364,
+   "title": "Unbounded knapsack",
+   "step": 16,
+   "step_title": "Dynamic Programming",
+   "topic": "DP on subsequences",
+   "difficulty": "Medium",
+   "url": "https://takeuforward.org/practice/dsa/unbounded-knapsack?category=dp-on-subsequences&source=strivers-a2z-dsa-sheet"
+  },
+  {
+   "id": "a2z-322",
+   "order": 365,
+   "title": "Rod cutting problem",
+   "step": 16,
+   "step_title": "Dynamic Programming",
+   "topic": "DP on subsequences",
+   "difficulty": "Medium",
+   "url": "https://www.geeksforgeeks.org/problems/rod-cutting0840/1"
+  },
+  {
+   "id": "a2z-636",
+   "order": 366,
+   "title": "Longest Increasing Subsequence",
+   "step": 16,
+   "step_title": "Dynamic Programming",
+   "topic": "LIS",
+   "difficulty": "Medium",
+   "url": "https://leetcode.com/problems/longest-increasing-subsequence/"
+  },
+  {
+   "id": "a2z-851",
+   "order": 367,
+   "title": "Print Longest Increasing Subsequence",
+   "step": 16,
+   "step_title": "Dynamic Programming",
+   "topic": "LIS",
+   "difficulty": "",
+   "url": "https://takeuforward.org/practice/dsa/print-longest-increasing-subsequence?category=lis-dp&source=strivers-a2z-dsa-sheet"
+  },
+  {
+   "id": "a2z-603",
+   "order": 368,
+   "title": "Largest Divisible Subset",
+   "step": 16,
+   "step_title": "Dynamic Programming",
+   "topic": "LIS",
+   "difficulty": "Medium",
+   "url": "https://leetcode.com/problems/largest-divisible-subset/"
+  },
+  {
+   "id": "a2z-640",
+   "order": 369,
+   "title": "Longest String Chain",
+   "step": 16,
+   "step_title": "Dynamic Programming",
+   "topic": "LIS",
+   "difficulty": "Medium",
+   "url": "https://leetcode.com/problems/longest-string-chain/"
+  },
+  {
+   "id": "a2z-633",
+   "order": 370,
+   "title": "Longest Bitonic Subsequence",
+   "step": 16,
+   "step_title": "Dynamic Programming",
+   "topic": "LIS",
+   "difficulty": "Medium",
+   "url": "https://www.geeksforgeeks.org/problems/longest-bitonic-subsequence0824/1"
+  },
+  {
+   "id": "a2z-780",
+   "order": 371,
+   "title": "Number of Longest Increasing Subsequences",
+   "step": 16,
+   "step_title": "Dynamic Programming",
+   "topic": "LIS",
+   "difficulty": "Medium",
+   "url": "https://leetcode.com/problems/number-of-longest-increasing-subsequence/"
+  },
+  {
+   "id": "a2z-308",
+   "order": 372,
+   "title": "Longest common subsequence",
+   "step": 16,
+   "step_title": "Dynamic Programming",
+   "topic": "DP on strings",
+   "difficulty": "Medium",
+   "url": "https://leetcode.com/problems/longest-common-subsequence/"
+  },
+  {
+   "id": "a2z-309",
+   "order": 373,
+   "title": "Longest common substring",
+   "step": 16,
+   "step_title": "Dynamic Programming",
+   "topic": "DP on strings",
+   "difficulty": "Medium",
+   "url": "https://www.geeksforgeeks.org/problems/longest-common-substring1452/1"
+  },
+  {
+   "id": "a2z-310",
+   "order": 374,
+   "title": "Longest palindromic subsequence",
+   "step": 16,
+   "step_title": "Dynamic Programming",
+   "topic": "DP on strings",
+   "difficulty": "Medium",
+   "url": "https://leetcode.com/problems/longest-palindromic-subsequence/"
+  },
+  {
+   "id": "a2z-312",
+   "order": 375,
+   "title": "Minimum insertions to make string palindrome",
+   "step": 16,
+   "step_title": "Dynamic Programming",
+   "topic": "DP on strings",
+   "difficulty": "Hard",
+   "url": "https://leetcode.com/problems/minimum-insertion-steps-to-make-a-string-palindrome/"
+  },
+  {
+   "id": "a2z-311",
+   "order": 376,
+   "title": "Minimum insertions or deletions to convert string A to B",
+   "step": 16,
+   "step_title": "Dynamic Programming",
+   "topic": "DP on strings",
+   "difficulty": "Medium",
+   "url": "https://leetcode.com/problems/delete-operation-for-two-strings/"
+  },
+  {
+   "id": "a2z-313",
+   "order": 377,
+   "title": "Shortest common supersequence",
+   "step": 16,
+   "step_title": "Dynamic Programming",
+   "topic": "DP on strings",
+   "difficulty": "Hard",
+   "url": "https://leetcode.com/problems/shortest-common-supersequence/"
+  },
+  {
+   "id": "a2z-306",
+   "order": 378,
+   "title": "Distinct subsequences",
+   "step": 16,
+   "step_title": "Dynamic Programming",
+   "topic": "DP on strings",
+   "difficulty": "Hard",
+   "url": "https://leetcode.com/problems/distinct-subsequences/"
+  },
+  {
+   "id": "a2z-307",
+   "order": 379,
+   "title": "Edit distance",
+   "step": 16,
+   "step_title": "Dynamic Programming",
+   "topic": "DP on strings",
+   "difficulty": "Medium",
+   "url": "https://leetcode.com/problems/edit-distance/"
+  },
+  {
+   "id": "a2z-314",
+   "order": 380,
+   "title": "Wildcard matching",
+   "step": 16,
+   "step_title": "Dynamic Programming",
+   "topic": "DP on strings",
+   "difficulty": "Hard",
+   "url": "https://leetcode.com/problems/wildcard-matching/"
+  },
+  {
+   "id": "a2z-327",
+   "order": 381,
+   "title": "Matrix chain multiplication",
+   "step": 16,
+   "step_title": "Dynamic Programming",
+   "topic": "MCM DP",
+   "difficulty": "Hard",
+   "url": "https://www.geeksforgeeks.org/problems/matrix-chain-multiplication0303/1"
+  },
+  {
+   "id": "a2z-326",
+   "order": 382,
+   "title": "Burst balloons",
+   "step": 16,
+   "step_title": "Dynamic Programming",
+   "topic": "MCM DP",
+   "difficulty": "Hard",
+   "url": "https://leetcode.com/problems/burst-balloons/"
+  },
+  {
+   "id": "a2z-329",
+   "order": 383,
+   "title": "Palindrome partitioning II",
+   "step": 16,
+   "step_title": "Dynamic Programming",
+   "topic": "MCM DP",
+   "difficulty": "Hard",
+   "url": "https://leetcode.com/problems/palindrome-partitioning-ii/"
+  },
+  {
+   "id": "a2z-810",
+   "order": 384,
+   "title": "Partition Array for Maximum Sum",
+   "step": 16,
+   "step_title": "Dynamic Programming",
+   "topic": "MCM DP",
+   "difficulty": "Medium",
+   "url": "https://leetcode.com/problems/partition-array-for-maximum-sum/"
+  },
+  {
+   "id": "a2z-276",
+   "order": 385,
+   "title": "Different Ways to Evaluate a Boolean Expression",
+   "step": 16,
+   "step_title": "Dynamic Programming",
+   "topic": "MCM DP",
+   "difficulty": "Hard",
+   "url": "https://leetcode.com/problems/parsing-a-boolean-expression/"
+  },
+  {
+   "id": "a2z-1028",
+   "order": 386,
+   "title": "Trie Implementation and Operations",
+   "step": 17,
+   "step_title": "Tries",
+   "topic": "Theory",
+   "difficulty": "Medium",
+   "url": "https://leetcode.com/problems/implement-trie-prefix-tree/"
+  },
+  {
+   "id": "a2z-1027",
+   "order": 387,
+   "title": "Trie Implementation and Advanced Operations",
+   "step": 17,
+   "step_title": "Tries",
+   "topic": "Theory",
+   "difficulty": "",
+   "url": "https://takeuforward.org/practice/dsa/trie-implementation-and-advanced-operations?category=triessubc&source=strivers-a2z-dsa-sheet"
+  },
+  {
+   "id": "a2z-1023",
+   "order": 388,
+   "title": "Longest Word with All Prefixes",
+   "step": 17,
+   "step_title": "Tries",
+   "topic": "Problems",
+   "difficulty": "Medium",
+   "url": "https://www.geeksforgeeks.org/problems/longest-valid-word-with-all-prefixes/1"
+  },
+  {
+   "id": "a2z-1026",
+   "order": 389,
+   "title": "Number of distinct substrings in a string",
+   "step": 17,
+   "step_title": "Tries",
+   "topic": "Problems",
+   "difficulty": "Medium",
+   "url": "https://www.geeksforgeeks.org/problems/count-of-distinct-substrings/1"
+  },
+  {
+   "id": "a2z-1024",
+   "order": 390,
+   "title": "Maximum XOR of two numbers in an array",
+   "step": 17,
+   "step_title": "Tries",
+   "topic": "Problems",
+   "difficulty": "Medium",
+   "url": "https://leetcode.com/problems/maximum-xor-of-two-numbers-in-an-array/"
+  },
+  {
+   "id": "a2z-1025",
+   "order": 391,
+   "title": "Maximum Xor with an element from an array",
+   "step": 17,
+   "step_title": "Tries",
+   "topic": "Problems",
+   "difficulty": "Hard",
+   "url": "https://leetcode.com/problems/maximum-xor-with-an-element-from-array/"
+  },
+  {
+   "id": "a2z-984",
+   "order": 392,
+   "title": "Reverse every word in a string",
+   "step": 18,
+   "step_title": "Strings (Advanced Algo)",
+   "topic": "Medium Problems",
+   "difficulty": "Medium",
+   "url": "https://leetcode.com/problems/reverse-words-in-a-string/"
+  },
+  {
+   "id": "a2z-983",
+   "order": 393,
+   "title": "Minimum number of bracket reversals to make an expression balanced",
+   "step": 18,
+   "step_title": "Strings (Advanced Algo)",
+   "topic": "Medium Problems",
+   "difficulty": "Medium",
+   "url": "https://leetcode.com/problems/minimum-add-to-make-parentheses-valid/"
+  },
+  {
+   "id": "a2z-982",
+   "order": 394,
+   "title": "Count and say",
+   "step": 18,
+   "step_title": "Strings (Advanced Algo)",
+   "topic": "Medium Problems",
+   "difficulty": "Medium",
+   "url": "https://leetcode.com/problems/count-and-say/"
+  },
+  {
+   "id": "a2z-979",
+   "order": 395,
+   "title": "Rabin Karp Algorithm",
+   "step": 18,
+   "step_title": "Strings (Advanced Algo)",
+   "topic": "Advanced Problems (Less asked)",
+   "difficulty": "Medium",
+   "url": "https://leetcode.com/problems/repeated-string-match/"
+  },
+  {
+   "id": "a2z-981",
+   "order": 396,
+   "title": "Z function",
+   "step": 18,
+   "step_title": "Strings (Advanced Algo)",
+   "topic": "Advanced Problems (Less asked)",
+   "difficulty": "Easy",
+   "url": "https://takeuforward.org/practice/dsa/z-function?category=advanced-problems-%28less-asked%29&source=strivers-a2z-dsa-sheet"
+  },
+  {
+   "id": "a2z-977",
+   "order": 397,
+   "title": "KMP Algorithm or LPS array",
+   "step": 18,
+   "step_title": "Strings (Advanced Algo)",
+   "topic": "Advanced Problems (Less asked)",
+   "difficulty": "Easy",
+   "url": "https://leetcode.com/problems/find-the-index-of-the-first-occurrence-in-a-string/"
+  },
+  {
+   "id": "a2z-980",
+   "order": 398,
+   "title": "Shortest Palindrome",
+   "step": 18,
+   "step_title": "Strings (Advanced Algo)",
+   "topic": "Advanced Problems (Less asked)",
+   "difficulty": "Hard",
+   "url": "https://leetcode.com/problems/shortest-palindrome/"
+  },
+  {
+   "id": "a2z-978",
+   "order": 399,
+   "title": "Longest happy prefix",
+   "step": 18,
+   "step_title": "Strings (Advanced Algo)",
+   "topic": "Advanced Problems (Less asked)",
+   "difficulty": "Hard",
+   "url": "https://leetcode.com/problems/longest-happy-prefix/"
+  },
+  {
+   "id": "a2z-653",
+   "order": 400,
+   "title": "Print all primes till N",
+   "step": 19,
+   "step_title": "Maths",
+   "topic": "Sieve of Eratosthenes",
+   "difficulty": "",
+   "url": "https://takeuforward.org/practice/dsa/print-all-primes-till-n?category=sieve-of-eratosthenes&source=strivers-a2z-dsa-sheet"
+  },
+  {
+   "id": "a2z-652",
+   "order": 401,
+   "title": "Prime factorisation of a Number",
+   "step": 19,
+   "step_title": "Maths",
+   "topic": "Sieve of Eratosthenes",
+   "difficulty": "",
+   "url": "https://takeuforward.org/practice/dsa/prime-factorisation-of-a-number?category=sieve-of-eratosthenes&source=strivers-a2z-dsa-sheet"
+  },
+  {
+   "id": "a2z-651",
+   "order": 402,
+   "title": "Count primes in range L to R",
+   "step": 19,
+   "step_title": "Maths",
+   "topic": "Sieve of Eratosthenes",
+   "difficulty": "Medium",
+   "url": "https://leetcode.com/problems/count-primes/"
+  }
+ ]
+}

@@ -144,6 +144,7 @@ CREATE TABLE IF NOT EXISTS submissions (             -- Run (sample tests) / Sub
     kind        TEXT NOT NULL,                      -- run | submit
     passed      INTEGER NOT NULL,
     total       INTEGER NOT NULL,
+    fail_json   TEXT,                               -- the first failing test {input, expected, got, error}
     created_at  TEXT NOT NULL
 );
 CREATE INDEX IF NOT EXISTS idx_submissions_user ON submissions(user_id, question_id);
@@ -208,7 +209,74 @@ CREATE TABLE IF NOT EXISTS llm_usage (               -- one row per provider try
     error      TEXT,
     created_at TEXT NOT NULL
 );
+
+-- The study method: revisit hard problems after 1, 3, 7 days; a notebook of mistakes ---------
+CREATE TABLE IF NOT EXISTS revisits (
+    user_id      INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    item_key     TEXT NOT NULL,                   -- q:<question id> | w:<pasted problem key>
+    title        TEXT NOT NULL,
+    question_id  TEXT,
+    problem_text TEXT,                            -- pasted problems: to make the steps again
+    stage        INTEGER NOT NULL DEFAULT 0,      -- revisits done: 0, 1, 2; 3 = mastered
+    due_on       TEXT NOT NULL,                   -- YYYY-MM-DD (India) of the next revisit
+    started_on   TEXT NOT NULL,                   -- the day it was marked hard
+    last_done    TEXT,                            -- India day of the last revisit done
+    updated_at   TEXT NOT NULL,
+    PRIMARY KEY (user_id, item_key)
+);
+CREATE TABLE IF NOT EXISTS mistakes (
+    id          INTEGER PRIMARY KEY,
+    user_id     INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    item_key    TEXT,                             -- the problem it happened on (empty = general)
+    title       TEXT,
+    question_id TEXT,
+    body        TEXT NOT NULL,
+    created_at  TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_mistakes_user ON mistakes(user_id, id);
+
+-- Revise mode (pseudo_check), tutor, tips ----------------------------------------------------
+CREATE TABLE IF NOT EXISTS missed_points (            -- the student's mistake index: key points missed in Revise mode
+    id          INTEGER PRIMARY KEY,
+    user_id     INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    question_id TEXT NOT NULL,
+    title       TEXT NOT NULL,
+    pattern     TEXT NOT NULL,
+    point       TEXT NOT NULL,
+    embedding   BLOB,                                -- float32, length 1 (to find "the same" mistake in other questions)
+    created_at  TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_missed_user ON missed_points(user_id, pattern);
+CREATE TABLE IF NOT EXISTS revise_log (               -- one row per Revise mode answer
+    id          INTEGER PRIMARY KEY,
+    user_id     INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    question_id TEXT NOT NULL,
+    result      TEXT NOT NULL,                       -- remembered | partly | forgot
+    hit         INTEGER NOT NULL,
+    total       INTEGER NOT NULL,
+    created_at  TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS mistake_tips (             -- made by the mistake_tip prompt, shown on Home
+    id          INTEGER PRIMARY KEY,
+    user_id     INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    point       TEXT NOT NULL,
+    count       INTEGER NOT NULL,
+    tip         TEXT NOT NULL,
+    practice    TEXT NOT NULL,
+    dismissed   INTEGER NOT NULL DEFAULT 0,
+    created_at  TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS tutor_state (              -- hint ladder level per student per question
+    user_id     INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    question_id TEXT NOT NULL,
+    hint_level  INTEGER NOT NULL DEFAULT 0,
+    updated_at  TEXT NOT NULL,
+    PRIMARY KEY (user_id, question_id)
+);
 """
+
+# Columns added after the first launch: old databases get them here (CREATE TABLE IF NOT EXISTS skips old tables).
+MIGRATIONS = [("submissions", "fail_json", "TEXT")]
 
 
 def now() -> str:
@@ -240,3 +308,6 @@ def init_db() -> None:
     config.db_path().parent.mkdir(parents=True, exist_ok=True)
     with get_db() as db:
         db.executescript(SCHEMA)
+        for table, column, kind in MIGRATIONS:
+            if column not in {r["name"] for r in db.execute(f"PRAGMA table_info({table})")}:
+                db.execute(f"ALTER TABLE {table} ADD COLUMN {column} {kind}")

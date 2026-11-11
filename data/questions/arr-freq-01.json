@@ -128,6 +128,20 @@
    "explain": "Zero for every slot confirms perfect match."
   }
  ],
+ "brute": {
+  "question": "What is the simplest way that surely works?",
+  "options": [
+   "Sort both strings and compare them",
+   "Check only that both strings have the same length",
+   "Compare just the first and last letters"
+  ],
+  "answer": 0,
+  "hint": "If two strings have the same letters, what happens when you sort them?",
+  "wrong": "Same length or same ends does not prove the letters match.",
+  "explain": "Sorted anagrams look the same: 'listen' and 'silent' both become 'eilnst'.",
+  "time": "O(n log n)",
+  "space": "O(n)"
+ },
  "trace": {
   "intro": "Run the algorithm on s = \"cat\", t = \"act\".",
   "turns": [

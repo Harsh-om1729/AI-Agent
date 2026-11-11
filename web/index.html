@@ -25,6 +25,7 @@
   <nav class="topnav" aria-label="Main">
     <a href="#home" data-page="home">Home</a>
     <a href="#dsa" data-page="dsa">DSA</a>
+    <a href="#notebook" data-page="notebook">Notebook</a>
   </nav>
   <span class="spacer"></span>
   <span id="topIn" class="row hidden" style="gap:8px">
@@ -68,6 +69,12 @@
   <!-- HOME: logged in -->
   <section id="homePage" class="hidden">
     <h1 id="hello">Hi 👋</h1>
+    <div class="card tipcard hidden" id="tipCard">
+      <p class="label">💡 A tip just for you</p>
+      <p id="tipText" style="white-space:pre-line;margin:0 0 6px"></p>
+      <p class="muted small" id="tipPractice" style="margin:0 0 10px"></p>
+      <button id="tipDone">👍 Got it</button>
+    </div>
     <div class="tiles" id="tiles" aria-label="Your numbers"></div>
     <div class="card" id="missionCard">
       <div class="row between"><h2>🎯 Today's mission</h2><span class="muted small" id="missionCount"></span></div>
@@ -128,6 +135,7 @@
         <h2 style="margin:0">✅ Sheet tracker</h2>
         <select id="sheetPick" aria-label="Pick a sheet">
           <option value="ours">Our sheet</option>
+          <option value="striver">Striver A2Z (402)</option>
           <option value="mine">My Sheet (your links)</option>
         </select>
       </div>
@@ -172,11 +180,46 @@
     </div>
   </section>
 
+  <!-- NOTEBOOK: my patterns and mistakes, and what comes back when -->
+  <section id="notebookPage" class="hidden">
+    <div class="card" id="nbTop">
+      <h1 style="margin-top:0">📒 My notebook</h1>
+      <p class="muted" style="margin:0 0 12px">Your mistakes and patterns in one place. Read it before every test.</p>
+      <form class="doubtrow" id="mistakeForm">
+        <input id="mistakeIn" maxlength="300" autocomplete="off" placeholder="❌ Log a mistake, e.g. forgot the empty list case" aria-label="A mistake to remember">
+        <button class="primary" type="submit">Log it</button>
+      </form>
+      <p class="small" id="mistakeMsg" aria-live="polite"></p>
+      <div class="savebox hidden" id="nbGuest"><b>Sign up to keep a notebook</b><div class="muted small">Your mistakes and pattern notes stay with you, on any phone or laptop.</div>
+        <div class="row" style="margin-top:10px"><button class="primary" id="nbSignup">Sign up free</button><button class="link" id="nbLogin">I have an account</button></div></div>
+    </div>
+    <div class="card" id="nbMistakes">
+      <div class="row between"><h2>❌ Mistakes</h2><span class="muted small" id="nbMCount"></span></div>
+      <ul class="nblist" id="mistakeList"></ul>
+    </div>
+    <div class="card" id="nbRevisits">
+      <div class="row between"><h2>📅 Coming back</h2><span class="muted small">Hard problems: day 1, 3, 7</span></div>
+      <ul class="nblist" id="revisitList"></ul>
+    </div>
+    <div class="card" id="nbPatterns">
+      <div class="row between"><h2>🧩 Patterns</h2><span class="muted small" id="nbPCount"></span></div>
+      <div class="pbar" role="progressbar" aria-label="Patterns with a note"><i id="nbPBar"></i></div>
+      <div id="patternList"></div>
+    </div>
+  </section>
+
   <!-- PRACTICE -->
   <section class="card hidden" id="practiceCard">
     <div class="row between">
       <div class="row"><strong id="title"></strong><span class="badge" id="difficulty"></span></div>
       <span class="row" style="gap:6px"><span class="combo hidden" id="combo" title="Right on the first try, no hint, in a row"></span><span class="xpnow">+<span id="xp">0</span> XP</span></span>
+    </div>
+    <!-- The study method: think 25 min, brute force, optimize, code, notebook, revisit -->
+    <div class="method" id="methodBar">
+      <div class="thinkrow"><span id="thinkText">✏️ Think on paper first</span><b id="thinkClock">0:00 / 25:00</b></div>
+      <div class="pbar" role="progressbar" aria-label="Thinking time"><i id="thinkBar"></i></div>
+      <div class="mchips" id="mchips" role="group" aria-label="Your study steps for this problem"></div>
+      <p class="small" id="methodTip" aria-live="polite"></p>
     </div>
     <div class="dots" id="dots"></div>
     <div class="problem" id="statement"></div>
@@ -194,6 +237,14 @@
       <button id="toCompiler">💻 Solve in compiler</button>
       <span class="muted small" id="qMeta"></span>
     </div>
+    <!-- Revise mode (revise.js): solved before? write the approach from memory first -->
+    <div class="revisebox hidden" id="reviseBox">
+      <p class="label">🧠 Revise mode · you solved this before</p>
+      <p class="small" style="margin:0 0 8px">Write your approach from memory. No code needed, 2-5 lines. Then we check which key points you remembered.</p>
+      <textarea id="reviseIn" rows="4" maxlength="1500" placeholder="e.g. count each letter with a map, then compare the counts…" aria-label="Your approach from memory"></textarea>
+      <div class="row" style="margin-top:10px"><button class="primary" id="reviseBtn">Check my memory</button><button class="link" id="reviseSkip">Skip, do the steps</button></div>
+      <div id="reviseOut" aria-live="polite"></div>
+    </div>
     <div id="stepArea">
       <p class="label" id="stepLabel"></p>
       <div id="visual"></div>
@@ -209,7 +260,7 @@
     <div id="finishArea" class="hidden"></div>
     <div class="doubt hidden" id="doubtBox">
       <form class="doubtrow" id="doubtForm">
-        <input id="doubtIn" maxlength="300" autocomplete="off" placeholder="🤔 Stuck? Ask a doubt" aria-label="Ask a doubt about this question">
+        <input id="doubtIn" maxlength="300" autocomplete="off" placeholder="🧑‍🏫 Stuck? Ask the tutor for a hint" aria-label="Ask the tutor about this question">
         <button class="primary" id="doubtBtn" type="submit">Ask</button>
       </form>
       <div id="doubtOut" aria-live="polite"></div>
@@ -284,6 +335,7 @@
 <nav class="bottomnav" aria-label="Main">
   <a href="#home" data-page="home"><span>🏠</span><b>Home</b></a>
   <a href="#dsa" data-page="dsa"><span>🧩</span><b>DSA</b></a>
+  <a href="#notebook" data-page="notebook"><span>📒</span><b>Notebook</b></a>
 </nav>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.js"></script>
@@ -300,5 +352,8 @@
 <script src="/static/tracker.js"></script>
 <script src="/static/dryrun.js"></script>
 <script src="/static/notes.js"></script>
+<script src="/static/method.js"></script>
+<script src="/static/revise.js"></script>
+<script src="/static/notebook.js"></script>
 </body>
 </html>

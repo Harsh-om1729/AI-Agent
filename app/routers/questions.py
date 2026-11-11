@@ -1,14 +1,16 @@
-"""/api/dsa/map, /question/{id}, /run/{id}, /submit/{id}, /ask/{id}, /feedback/{id}: question bank, doubt helper, teacher feedback."""
+"""/api/dsa/map, /question/{id}, /run/{id}, /submit/{id}, /ask/{id}, /feedback/{id}, /revise/{id}, /tutor/{id}.
+
+Question bank, doubt helper, teacher feedback, Revise mode (pseudo_check) and the tutor agent (dsa_tutor)."""
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, Field
 
 from app.db import get_db, now
-from app.llm.client import LLMError, NoProviderError, call_llm
-from app.llm.prompts import doubt_answer, teacher_feedback
+from app.llm.client import LLMError, NoProviderError, call_llm, friendly, run_agent
+from app.llm.prompts import doubt_answer, dsa_tutor, teacher_feedback, with_rules
 from app.rag.search import search
 from app.routers.code import check_daily_runs
 from app.routers.deps import optional_user, require_user
-from app.services import bank, code_runner, judge, revision, sheets, xp
+from app.services import bank, code_runner, judge, method, revise, revision, sheets, xp
 
 router = APIRouter(prefix="/api/dsa", tags=["questions"])
 
@@ -26,6 +28,19 @@ class FailedTest(BaseModel):
     input: str = Field(default="", max_length=600)
     expected: str = Field(default="", max_length=300)
     got: str = Field(default="", max_length=300)
+
+
+class ReviseIn(BaseModel):
+    text: str = Field(default="", max_length=1500)
+    hints_used: int = Field(default=0, ge=0, le=50)
+    time_sec: int = Field(default=0, ge=0, le=24 * 3600)
+
+
+class TutorIn(BaseModel):
+    mode: str = Field(pattern="^(doubt|code_failed)$")
+    message: str = Field(default="", max_length=300)
+    code: str = Field(default="", max_length=20_000)
+    submission_id: int | None = None
 
 
 class FeedbackIn(BaseModel):
@@ -75,11 +90,13 @@ def _judge(question_id: str, body: CodeIn, user: dict, kind: str) -> dict:
     except code_runner.NotConfigured as err:
         raise HTTPException(status_code=503, detail=str(err))
     except code_runner.RunnerError as err:
-        raise HTTPException(status_code=502, detail=str(err))
+        raise HTTPException(status_code=502, detail=friendly(err))
     with get_db() as db:
         db.execute("INSERT INTO code_runs (user_id, language, ok, created_at) VALUES (?, 'python', ?, ?)",
                    (user["id"], int(result["status"] == "Accepted"), now()))
-        reward = bank.record(db, user["id"], q, kind, result)
+        reward = bank.record(db, user["id"], q, kind, result, tests)
+        if kind == "submit" and result["status"] == "Accepted":    # counts as a revisit when one is due
+            reward["revisit"] = method.mark_done(db, user["id"], "q:" + q["id"])
     # What the student sees per test. Sample tests: everything. Hidden tests: only the FIRST failing one
     # in full (input, expected, yours), so they can debug without seeing the whole test set.
     rows, first_fail_shown = [], False
@@ -138,13 +155,13 @@ def ask_doubt(question_id: str, body: DoubtIn, user: dict = Depends(require_user
         answer = {"answer": NO_NOTES, "found": False}
     else:
         try:
-            answer, _ = call_llm(doubt_answer.NAME, doubt_answer.SYSTEM_PROMPT,
+            answer, _ = call_llm(doubt_answer.NAME, with_rules(doubt_answer.SYSTEM_PROMPT),
                                  doubt_answer.user_message(q["title"], doubt, hits), doubt_answer.validate)
         except NoProviderError:
             return {"answer": "The doubt helper needs an AI key, and none is set up yet. Try the 💡 Hint or the 🔑 key points meanwhile.",
                     "found": False, "sources": [], "xp_earned": 0, "doubts_left": left}
         except LLMError as err:
-            raise HTTPException(status_code=502, detail=str(err))
+            raise HTTPException(status_code=502, detail=friendly(err))
     found = bool(answer["found"])
     sources = []
     if found:
@@ -193,14 +210,63 @@ def feedback(question_id: str, body: FeedbackIn, user: dict = Depends(require_us
         if body.failed and last["passed"] < last["total"]:
             result["failed"] = body.failed.model_dump()
     try:
-        data, _ = call_llm(teacher_feedback.NAME, teacher_feedback.SYSTEM_PROMPT,
+        data, _ = call_llm(teacher_feedback.NAME, with_rules(teacher_feedback.SYSTEM_PROMPT),
                            teacher_feedback.user_message(q, body.language, code, result),
                            teacher_feedback.make_validator(q["solution"]["code"], code))
     except NoProviderError:
         raise HTTPException(status_code=503, detail="The teacher needs an AI key, and none is set up yet. Try the 💡 Hint meanwhile.")
     except LLMError as err:
-        raise HTTPException(status_code=502, detail=str(err))
+        raise HTTPException(status_code=502, detail=friendly(err))
     out = {k: data[k].strip() for k in ("verdict", "good", "missed", "next", "ask")}
     out.update({"tested": bool(last), "xp_earned": 0, "doubts_left": left - 1})
     _log_and_reward(user["id"], q["id"], True, "feedback:" + q["id"], XP_FIRST_FEEDBACK, out)
+    return out
+
+
+@router.post("/revise/{question_id}")
+def revise_mode(question_id: str, body: ReviseIn, user: dict = Depends(require_user)):
+    """Revise mode: the student's approach from memory -> which key points they remembered."""
+    q = _question(question_id)
+    try:
+        with get_db() as db:
+            return revise.grade(db, user["id"], q, body.text, body.hints_used, body.time_sec)
+    except NoProviderError:
+        raise HTTPException(status_code=503, detail="Revise mode needs an AI key, and none is set up yet. Do the steps meanwhile.")
+    except LLMError as err:
+        raise HTTPException(status_code=502, detail=friendly(err))
+
+
+XP_FIRST_TUTOR = 2
+
+
+@router.post("/tutor/{question_id}")
+def tutor(question_id: str, body: TutorIn, user: dict = Depends(require_user)):
+    """The tutor agent: the NEXT hint level only (1 point at the problem, 2 name the idea, 3 the step in words)."""
+    q = _question(question_id)
+    message = " ".join(body.message.split())
+    if body.mode == "doubt" and len(message) < 3:
+        raise HTTPException(status_code=422, detail="Type your doubt in a few words first.")
+    if body.mode == "code_failed" and not body.submission_id:
+        raise HTTPException(status_code=422, detail="Run your code first, then ask for a hint.")
+    left = _doubts_left(user["id"])
+    with get_db() as db:
+        level = revise.hint_level(db, user["id"], q["id"])
+        try:
+            res = run_agent(dsa_tutor.NAME, dsa_tutor.prompt(q, body.mode, level, body.submission_id, message, body.code),
+                            "Help the student. Use the tools first.", dsa_tutor.make_tools(db, user["id"]),
+                            dsa_tutor.make_validator(db, level, q["solution"]["code"], body.code),
+                            max_steps=dsa_tutor.MAX_STEPS, temperature=dsa_tutor.TEMPERATURE)
+        except NoProviderError:
+            raise HTTPException(status_code=503, detail="The tutor needs an AI key, and none is set up yet. Try the 💡 Hint meanwhile.")
+        except LLMError as err:
+            raise HTTPException(status_code=502, detail=friendly(err))
+        d = res.data
+        revise.set_hint_level(db, user["id"], q["id"], d["hint_level"])
+        related = None
+        if d.get("related_question_id"):
+            row = db.execute("SELECT id, title FROM questions WHERE id = ?", (d["related_question_id"],)).fetchone()
+            related = {"id": row["id"], "title": row["title"]} if row else None
+    out = {"reply": d["reply"].strip(), "hint_level": d["hint_level"], "related": related, "missed_point": d.get("missed_point"),
+           "xp_earned": 0, "doubts_left": left - 1}
+    _log_and_reward(user["id"], q["id"], True, "tutor:" + q["id"], XP_FIRST_TUTOR, out)
     return out

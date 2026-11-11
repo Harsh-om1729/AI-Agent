@@ -418,6 +418,8 @@ details.topic summary:hover { background:var(--hi-soft); }
   /* Home: hello / 4 numbers / mission | this week / vote (4 in a row) */
   body[data-view="homePage"] #homePage { display:grid; grid-template-columns:minmax(0, 1fr) minmax(0, 1fr); gap:24px; align-items:stretch;
     grid-template-areas:"hello hello" "tiles tiles" "mission progress" "vote vote"; }
+  body[data-view="homePage"] #homePage:has(#tipCard:not(.hidden)) { grid-template-areas:"hello hello" "tip tip" "tiles tiles" "mission progress" "vote vote"; }
+  #tipCard { grid-area:tip; }
   #homePage > h1 { grid-area:hello; margin:0; }
   #tiles { grid-area:tiles; margin:0; }
   #missionCard { grid-area:mission; } #progressCard { grid-area:progress; } #voteCard { grid-area:vote; }
@@ -446,6 +448,13 @@ details.topic summary:hover { background:var(--hi-soft); }
   body[data-view="practice"] .CodeMirror-scroll { min-height:min(46vh, 420px); max-height:none; }
   body[data-view="practice"] #drawHost { height:calc(100vh - 230px); }
   body[data-view="practice"] #toCompiler { display:none; }   /* the compiler is already on screen */
+
+  /* Notebook: mistakes + coming back on the left, patterns on the right */
+  body[data-view="notebookPage"] #notebookPage { display:grid; grid-template-columns:minmax(0, 1fr) minmax(0, 1fr); gap:24px; align-items:start;
+    grid-template-areas:"top top" "mistakes patterns" "revisits patterns"; grid-template-rows:auto auto 1fr; }
+  #notebookPage .card { margin:0; }
+  #nbTop { grid-area:top; } #nbMistakes { grid-area:mistakes; } #nbRevisits { grid-area:revisits; } #nbPatterns { grid-area:patterns; }
+  #nbTop .doubtrow { max-width:760px; }
 
   /* Login: a neat centred slip */
   body[data-view="authCard"] #authCard { max-width:440px; margin:40px auto; }
@@ -578,3 +587,70 @@ button.sdel { color:var(--muted); margin-left:auto; text-decoration:none; paddin
 .recallbox .md { flex-basis:100%; background:#fbf8f1; color:var(--sticky-ink); border-color:var(--sticky-ink); }
 .qprompt { font-weight:700; font-size:18px; margin:2px 0 12px; overflow-wrap:anywhere; }
 #quizCard .win { padding:6px 0; }
+
+/* ---------- The study method (method.js) ----------
+   Think 25 min · brute force · optimize · code it · notebook · revisit 1-3-7 */
+.method { margin:12px 0 6px; padding:10px 12px 8px; background:var(--pad); border-left:4px solid var(--marker); box-shadow:var(--shadow-slip); border-radius:1px; }
+.method.open { border-left-color:var(--green); }
+.thinkrow { display:flex; align-items:center; justify-content:space-between; gap:10px; }
+#thinkText { font-size:15px; min-width:0; }
+#thinkClock { font-family:var(--font-mono); font-size:14px; white-space:nowrap; }
+.method .pbar { height:9px; margin:6px 0 8px; }
+.method.open .pbar i { background:var(--green); }
+.mchips { display:flex; gap:6px; overflow-x:auto; padding:2px 2px 4px; scrollbar-width:none; }
+.mchips::-webkit-scrollbar { display:none; }
+@media (min-width:1000px) { .mchips { flex-wrap:wrap; overflow:visible; } }
+.mchips button { flex:none; min-height:32px; padding:2px 11px; font-size:14px; font-weight:400; white-space:nowrap; --r:20px; }
+.mchips button.done { --fill:var(--okbg); color:var(--ok); font-weight:700; }
+#methodTip { margin:4px 0 0; color:var(--muted); }
+#methodTip:empty { display:none; }
+.brutecard { padding:10px 14px; margin:0 0 12px; background:var(--nobg); border-left:3px solid var(--red); font-size:15px; animation:pop .3s; }
+.brutecard code, .ladder code { font-family:var(--font-mono); font-size:14px; font-weight:700; }
+.ladder { display:flex; align-items:stretch; gap:10px; margin:0 0 10px; animation:pop .3s; }
+.ladder .lstep { flex:1; padding:10px 12px; border:1.5px solid var(--ink); border-radius:3px; line-height:1.6; font-size:15px; }
+.ladder .slow { background:var(--nobg); } .ladder .fast { background:var(--okbg); }
+.ladder .lstep span { display:block; font-weight:700; }
+.ladder .arrow { align-self:center; font-size:24px; font-weight:700; }
+.lockbox { margin:14px 0; padding:12px 14px; border:1.5px dashed var(--ink); background:var(--slip); font-size:15px; border-radius:3px; }
+.feel { margin:14px 0; padding:12px 14px; background:var(--slip); border-top:3px solid var(--rule-blue); box-shadow:var(--shadow-slip); border-radius:1px; }
+.feel p { margin:0 0 8px; }
+.datepills { display:flex; gap:8px; flex-wrap:wrap; margin:6px 0 8px; }
+.datepill { min-width:84px; padding:3px 10px 5px; border:1.5px solid var(--sticky-ink); border-radius:3px; background:var(--sticky-yellow); color:var(--sticky-ink); font-size:14px; text-align:center; line-height:1.25; }
+.datepill small { display:block; font-size:12px; color:#4a423b; }
+.datepill.done { background:var(--sticky-green); } .datepill.due { background:var(--sticky-orange); font-weight:700; }
+.mistakebox { margin:12px 0; padding:10px 14px 4px; background:var(--nobg); border-left:3px solid var(--red); border-radius:1px; }
+.mistakebox .label { color:var(--text); font-weight:700; display:block; margin-bottom:6px; }
+.mistakebox p { margin:6px 0; min-height:0; } .mistakebox p:empty { display:none; }
+.nblist { list-style:none; padding:0; margin:8px 0 0; }
+.nblist li { display:flex; gap:10px; align-items:flex-start; padding:10px 0; border-top:1.5px dashed var(--line-soft); }
+.nblist li:first-child { border-top:0; }
+.nbmain { flex:1; min-width:0; overflow-wrap:anywhere; }
+.nblist li > button.primary { flex:none; }
+details.nbpat summary { grid-template-columns:18px minmax(0, 1fr) auto; }
+details.nbpat .notebox { margin:4px 0 12px 26px; }
+#nbPatterns .pbar { margin:8px 0 12px; }
+#nbPatterns .label.pat { margin:14px 0 2px; }
+@media (max-width:640px) {
+  .nblist li:has(> button.primary) { flex-wrap:wrap; }
+  .nblist li:has(> button.primary) > .nbmain { flex-basis:100%; }
+  .nblist li > button.primary { width:100%; }
+  .ladder { gap:6px; } .ladder .lstep { padding:8px 10px; font-size:14px; }
+}
+
+/* ---------- Revise mode, tutor hint ladder, Home tip ---------- */
+.revisebox { margin:0 0 16px; padding:12px 14px; background:var(--sticky-blue); color:var(--sticky-ink); box-shadow:var(--shadow-sticky); border-radius:1px; }
+.revisebox .label { color:var(--sticky-ink); font-weight:700; }
+.revisebox textarea { color:#2c4f9e; background:#fbf8f1; border-color:#2a2420; }
+.revisebox button { color:var(--sticky-ink); --fill:#fbf8f1; } .revisebox button.primary { --fill:#df6b3c; }
+.revisebox button::after { border-color:var(--sticky-ink); } .revisebox button.link { color:#2c4f9e; }
+.revisebox .teach { color:var(--text); }
+.kpmarks { list-style:none; padding:0; margin:4px 0 8px; font-size:15px; }
+.kpmarks li { padding:3px 8px; margin:3px 0; border-radius:3px; }
+.kpmarks li.hit { background:var(--okbg); color:var(--ok); } .kpmarks li.miss { background:var(--nobg); color:var(--no); }
+.ladderdots { display:flex; gap:6px; margin:4px 0 6px; flex-wrap:wrap; }
+.ladderdots span { font-size:13px; padding:0 8px; border:1.3px solid var(--pencil); border-radius:20px; color:var(--muted); }
+.ladderdots span.on { background:var(--hi); border-color:var(--ink); color:var(--sticky-ink); font-weight:700; }
+.tipcard { background-color:var(--sticky-yellow); background-image:none; color:var(--sticky-ink); box-shadow:var(--shadow-sticky); border-left:5px solid #df6b3c; }
+.tipcard .label, .tipcard .muted { color:#4a423b; } .tipcard .label { font-weight:700; }
+.tipcard button { color:var(--sticky-ink); --fill:#fbf8f1; } .tipcard button::after { border-color:var(--sticky-ink); }
+@media (min-width:1000px) { #tipCard { margin:0; } }

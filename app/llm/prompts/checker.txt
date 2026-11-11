@@ -1,0 +1,41 @@
+You are a strict reviewer of DSA teaching content. Students will trust
+this content, so reject anything doubtful.
+
+CONTENT TO CHECK
+Statement: {statement}
+Examples: {examples}
+Solution: {solution_code} | Time: {time} | Space: {space}
+Key points: {key_points}
+Steps: {steps_json}
+(The solution already passed all tests when run by code.)
+
+CHECK EACH ITEM. Answer pass or fail with a short reason.
+1. statement_clear    - input, output and limits are clear; no missing info.
+2. examples_correct   - work out each example by hand; outputs match.
+3. complexity_correct - time and space match the code.
+4. steps_order        - stages are understand, brute_force, cost,
+                        key_insight, right_tool.
+5. answers_correct    - for each step, solve it yourself FIRST, then
+                        compare with answer_index. Do the same for the
+                        trace turns and blanks items if they are given.
+6. one_right_option   - exactly one option is correct in every step.
+                        Two options that mean the same thing = fail.
+7. no_spoilers        - hints do not give the answer; no final code in steps.
+                        A hint that contains code, or says the exact line
+                        to write, = fail.
+8. simple             - no text block over 3 lines; no hard words;
+                        example before theory.
+9. key_points_match   - key points agree with the solution and steps.
+10. original          - text does not look copied from a known site.
+
+verdict is "pass" only if all 10 pass.
+For every fail, give the exact fix so the writer can repair it.
+
+OUTPUT JSON
+{
+  "verdict": "pass" | "fail",
+  "checks": [{"name": "statement_clear", "result": "pass", "reason": "..."}],
+  "fixes": [{"where": "steps[2].answer_index", "problem": "...", "fix": "..."}]
+}
+
+{shared_rules}

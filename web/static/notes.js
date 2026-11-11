@@ -80,8 +80,20 @@ async function buildNotes(pane, d) {
     const tip = document.createElement("p"); tip.className = "muted small";
     tip.textContent = "Tip: **bold**, `code`, - bullets. Your notes come back in the 🧠 recall quiz.";
     pane.appendChild(tip);
+    pane.appendChild(await mistakesHere(d));
     NOTES.built = true;
   }
+}
+
+/* ❌ My mistakes on this problem (the same list is in the 📒 Notebook) */
+async function mistakesHere(d) {
+  const box = document.createElement("div"); box.className = "notebox";
+  const lab = document.createElement("p"); lab.className = "label"; lab.textContent = "❌ My mistakes on this problem";
+  const ul = document.createElement("ul"); ul.className = "nblist small";
+  const add = (m) => { const li = document.createElement("li"); li.textContent = m.body; ul.prepend(li); };
+  try { (await api("/api/dsa/mistakes?key=" + encodeURIComponent(itemKey(d)))).mistakes.reverse().forEach(add); } catch (e) { /* the box still works */ }
+  box.append(lab, ul, mistakeBox(d, "Log a new one", add));
+  return box;
 }
 
 function keyPointsCard(d) {
@@ -89,13 +101,11 @@ function keyPointsCard(d) {
   const head = document.createElement("div"); head.className = "row between";
   const h = document.createElement("b"); h.textContent = "🔑 Key points"; head.appendChild(h);
   card.appendChild(head);
-  const unlocked = d.done_now || ["solved", "accepted"].includes(d.status) || NOTES.peek;
+  const unlocked = d.done_now || solutionOpen();      // method.js: 25 min of thinking, or Accepted
   if (!unlocked) {
-    const p = document.createElement("p"); p.className = "muted small"; p.style.margin = "6px 0 8px";
-    p.textContent = "Unlocks when you finish the steps or pass Submit. Try to recall them first!";
-    const peek = document.createElement("button"); peek.textContent = "👀 Peek anyway";
-    peek.onclick = () => { NOTES.peek = true; card.replaceWith(keyPointsCard(d)); };
-    card.append(p, peek); return card;
+    const p = document.createElement("p"); p.className = "muted small"; p.style.margin = "6px 0 0";
+    p.textContent = `🔒 Opens when you finish the steps, pass Submit, or after 25 min of thinking (${minsLeft()} min left). Try to find them yourself!`;
+    card.appendChild(p); return card;
   }
   const chips = document.createElement("div"); chips.className = "kpchips";
   [["Pattern", d.pattern], ["Time", s.time], ["Space", s.space]].forEach(([k, v]) => {
@@ -145,6 +155,7 @@ function noteEditor(key, label, placeholder) {
     try {
       await api("/api/dsa/notes", { method: "POST", body: JSON.stringify({ key, body }) });
       saved = body; NOTES.vals[key] = body.trim(); state.textContent = body.trim() ? "Saved ✓" : "";
+      if (body.trim()) markMethod("notebook");
     } catch (e) {
       state.textContent = e.status === 401 ? "Log in to save" : "Not saved: " + e.message;
     }

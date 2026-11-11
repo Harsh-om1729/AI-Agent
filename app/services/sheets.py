@@ -1,7 +1,9 @@
-"""Sheet Tracker: tick off problems in OUR sheet or in "My Sheet" (the student's own links: LeetCode, GFG, Striver...).
+"""Sheet Tracker: tick off problems in OUR sheet, the Striver A2Z sheet, or "My Sheet" (the student's own links).
 
 Data rules: My Sheet stores only title, topic, difficulty and the link. We never fetch or copy
 problem statements; the title is made from the link itself (two-sum -> "Two Sum").
+Striver A2Z = data/sheets/striver_a2z.json: titles + links only, credited to Striver (takeuforward);
+the list belongs to them, every problem opens on its own site. Keys: s:<a2z id>.
 """
 import json
 import re
@@ -190,6 +192,35 @@ def remove_item(db: sqlite3.Connection, user_id: int, item_id: int) -> bool:
     return cur.rowcount > 0
 
 
+# ---------- Striver A2Z (titles + links only) ----------
+
+@lru_cache(maxsize=2)
+def _striver(mtime: float) -> dict:
+    return json.loads((config.DATA_DIR / "sheets" / "striver_a2z.json").read_text(encoding="utf-8"))
+
+
+def striver() -> dict:
+    path = config.DATA_DIR / "sheets" / "striver_a2z.json"
+    return _striver(path.stat().st_mtime)
+
+
+def striver_items() -> list[dict]:
+    return [{**it, "key": "s:" + it["id"], "topic": f"Step {it['step']} · {it['step_title']}"} for it in striver()["items"]]
+
+
+def striver_sheet(db: sqlite3.Connection, user_id: int | None) -> dict:
+    prog = _progress(db, user_id)
+    note = notes.get_many(db, user_id)
+    items = []
+    for it in striver_items():
+        p = prog.get(it["key"])
+        items.append({"key": it["key"], "title": it["title"], "difficulty": it["difficulty"], "url": it["url"], "pattern": "",
+                      "topic": it["topic"], "status": p["status"] if p else "todo", "auto": False, "note": note.get(it["key"], "")})
+    days = [_ist_day(p["updated_at"]) for k, p in prog.items() if k.startswith("s:") and p["status"] == "done"]
+    d = striver()
+    return {"name": "striver", **_group(items), "week": _week(days), "credit": d["credit"], "source": d["source"]}
+
+
 # ---------- reading a sheet ----------
 
 def _progress(db: sqlite3.Connection, user_id: int | None) -> dict[str, sqlite3.Row]:
@@ -279,6 +310,8 @@ def my_sheet(db: sqlite3.Connection, user_id: int) -> dict:
 def valid_key(db: sqlite3.Connection, user_id: int, key: str) -> bool:
     if key.startswith("q:"):
         return any(it["key"] == key for it in our_items())
+    if key.startswith("s:"):
+        return any(it["key"] == key for it in striver_items())
     if key.startswith("m:") and key[2:].isdigit():
         return db.execute("SELECT 1 FROM sheet_items WHERE id = ? AND user_id = ?", (int(key[2:]), user_id)).fetchone() is not None
     return False

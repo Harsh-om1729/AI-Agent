@@ -6,7 +6,7 @@ attempts.created_at is UTC, so SQL shifts it by +330 minutes (5h 30m) to get the
 import sqlite3
 from datetime import date, timedelta
 
-from app.services import bank, revision, xp
+from app.services import bank, method, revision, xp
 
 MAX_PING_SECONDS = 60          # the page pings every 30 s; never trust more than 60 s per ping
 MAX_DAY_SECONDS = 16 * 3600    # nobody studies more than 16 hours a day
@@ -58,11 +58,10 @@ def progress_report(db: sqlite3.Connection, user_id: int, on: date | None = None
 
 
 def today_mission(db: sqlite3.Connection, user_id: int, on: date | None = None) -> dict:
-    """2 revisions + 1 new problem.
+    """Revisits + 1 new problem + recall quiz.
 
-    Simple version until the question bank and revision engine (Week 4) exist:
-    - revise = problems solved before today, least recently practised first.
-    - done   = solved again today.
+    - revisit = problems the student marked 😓 Hard, due today (1, 3, 7 days later). Done = solved again today.
+    - revise  = only to fill up to 2 revision tasks: problems solved before today, least recently practised first.
     """
     on = on or xp.today()
     today = on.isoformat()
@@ -76,7 +75,17 @@ def today_mission(db: sqlite3.Connection, user_id: int, on: date | None = None) 
     ).fetchall()
     old = sorted((r for r in rows if r["prev_day"]), key=lambda r: r["prev_day"])
     tasks = []
-    for r in old[:2]:
+    revisits = method.for_mission(db, user_id, on)
+    for v in revisits:
+        tasks.append({
+            "kind": "revisit", "title": v["title"], "problem_text": v["problem_text"], "question_id": v["question_id"],
+            "done": v["done"],
+            "why": (f"Revisit {v['n']} of 3 done ✓" if v["done"]
+                    else f"Day {v['day']} revisit ({v['n']} of 3){' · a bit late' if v['late'] else ''}. Solve it without looking!"),
+        })
+    planned = {v["title"] for v in revisits}
+    old = [r for r in old if r["title"] not in planned]
+    for r in old[:max(0, 2 - len(revisits))]:
         tasks.append({
             "kind": "revise", "title": r["title"], "problem_text": r["problem_text"], "question_id": r["question_id"],
             "done": bool(r["done_today"]),

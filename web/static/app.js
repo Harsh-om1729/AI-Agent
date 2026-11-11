@@ -15,7 +15,7 @@ async function api(path, opts = {}) {
 }
 const show = (...ids) => {
   if (ids.includes("practiceCard")) ids.push("workCard");   // code + draw always sit under the problem
-  ["homeOut", "homePage", "dsaPage", "sheetPage", "practiceCard", "workCard", "authCard"].forEach(id => $(id).classList.toggle("hidden", !ids.includes(id)));
+  ["homeOut", "homePage", "dsaPage", "sheetPage", "notebookPage", "practiceCard", "workCard", "authCard"].forEach(id => $(id).classList.toggle("hidden", !ids.includes(id)));
   // "Questions | Sheet tracker" tabs sit on top of both DSA views
   const tab = ids.includes("sheetPage") ? "sheet" : ids.includes("dsaPage") ? "dsa" : null;
   $("dsaTabs").classList.toggle("hidden", !tab);
@@ -31,7 +31,7 @@ function setNav(p) {
   document.querySelectorAll("[data-page]").forEach(a => a.classList.toggle("on", a.dataset.page === (p === "sheet" ? "dsa" : p)));
   if (location.hash !== "#" + p) history.replaceState(null, "", "#" + p);
 }
-function route() { ({ "#dsa": goDsa, "#sheet": goSheet }[location.hash] || goHome)(); }
+function route() { ({ "#dsa": goDsa, "#sheet": goSheet, "#notebook": goNotebook }[location.hash] || goHome)(); }
 
 /* ---------- top bar + home ---------- */
 function paintTop() {
@@ -92,21 +92,27 @@ function start(d, problemText) {
   $("provider").textContent = data.provider && !String(data.provider).startsWith("demo") ? "Made by: " + data.provider : "";
   paintQuestionExtras(data);   // questions.js
   resetNotes(data);            // notes.js: recall prompt + fresh Notes tab
+  startMethod(data);           // method.js: 25-min think timer + the 6 study chips
   $("xp").textContent = 0;
   $("stepArea").classList.remove("hidden"); $("finishArea").classList.add("hidden");
   setNav("dsa"); show("practiceCard"); render(); window.scrollTo({ top: 0, behavior: "smooth" });
   openWork(data);
+  startRevise(data);           // revise.js: solved before? recall the approach first (Revise mode); hides the steps until then
 }
 
 /* ---------- the step engine ----------
    A "phase" is one dot on the progress bar and one XP reward:
-   mcq    = one guided question (the 5 steps)
-   trace  = "Be the computer": several moves running the solution on the example
+   mcq      = one guided question (the 5 steps)
+   brute    = "Brute force first": the slow idea that surely works (right after "Understand")
+   optimize = "Optimize": brute force vs best, time then space (after the 5 steps)
+   trace    = "Be the computer": several moves running the solution on the example
    blanks = "Build the code": fill the key lines of the solution            */
 let phases = [], turn = 0, turnDone = false, qHint = false, combo = 0;
 
 function buildPhases(d) {
   const p = d.steps.map(s => ({ kind: "mcq", label: s.label, s }));
+  if (d.brute && d.brute.question) p.splice(1, 0, { kind: "brute", label: "🐢 Brute force first" });
+  if (d.brute && d.brute.time && d.brute.space && d.solution) p.push({ kind: "optimize", label: "⚡ Optimize time and space" });
   if (d.trace && d.trace.turns && d.trace.turns.length) p.push({ kind: "trace", label: "🖥️ Be the computer" });
   if (d.blanks && d.blanks.items && d.blanks.items.length) p.push({ kind: "blanks", label: "🧩 Build the code" });
   return p;
@@ -126,6 +132,8 @@ function render() {
   const ph = phases[step];
   $("stepLabel").textContent = `Step ${step + 1} of ${phases.length + 1}: ${ph.label.toLowerCase()}`;
   if (ph.kind === "mcq") askMcq(ph.s);
+  else if (ph.kind === "brute") askBrute();
+  else if (ph.kind === "optimize") startOptimize();
   else if (ph.kind === "trace") startTrace();
   else startBlanks();
 }
@@ -149,7 +157,8 @@ function ask(question, options, answer, wrongMsg, onRight) {
       if (k === answer) { done = true; b.className = "opt ok"; bumpCombo(firstTry && !qHint, b); onRight(b); }
       else {
         b.className = "opt no"; b.disabled = true; wrongTries++; firstTry = false; bumpCombo(false);
-        $("feedback").style.color = "var(--no)"; $("feedback").textContent = "Not quite. " + wrongMsg + " Try again.";
+        const why = Array.isArray(wrongMsg) ? (wrongMsg[k] || "") : wrongMsg;     // a reason for THIS option when we have one
+        $("feedback").style.color = "var(--no)"; $("feedback").textContent = "Not quite. " + why + " Try again.";
       }
     };
     $("options").appendChild(b);
@@ -171,7 +180,36 @@ function bumpCombo(clean, el) {
 }
 
 function askMcq(s) {
-  ask(s.question, s.options, s.answer, s.wrong, (b) => phaseWon(b, "Correct! " + s.explain));
+  ask(s.question, s.options, s.answer, s.wrong_by || s.wrong, (b) => {
+    phaseWon(b, "Correct! " + s.explain);
+    if (s.stage === "brute_force" || s.label === "Brute force first") {   // the brute-force step of the 5
+      markMethod("brute");
+      if (data.brute && data.brute.time) $("visual").appendChild(bruteCard(data.brute));
+    }
+  });
+}
+
+/* 🐢 Brute force first: the slow idea that surely works */
+function askBrute() {
+  const b = data.brute;
+  ask(b.question, b.options, b.answer, b.wrong, (btn) => {
+    phaseWon(btn, "Correct! " + b.explain);
+    $("visual").appendChild(bruteCard(b)); markMethod("brute");   // method.js
+  });
+}
+
+/* ⚡ Optimize: compare the brute force with the best solution (time, then space) */
+function startOptimize() { METHOD.opt = optimizeTurns(data); optimizeTurn(); }
+function optimizeTurn() {
+  const t = METHOD.opt[turn];
+  turnDone = false; $("feedback").textContent = ""; $("nextBtn").textContent = "Next step →";
+  $("stepLabel").textContent = `Step ${step + 1} of ${phases.length + 1}: optimize · ${turn === 0 ? "time" : "space"}`;
+  ask(t.question, t.options, t.answer, "Compare it with the brute force.", (b) => {
+    if (turn === METHOD.opt.length - 1) {
+      phaseWon(b, "✓ " + t.explain + " You made it faster!");
+      $("visual").innerHTML = ""; $("visual").appendChild(ladderCard(data)); markMethod("optimize");
+    } else { turnDone = true; $("nextBtn").textContent = "Next →"; $("feedback").style.color = "var(--ok)"; $("feedback").textContent = "✓ " + t.explain; }
+  });
 }
 
 /* 🖥️ Be the computer */
@@ -219,6 +257,8 @@ function showHint() {
   if (solved || turnDone) return;
   const ph = phases[step];
   const hint = ph.kind === "mcq" ? ph.s.hint
+    : ph.kind === "brute" ? data.brute.hint
+    : ph.kind === "optimize" ? METHOD.opt[turn].hint
     : ph.kind === "trace" ? (data.trace.turns[turn].hint || "Look at the memory box.")
     : (data.blanks.items[turn].hint || "Think about what this line must do.");
   usedHint = true; qHint = true;
@@ -226,13 +266,13 @@ function showHint() {
 }
 function nextStep() {
   const ph = phases[step];
-  if (turnDone && !solved) { turn++; ph.kind === "trace" ? traceTurn() : blankTurn(); return; }
+  if (turnDone && !solved) { turn++; ({ trace: traceTurn, blanks: blankTurn, optimize: optimizeTurn })[ph.kind](); return; }
   if (!solved) { $("stepErr").textContent = "Pick the right answer first, or use a hint."; return; }
   step++; render();
 }
 
 /* ---------- finish: reward, save, teaser ---------- */
-function attemptBody() { return { title: data.title, difficulty: data.difficulty, problem_text: data.problem_text, question_id: data.question_id || null, steps: results }; }
+function attemptBody() { return { title: data.title, difficulty: data.difficulty, problem_text: data.problem_text, question_id: data.question_id || null, problem_key: problemKey(data), steps: results }; }
 
 function finish() {
   $("stepArea").classList.add("hidden");
@@ -244,11 +284,14 @@ function finish() {
     <div class="win"><div class="label">Problem solved</div><div class="num" id="winNum">+0</div><div class="muted">XP earned</div>
       <div class="stats"><div><b>${results.length}/${phases.length}</b>steps</div><div><b>${hints}</b>hints</div><div><b>${wrong}</b>wrong tries</div></div></div>
     <div id="saveSlot"></div>
-    <details class="code"><summary>See the full code you built (${esc(s.time)} time, ${esc(s.space)} space)</summary><pre></pre><pre></pre></details>
-    <div class="teaser">${data.question_id ? "💻 Now write it yourself: <b>Solve in compiler</b> and 🚀 Submit for +20 XP." : data.title === "Two Sum" ? "🔓 Next up: <b>the trick behind 3Sum</b>. Same complement idea, one level harder." : "🔥 Come back tomorrow and solve 1 more to grow your streak."}</div>
+    <div id="afterSlot"></div>
+    <div class="lockbox" id="codeLock">🔒 <b>The full solution is locked.</b> It opens after 25 min of thinking (<span id="lockLeft"></span> left) or when your code is Accepted. Write it yourself first!</div>
+    <details class="code hidden" id="codeDetails"><summary>See the full solution (${esc(s.time)} time, ${esc(s.space)} space)</summary><pre></pre><pre></pre></details>
+    <div class="teaser">${data.teaser ? "🔓 " + esc(data.teaser) + "<br>" : ""}${data.question_id ? "💻 Now write it yourself: <b>Solve in compiler</b> and 🚀 Submit for +20 XP." : data.title === "Two Sum" ? "🔓 Next up: <b>the trick behind 3Sum</b>. Same complement idea, one level harder." : "🔥 Come back tomorrow and solve 1 more to grow your streak."}</div>
     <div class="row" style="margin-top:16px">${data.question_id ? '<button class="primary" id="codeItBtn">💻 Write the code →</button>' : ""}<button class="${data.question_id ? "" : "primary"}" id="againBtn">${data.next ? "Next: " + esc(data.next.title) + " →" : me ? "Next problem →" : "Try it with your own problem →"}</button></div>`;
   const pres = box.querySelectorAll("pre"); pres[0].textContent = s.code; pres[1].textContent = "Dry run:\n" + s.dry_run;
   countUp($("winNum"), xp);
+  refreshLocks(); tickThink();   // method.js: lock or open the solution
   $("againBtn").onclick = () => { if (data.next) openQuestion(data.next.id); else if (me) { goDsa(); $("problem").focus(); } else openAuth("signup", "save"); };
   if ($("codeItBtn")) $("codeItBtn").onclick = toCompiler;
   confetti(40);
@@ -268,6 +311,17 @@ async function saveAttempt(body) {
     me.progress = r.progress; paintTop();
     const s = r.progress.streak, p = r.progress;
     if (slot) slot.innerHTML = `<div class="saved">✓ Saved. ${r.streak_grew ? `🔥 Streak is now <b>${s.current} day${s.current > 1 ? "s" : ""}</b>.` : `🔥 ${s.current}-day streak.`} Level ${p.level}: ${p.next_level_at - p.xp} XP to the next level.</div>`;
+    if (r.revisit && slot) {
+      const v = r.revisit, d = document.createElement("div"); d.className = "saved";
+      d.textContent = v.mastered ? "🏆 All 3 revisits done. You've mastered this one!" : `📅 Revisit ${v.stage} of 3 done ✓ Next one: ${new Date(v.next_on + "T00:00").toLocaleDateString("en-IN", { weekday: "long", day: "numeric", month: "short" })}.`;
+      slot.appendChild(d); if (v.mastered) confetti(60);
+    }
+    const after = $("afterSlot");   // method.js: log the mistake, plan a revisit
+    if (after && !after.childElementCount && data) {
+      const wrong = body.steps.reduce((a, x) => a + (x.wrong_tries || 0), 0), hints = body.steps.filter(x => x.used_hint).length;
+      if (wrong) after.appendChild(mistakeBox(data, `❌ ${wrong} wrong tr${wrong === 1 ? "y" : "ies"}. What tripped you? (1 line, goes to your Notebook)`));
+      if (!r.revisit) after.appendChild(revisitBox(data, wrong, hints));
+    }
     if (r.leveled_up) setTimeout(() => levelUp(p.level), 700);
   } catch (e) {
     if (e.status === 401) { me = null; pending = body; paintTop(); openAuth("login", "save"); }
@@ -518,6 +572,8 @@ $("authForm").onsubmit = submitAuth;
 $("authBack").onclick = () => { if ((pending && authReturn === "save") || ["work", "doubt", "teach"].includes(authReturn)) show("practiceCard"); else route(); };
 $("logoutBtn").onclick = $("logoutBtn2").onclick = async () => { try { await api("/api/auth/logout", { method: "POST" }); } catch (e) {} me = null; goHome(); };
 
-document.querySelectorAll("[data-page]").forEach(a => a.onclick = (e) => { e.preventDefault(); a.dataset.page === "dsa" ? goDsa() : goHome(); window.scrollTo({ top: 0 }); });
+document.querySelectorAll("[data-page]").forEach(a => a.onclick = (e) => { e.preventDefault(); ({ dsa: goDsa, notebook: goNotebook }[a.dataset.page] || goHome)(); window.scrollTo({ top: 0 }); });
 window.addEventListener("hashchange", () => { if (location.hash !== "#" + page) route(); });
-(async () => { try { me = await api("/api/auth/me"); } catch (e) { me = null; } route(); })();
+// Ask "who am I?" right away, but open the first page only after ALL scripts (sheets.js, notebook.js...) have loaded.
+const domReady = new Promise(ok => document.readyState === "loading" ? document.addEventListener("DOMContentLoaded", ok) : ok());
+(async () => { try { me = await api("/api/auth/me"); } catch (e) { me = null; } await domReady; route(); })();

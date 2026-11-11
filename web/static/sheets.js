@@ -23,9 +23,11 @@ function goSheet() {
 
 async function loadSheet() {
   $("addBox").classList.toggle("hidden", SHEET.pick !== "mine");
-  $("sheetCredit").textContent = SHEET.pick === "ours"
-    ? "Problem titles and links go to LeetCode. Questions on our site are written by us."
-    : "We save only the title and link. Tick it here after you solve it on that site.";
+  $("sheetCredit").textContent = {
+    ours: "Problem titles and links go to LeetCode. Questions on our site are written by us.",
+    striver: "Problem list and order by Striver (takeuforward.org). Solve each one on its own site, then tick it here.",
+    mine: "We save only the title and link. Tick it here after you solve it on that site.",
+  }[SHEET.pick];
   $("sheetList").innerHTML = '<p class="muted small">Loading…</p>';
   try {
     SHEET.data = await api(`/api/dsa/sheets/${SHEET.pick}`);
