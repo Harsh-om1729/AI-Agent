@@ -58,6 +58,23 @@ def _client(provider: Provider):
     return OpenAI(base_url=provider.base_url, api_key=provider.api_key, timeout=60)
 
 
+MINUTE_WAIT_MAX = 25     # seconds: a per-minute limit that clears this fast is worth waiting for
+
+
+def _minute_retry(call):
+    """Free tiers say "Please try again in 3.4s" on per-minute limits: wait and try once more.
+    Daily limits (or long waits) are raised at once, so the next provider is tried."""
+    try:
+        return call()
+    except Exception as err:
+        text = str(getattr(err, "body", "") or err)
+        m = re.search(r"try again in ([0-9.]+)s", text)
+        if "429" not in str(err) or not m or float(m.group(1)) > MINUTE_WAIT_MAX or re.search(r"per day|PerDay|TPD|RPD", text):
+            raise
+        time.sleep(float(m.group(1)) + 1)
+        return call()
+
+
 def openai_send(provider: Provider, messages: list[dict], temperature: float = 0.5, json_mode: bool = True) -> str:
     """Send messages to a real provider and return the reply text.
 
@@ -67,12 +84,12 @@ def openai_send(provider: Provider, messages: list[dict], temperature: float = 0
     args = {"model": provider.model, "messages": messages, "temperature": temperature}
     if json_mode:
         try:
-            reply = client.chat.completions.create(**args, response_format={"type": "json_object"})
+            reply = _minute_retry(lambda: client.chat.completions.create(**args, response_format={"type": "json_object"}))
             return reply.choices[0].message.content or ""
         except Exception as err:          # e.g. "response_format is not supported" -> ask again without it
             if "response_format" not in str(err) and "json" not in str(err).lower():
                 raise
-    reply = client.chat.completions.create(**args)
+    reply = _minute_retry(lambda: client.chat.completions.create(**args))
     return reply.choices[0].message.content or ""
 
 
@@ -179,6 +196,16 @@ def call_llm(
     raise LLMError("All providers failed: " + " | ".join(errors))
 
 
+def checker_providers(writer: str) -> list[Provider]:
+    """Every provider except the writer, then (last resort) a DIFFERENT model on the writer's provider."""
+    others = [p for p in default_providers() if p.name != writer]
+    name, key_env, model = config.CHECK_FALLBACK
+    for p in default_providers():
+        if p.name == name and p.model != model and os.getenv(key_env):
+            others.append(Provider(f"{name}:{model}", p.base_url, os.getenv(key_env), model))
+    return others
+
+
 def _order(providers: list[Provider], avoid: str | None) -> list[Provider]:
     """Drop the provider to avoid, unless it is the only one we have."""
     if not avoid:
@@ -197,7 +224,10 @@ class Tool:
     fn: Callable[..., object]             # our Python code; the result goes back to the model as JSON
 
     def spec(self) -> dict:
-        return {"type": "function", "function": {"name": self.name, "description": self.description, "parameters": self.parameters}}
+        """What the provider sees. No "required" list: some providers (Groq) reject a call with a missing field
+        before we see it. Our own code checks the arguments and explains what is missing instead."""
+        params = {k: v for k, v in self.parameters.items() if k != "required"}
+        return {"type": "function", "function": {"name": self.name, "description": self.description, "parameters": params}}
 
 
 @dataclass
@@ -210,8 +240,9 @@ class AgentResult:
 
 def openai_chat(provider: Provider, messages: list[dict], tools: list[dict], temperature: float = 0.5) -> dict:
     """One model turn with tools. Returns {"content": str, "tool_calls": [{"id", "name", "arguments"}]}."""
-    reply = _client(provider).chat.completions.create(model=provider.model, messages=messages, tools=tools,
-                                                      tool_choice="auto", temperature=temperature)
+    client = _client(provider)
+    reply = _minute_retry(lambda: client.chat.completions.create(model=provider.model, messages=messages, tools=tools,
+                                                                 tool_choice="auto", temperature=temperature))
     msg = reply.choices[0].message
     calls = [{"id": c.id, "name": c.function.name, "arguments": c.function.arguments or "{}"} for c in (msg.tool_calls or [])]
     # Send the model's OWN message back next turn: some providers (Gemini) attach hidden data to tool calls
@@ -220,6 +251,35 @@ def openai_chat(provider: Provider, messages: list[dict], tools: list[dict], tem
 
 
 MAX_TOOL_RESULT = 6000   # characters of one tool result sent back to the model
+AGENT_MAX_CHARS = 18_000  # ~4,500 tokens: free tiers refuse big requests (Groq: 8,000 tokens a minute incl. the reply)
+KEEP_RECENT = 3           # the last few messages always stay in full
+
+
+def _short(text: str, n: int) -> str:
+    return text if len(text) <= n else text[:n] + " …(shortened: you already read this)"
+
+
+def compact(messages: list[dict], limit: int = AGENT_MAX_CHARS) -> list[dict]:
+    """A copy of the conversation that fits the free tier: older tool results and old tool-call
+    arguments (big code strings) are shortened. The system prompt, the task and the latest messages stay whole."""
+    size = lambda ms: sum(len(json.dumps(m, ensure_ascii=False)) for m in ms)   # noqa: E731
+    if size(messages) <= limit:
+        return messages
+    out = [dict(m) for m in messages]
+    for m in out[2:-KEEP_RECENT]:
+        if m.get("role") == "tool":
+            m["content"] = _short(m["content"], 300)
+        elif m.get("role") == "assistant" and m.get("tool_calls"):
+            m["tool_calls"] = [{**c, "function": {**c["function"], "arguments": _short(c["function"].get("arguments", ""), 200)}}
+                               for c in m["tool_calls"]]
+            m["content"] = _short(m.get("content") or "", 300)
+        elif m.get("role") in ("assistant", "user"):
+            m["content"] = _short(m.get("content") or "", 600)
+    return out
+
+
+_BAD_TOOL_CALL = re.compile(r"parse tool call|tool call validation|did not match schema|tool_use_failed|"
+                            r"invalid.{0,20}function.{0,20}arguments", re.IGNORECASE)
 
 
 def _run_tool(tools: dict[str, Tool], call: dict) -> str:
@@ -230,6 +290,14 @@ def _run_tool(tools: dict[str, Tool], call: dict) -> str:
         args = json.loads(call["arguments"] or "{}")
         if not isinstance(args, dict):
             raise ValueError("arguments must be a JSON object")
+        props = tool.parameters.get("properties", {})
+        for alias, real in (("query", "text"), ("text", "query"), ("program", "code"), ("source", "code")):
+            if real in props and real not in args and alias in args and alias not in props:
+                args[real] = args.pop(alias)                      # a common other name for the same field
+        missing = [k for k in tool.parameters.get("required", []) if k not in args]
+        if missing:
+            raise ValueError(f"{tool.name} needs: {', '.join(missing)}. Call it again with those fields.")
+        args = {k: v for k, v in args.items() if k in props} if props else args
         result = tool.fn(**args)
     except TypeError as err:
         result = {"error": f"bad arguments for {tool.name}: {err}"}
@@ -241,9 +309,21 @@ def _run_tool(tools: dict[str, Tool], call: dict) -> str:
 def _agent_one(provider, system, user, tools, validate, chat, max_steps, temperature, counter, used) -> dict:
     messages = [{"role": "system", "content": system}, {"role": "user", "content": user}]
     specs = [t.spec() for t in tools.values()]
+    bad_calls, last_problem = 0, ""
     for _ in range(max_steps):
         counter[0] += 1
-        msg = chat(provider, messages, specs, temperature)
+        try:
+            msg = chat(provider, compact(messages), specs, temperature)
+        except Exception as err:
+            # The model wrote a tool call the provider could not read (e.g. Groq: "Failed to parse tool call
+            # arguments as JSON"). That is the model's slip, not an outage: tell it and let it try again.
+            if not _BAD_TOOL_CALL.search(str(err)) or bad_calls >= 2:
+                raise
+            bad_calls += 1
+            messages.append({"role": "user", "content": "Your last tool call had arguments that were not valid JSON. "
+                             "Call the tool again with valid JSON arguments (write newlines inside strings as \\n), "
+                             "or return the final JSON."})
+            continue
         if msg["tool_calls"]:
             messages.append(msg.get("raw") or {"role": "assistant", "content": msg["content"] or "", "tool_calls": [
                 {"id": c["id"], "type": "function", "function": {"name": c["name"], "arguments": c["arguments"]}} for c in msg["tool_calls"]]})
@@ -256,9 +336,11 @@ def _agent_one(provider, system, user, tools, validate, chat, max_steps, tempera
             validate(data)
             return data
         except (ValueError, json.JSONDecodeError) as err:
+            last_problem = str(err)
             messages.append({"role": "assistant", "content": msg["content"]})
             messages.append({"role": "user", "content": f"Your JSON had a problem: {err}. Fix it (use the tools if needed) and return the full JSON only."})
-    raise ValueError(f"no valid answer within {max_steps} steps")
+    raise ValueError(f"no valid answer within {max_steps} steps" + (f"; last problem: {last_problem[:300]}" if last_problem else
+                                                                   " (it kept calling tools)"))
 
 
 def run_agent(

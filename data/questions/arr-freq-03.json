@@ -1,0 +1,273 @@
+{
+ "id": "arr-freq-03",
+ "topic": "Arrays & Hashing",
+ "pattern": "Frequency count",
+ "family": "Count and compare",
+ "family_id": "arr-freq-f1",
+ "order_in_family": 3,
+ "title": "Majority Element",
+ "difficulty": "Easy",
+ "statement": "You are given a list of n integers. Find the value that appears more than n/2 times. This value is called the majority element. If no such value exists, print -1.",
+ "input_format": "Line 1: n. Line 2: the n integers separated by spaces (empty line if n = 0).",
+ "output_format": "Print the majority value, or -1 if none exists.",
+ "constraints": "0 <= n <= 100000. Each value is between -10^9 and 10^9.",
+ "examples": [
+  {
+   "input": "4\n1 1 2 3",
+   "output": "-1",
+   "why": "1 appears 2 times, but 2 is not more than 4/2 = 2, so no majority."
+  },
+  {
+   "input": "5\n-2 -2 -2 1 3",
+   "output": "-2",
+   "why": "-2 appears 3 times, and 3 is more than 5/2 = 2.5, so it is the majority."
+  }
+ ],
+ "tests": [
+  {
+   "input": "0\n",
+   "output": "-1"
+  },
+  {
+   "input": "1\n7",
+   "output": "7"
+  },
+  {
+   "input": "4\n1 1 2 3",
+   "output": "-1"
+  },
+  {
+   "input": "5\n-2 -2 -2 1 3",
+   "output": "-2"
+  },
+  {
+   "input": "6\n1 2 1 3 1 4",
+   "output": "-1"
+  },
+  {
+   "input": "4\n1 2 3 4",
+   "output": "-1"
+  },
+  {
+   "input": "5\n5 5 5 5 5",
+   "output": "5"
+  },
+  {
+   "input": "7\n3 3 3 3 3 9 9",
+   "output": "3"
+  }
+ ],
+ "steps": [
+  {
+   "stage": "understand",
+   "question": "Look at the input [1, 1, 2, 3]. Why is the answer -1 and not 1?",
+   "options": [
+    "Because 1 appears 2 times, which is not strictly more than half of 4.",
+    "Because 1 is the smallest number in the list, so it cannot be the majority.",
+    "Because there are two different numbers (1 and 2) that appear more than once."
+   ],
+   "answer_index": 0,
+   "hint": "Check the exact condition: 'more than n/2' means strictly greater, not equal.",
+   "wrong": "The value of the number doesn't matter, only how often it appears does.",
+   "explain": "n is 4, so n/2 is 2. The count of 1 is 2. Since 2 is not > 2, it fails the test.",
+   "answer": 0,
+   "label": "Understand the question",
+   "wrong_by": [
+    null,
+    "The value of the number doesn't matter, only how often it appears does.",
+    "Having multiple frequent numbers doesn't disqualify a majority if one is over half."
+   ]
+  },
+  {
+   "stage": "brute_force",
+   "question": "If you didn't have a map, how would you check if a specific number is the majority?",
+   "options": [
+    "Loop through the list for each number and count how many times it matches.",
+    "Sort the list first, then check if the middle element matches its neighbors.",
+    "Pick a random number and hope it is the one that appears most often."
+   ],
+   "answer_index": 0,
+   "hint": "Think about how you would count occurrences of a single value without extra storage.",
+   "wrong": "Sorting is a valid optimization, but the most basic 'brute force' is just counting.",
+   "explain": "For every candidate, you scan the whole list to count matches. This is the simplest logic.",
+   "answer": 0,
+   "label": "Brute force first",
+   "wrong_by": [
+    null,
+    "Sorting is a valid optimization, but the most basic 'brute force' is just counting.",
+    "Random guessing is not a reliable algorithm and will fail on most inputs."
+   ]
+  },
+  {
+   "stage": "cost",
+   "question": "If you check every number in the list against every other number, what is the time complexity?",
+   "options": [
+    "O(n), because you only look at the list once.",
+    "O(n^2), because for each of the n items, you scan the n items again.",
+    "O(log n), because you can skip half the list each time."
+   ],
+   "answer_index": 1,
+   "hint": "Imagine nested loops: one for the candidate, one for the counting scan.",
+   "wrong": "You are not just looking at the list once; you are re-scanning it for each candidate.",
+   "explain": "Outer loop runs n times. Inner loop runs n times. Total operations are n * n = n^2.",
+   "answer": 1,
+   "label": "Check the cost",
+   "wrong_by": [
+    "You are not just looking at the list once; you are re-scanning it for each candidate.",
+    null,
+    "There is no divide-and-conquer or binary search happening here."
+   ]
+  },
+  {
+   "stage": "key_insight",
+   "question": "What is the biggest waste in the brute force approach?",
+   "options": [
+    "Re-counting the same number multiple times if it appears in different positions.",
+    "Using integer division instead of floating point division for n/2.",
+    "Reading the input from standard input too slowly."
+   ],
+   "answer_index": 0,
+   "hint": "If '1' is at index 0 and index 1, do you need to count it twice?",
+   "wrong": "The type of division doesn't change the algorithm's speed, just the precision.",
+   "explain": "If you see a number, you count it. You don't need to count it again later. Just keep a running total.",
+   "answer": 0,
+   "label": "Find the key insight",
+   "wrong_by": [
+    null,
+    "The type of division doesn't change the algorithm's speed, just the precision.",
+    "Input reading speed is constant and not the bottleneck for the logic."
+   ]
+  },
+  {
+   "stage": "right_tool",
+   "question": "Which data structure lets you count each number in a single pass through the list?",
+   "options": [
+    "A sorted array, because it groups same numbers together.",
+    "A hash map (or Counter), which stores how many times each value has been seen.",
+    "A stack, because you can push and pop numbers to find the median."
+   ],
+   "answer_index": 1,
+   "hint": "You need to remember 'I have seen this number 3 times so far'.",
+   "wrong": "Sorting takes O(n log n) time, which is slower than a single O(n) pass with a map.",
+   "explain": "A hash map allows O(1) lookups and updates. You iterate once, update counts, then check the max.",
+   "answer": 1,
+   "label": "Pick the right tool",
+   "wrong_by": [
+    "Sorting takes O(n log n) time, which is slower than a single O(n) pass with a map.",
+    null,
+    "A stack is for LIFO operations, not for storing frequency counts of arbitrary values."
+   ]
+  }
+ ],
+ "teaser": "What if the list was so huge it didn't fit in memory? Could you still find the majority with just a few variables?",
+ "brute": {
+  "time": "O(n^2)",
+  "space": "O(1)"
+ },
+ "trace": {
+  "intro": "Let's trace the Counter solution on input: 4\n1 1 2 3",
+  "turns": [
+   {
+    "state": "n=4, arr=[1, 1, 2, 3], cnt={}",
+    "question": "After processing the first element (1), what is in the counter?",
+    "options": [
+     "{1: 1}",
+     "{1: 2}",
+     "{2: 1}"
+    ],
+    "answer_index": 0,
+    "hint": "You have only seen one '1' so far.",
+    "explain": "The first item is 1, so we initialize its count to 1.",
+    "answer": 0
+   },
+   {
+    "state": "cnt={1: 1}, current item=1",
+    "question": "After processing the second element (1), what is the count for 1?",
+    "options": [
+     "1",
+     "2",
+     "0"
+    ],
+    "answer_index": 1,
+    "hint": "We saw a 1 before, so we increment its existing count.",
+    "explain": "We increment the count for 1, making it 2.",
+    "answer": 1
+   },
+   {
+    "state": "cnt={1: 2, 2: 1, 3: 1}, checking majority",
+    "question": "Is 1 the majority? Check the condition: count * 2 > n.",
+    "options": [
+     "Yes, 2 * 2 > 4 is true.",
+     "No, 2 * 2 > 4 is false because 4 is not greater than 4.",
+     "No, because 1 is a small number."
+    ],
+    "answer_index": 1,
+    "hint": "Remember, 'more than' means strictly greater than.",
+    "explain": "4 > 4 is false. So 1 is not the majority. We continue checking others.",
+    "answer": 1
+   },
+   {
+    "state": "Checked 1, 2, and 3. None passed.",
+    "question": "What do we print?",
+    "options": [
+     "1",
+     "-1",
+     "0"
+    ],
+    "answer_index": 1,
+    "hint": "If no value satisfies the condition, what is the fallback?",
+    "explain": "No majority found, so we print -1.",
+    "answer": 1
+   }
+  ]
+ },
+ "blanks": {
+  "items": [
+   {
+    "options": [
+     "if c * 2 > n:",
+     "if c * 2 >= n:",
+     "if c > n / 2:"
+    ],
+    "answer_index": 0,
+    "hint": "The problem says 'more than n/2'. Be careful with integer math and strict inequality.",
+    "answer": 0
+   },
+   {
+    "options": [
+     "print(-1)",
+     "print(0)",
+     "print(arr[0])"
+    ],
+    "answer_index": 0,
+    "hint": "What is the required output when no majority element exists?",
+    "answer": 0
+   }
+  ],
+  "code": "import sys\nfrom collections import Counter\n\ndef main():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    n = int(data[0])\n    arr = list(map(int, data[1:1+n]))\n\n    # Frequency count: count how many times each value shows up\n    cnt = Counter(arr)\n\n    # A value is the majority if its count is more than n/2\n    for v, c in cnt.items():\n        [[1]]\n            print(v)\n            return\n\n    # No value crossed the half mark\n    [[2]]\n\nmain()\n"
+ },
+ "solution": {
+  "time": "O(n)",
+  "space": "O(n)",
+  "dry_run": "Example 1: arr = [1, 1, 2, 3], n = 4. Count each value: 1 -> 2, 2 -> 1, 3 -> 1. Check each count: is 2 * 2 > 4? No. So no majority. Print -1.",
+  "code": "import sys\nfrom collections import Counter\n\ndef main():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    n = int(data[0])\n    arr = list(map(int, data[1:1+n]))\n\n    # Frequency count: count how many times each value shows up\n    cnt = Counter(arr)\n\n    # A value is the majority if its count is more than n/2\n    for v, c in cnt.items():\n        if c * 2 > n:\n            print(v)\n            return\n\n    # No value crossed the half mark\n    print(-1)\n\nmain()\n"
+ },
+ "brute_code": "import sys\n\ndef main():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    n = int(data[0])\n    arr = list(map(int, data[1:1+n]))\n\n    # Brute: for each distinct value, count it by scanning the whole list\n    seen = []\n    for x in arr:\n        if x not in seen:\n            seen.append(x)\n\n    for x in seen:\n        cnt = 0\n        for y in arr:\n            if y == x:\n                cnt += 1\n        if cnt * 2 > n:\n            print(x)\n            return\n\n    print(-1)\n\nmain()\n",
+ "key_points": [
+  "Pattern: frequency count. Count each value, then compare each count to n/2.",
+  "Data structure: a hash map (Counter) stores value -> count.",
+  "Main step: a value is the majority if count * 2 > n (strictly more than half).",
+  "Complexity: O(n) time, O(n) space with a map.",
+  "Edge case: count exactly equal to n/2 is NOT a majority, so print -1."
+ ],
+ "practice_links": [
+  {
+   "site": "LeetCode",
+   "url": "https://leetcode.com/problems/majority-element/",
+   "label": "Practise similar on LeetCode"
+  }
+ ],
+ "made_by": "groq",
+ "checked": true,
+ "updated_at": "2026-11-11"
+}

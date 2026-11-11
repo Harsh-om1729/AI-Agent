@@ -152,6 +152,29 @@ def validate_pipeline(data: dict) -> None:
     _validate_blanks(data.get("blanks"))
 
 
+def make_pipeline_validator(solution_code: str):
+    """validate_pipeline + "Build the code" must use real pieces of OUR solution.
+    It is a bonus game, so wrong pieces are dropped (never the whole question): we keep only the items whose
+    right option appears exactly once in the solution, in code order; none left = no game."""
+    def validate(data: dict) -> None:
+        validate_pipeline(data)
+        blanks = data.get("blanks")
+        if not blanks:
+            return
+        keep, last = [], -1
+        for it in blanks["items"]:
+            right = str(it["options"][it["answer"]])
+            at = solution_code.find(right)
+            if len(right.strip()) >= 3 and solution_code.count(right) == 1 and at > last:
+                keep.append(it)
+                last = at
+        if keep:
+            data["blanks"] = {"items": keep}
+        else:
+            data.pop("blanks")
+    return validate
+
+
 def fix_answer(item: dict) -> None:
     """Repair small slips instead of paying for another AI call: "1" -> 1, or the option text -> its index."""
     a, opts = item.get("answer"), item.get("options")

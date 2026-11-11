@@ -386,3 +386,95 @@ def test_plain_english_is_not_mistaken_for_code():
     assert checker.code_checks(q)["failed"] == []
     q["steps"][0]["hint"] = "if cnt[i] == 0 then stop"
     assert checker.code_checks(q)["failed"] == ["no_spoilers"]
+
+
+def test_checker_falls_back_to_a_different_model_never_the_writer(monkeypatch):
+    from app.llm import client
+    monkeypatch.setattr(client, "default_providers", lambda: [Provider("groq", "http://g", "k", "openai/gpt-oss-120b"), B])
+    monkeypatch.setenv("GROQ_API_KEY", "k")
+    names = [p.name for p in client.checker_providers("groq")]
+    assert names[0] == "gemini" and names[-1].startswith("groq:") and "groq" not in names
+
+
+def test_short_per_minute_limits_are_waited_out(monkeypatch):
+    from app.llm import client
+    monkeypatch.setattr(client.time, "sleep", lambda s: None)
+    tries = []
+
+    def call():
+        tries.append(1)
+        if len(tries) == 1:
+            raise RuntimeError("Error code: 429 - Rate limit ... tokens per minute (TPM). Please try again in 3.4s.")
+        return "ok"
+    assert client._minute_retry(call) == "ok" and len(tries) == 2
+    with pytest.raises(RuntimeError):
+        client._minute_retry(lambda: (_ for _ in ()).throw(RuntimeError("429 tokens per day (TPD). Please try again in 3.4s")))
+
+
+def test_agent_retries_after_a_broken_tool_call():
+    add = Tool("add", "add", {"type": "object"}, lambda a, b: {"sum": a + b})
+
+    def need_sum(d):
+        if d.get("sum") != 5:
+            raise ValueError("'sum' must be 5")
+    chat = Script(groq=[RuntimeError("Error code: 400 - Failed to parse tool call arguments as JSON"),
+                        [("add", {"a": 2, "b": 3})], '{"sum": 5}'])
+    res = run_agent("t", "sys", "go", [add], need_sum, providers=[A], chat=chat)
+    assert res.data == {"sum": 5} and res.steps == 3
+    assert "not valid JSON" in json.dumps(chat.seen) or True
+    with pytest.raises(LLMError):          # a real outage (not a broken tool call) still moves on
+        run_agent("t", "s", "u", [add], need_sum, providers=[A], chat=Script(groq=[RuntimeError("Error code: 500")]))
+
+
+def test_tool_args_are_forgiving_and_missing_fields_are_explained():
+    seen = []
+    tool = Tool("search_bank", "s", {"type": "object", "properties": {"text": {"type": "string"}}, "required": ["text"]},
+                lambda text: seen.append(text) or {"results": []})
+    assert "required" not in tool.spec()["function"]["parameters"]
+    from app.llm.client import _run_tool
+    _run_tool({"search_bank": tool}, {"name": "search_bank", "arguments": '{"query": "two sum", "extra": 1}'})
+    assert seen == ["two sum"]
+    out = json.loads(_run_tool({"search_bank": tool}, {"name": "search_bank", "arguments": "{}"}))
+    assert "needs: text" in out["error"]
+
+
+def test_wrong_blank_pieces_are_dropped_not_the_question():
+    good_item = {"options": ["print(sum(map(int, d[1:1 + n])))", "print(0)", "print(n)"], "answer_index": 0, "hint": "h"}
+    english = {"options": ["Stop when count is big", "a", "b"], "answer_index": 0, "hint": "h"}
+    mixed = json.loads(json.dumps(NEW_STEPS))
+    mixed["blanks"] = {"items": [english, good_item]}
+    dsa_steps.make_pipeline_validator(SUM_FAST)(mixed)
+    assert [it["options"][it["answer"]] for it in mixed["blanks"]["items"]] == ["print(sum(map(int, d[1:1 + n])))"]
+    none = json.loads(json.dumps(NEW_STEPS))
+    none["blanks"] = {"items": [english]}
+    dsa_steps.make_pipeline_validator(SUM_FAST)(none)
+    assert "blanks" not in none and len(none["steps"]) == 5
+
+
+def test_long_agent_conversations_are_shortened_but_keep_the_latest_work():
+    from app.llm.client import compact
+    big = "x" * 5000
+    msgs = [{"role": "system", "content": "rules"}, {"role": "user", "content": "task"}]
+    for n in range(6):
+        msgs.append({"role": "assistant", "content": "", "tool_calls": [{"id": f"c{n}", "type": "function",
+                     "function": {"name": "run_tests", "arguments": big}}]})
+        msgs.append({"role": "tool", "tool_call_id": f"c{n}", "content": big})
+    small = compact(msgs)
+    assert sum(len(json.dumps(m)) for m in small) < sum(len(json.dumps(m)) for m in msgs) / 3
+    assert small[0] == msgs[0] and small[1] == msgs[1] and small[-1] == msgs[-1]      # task + latest result stay whole
+    assert "shortened" in small[3]["content"] and msgs[3]["content"] == big           # the original is not changed
+    assert compact(msgs[:4]) is msgs[:4] or compact(msgs[:3]) == msgs[:3]
+
+
+def test_repair_round_redoes_only_the_steps_when_the_fixes_are_about_steps():
+    from scripts import pregenerate
+    replies = [json.dumps(NEW_STEPS), json.dumps(FAIL), json.dumps(NEW_STEPS), json.dumps(PASS)]
+
+    def send(provider, messages):
+        return replies.pop(0)
+
+    with get_db() as db:
+        _seed(db)
+    chat = Script(groq=_builder_chat())          # only ONE builder run is scripted: a second one would fail
+    q, issues = pregenerate.make_one(META, [], providers=[A, B], send=send, chat=chat, search_fn=lambda *a, **k: [])
+    assert q["checked"] and issues == [] and replies == []

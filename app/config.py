@@ -46,5 +46,9 @@ PROVIDER_SETTINGS = [
 ]
 
 
+# The checker must not review its own work. When every OTHER provider is down, it uses this different
+# model on the same provider (a different model family than the writer's).
+CHECK_FALLBACK = ("groq", "GROQ_API_KEY", os.getenv("GROQ_CHECK_MODEL", "qwen/qwen3.8-27b"))
+
 # Language of every AI explanation: "english" now, "hinglish" later (prompts/_shared_rules.txt).
 LANGUAGE = os.getenv("LANGUAGE", "english")
