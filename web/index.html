@@ -68,6 +68,7 @@
   <!-- HOME: logged in -->
   <section id="homePage" class="hidden">
     <h1 id="hello">Hi 👋</h1>
+    <div class="tiles" id="tiles" aria-label="Your numbers"></div>
     <div class="card" id="missionCard">
       <div class="row between"><h2>🎯 Today's mission</h2><span class="muted small" id="missionCount"></span></div>
       <div class="pbar" role="progressbar" aria-label="Today's mission progress"><i id="missionBar"></i></div>
@@ -75,9 +76,8 @@
       <p class="err" id="missionErr"></p>
     </div>
     <div class="card" id="progressCard">
-      <h2>📈 Your progress</h2>
-      <div class="tiles" id="tiles"></div>
-      <div class="row between"><b class="small">Minutes practised, last 7 days</b><span class="muted small" id="weekMin"></span></div>
+      <div class="row between"><h2>📈 This week</h2><span class="muted small" id="weekMin"></span></div>
+      <p class="muted small" style="margin:0 0 30px">Minutes practised each day. Tap a bar for details.</p>
       <div class="chart" id="chart"></div>
     </div>
     <div class="card" id="voteCard">
@@ -96,18 +96,18 @@
 
   <section id="dsaPage" class="hidden">
     <div class="card today" id="todayCard"><span class="ic" id="todayIc">🔥</span><div><b id="todayTitle"></b><div class="muted small" id="todaySub"></div></div></div>
-    <div class="card hidden" id="quizCard">
-      <div class="row between"><h2>🧠 Recall quiz</h2><span class="muted small" id="quizDue"></span></div>
-      <div id="quizBody" aria-live="polite"></div>
-    </div>
     <div class="card" id="bankCard">
       <div class="row between"><h2>📚 Our questions</h2><span class="muted small" id="bankCount"></span></div>
       <div id="nextUp"></div>
       <div id="topics"></div>
     </div>
+    <div class="card hidden" id="quizCard">
+      <div class="row between"><h2>🧠 Recall quiz</h2><span class="muted small" id="quizDue"></span></div>
+      <div id="quizBody" aria-live="polite"></div>
+    </div>
     <div class="card" id="inputCard">
-      <h2>Stuck on another problem? Paste it</h2>
-      <textarea id="problem" placeholder="Example: Given an array of integers nums and an integer target, return indices of the two numbers that add up to target."></textarea>
+      <h2>✍️ Paste your own problem</h2>
+      <textarea id="problem" rows="4" placeholder="Example: Given an array of integers nums and an integer target, return indices of the two numbers that add up to target."></textarea>
       <p class="err" id="inputErr"></p>
       <div class="row">
         <button class="primary" id="makeBtn">Break it into steps</button>
@@ -116,14 +116,14 @@
       </div>
     </div>
     <div class="card" id="recentCard">
-      <div class="row between"><h2>Your last problems</h2><span class="muted small" id="solvedCount"></span></div>
+      <div class="row between"><h2>🕘 Your last problems</h2><span class="muted small" id="solvedCount"></span></div>
       <ul class="recent" id="recent"></ul>
     </div>
   </section>
 
   <!-- SHEET TRACKER -->
   <section id="sheetPage" class="hidden">
-    <div class="card" id="sheetCard">
+    <div class="card" id="sheetSide">
       <div class="row between">
         <h2 style="margin:0">✅ Sheet tracker</h2>
         <select id="sheetPick" aria-label="Pick a sheet">
@@ -137,7 +137,9 @@
         <div class="trkdots" id="trkDots"></div>
         <div id="trkNext"></div>
       </div>
+    </div>
 
+    <div class="card" id="sheetCard">
       <div class="addbox hidden" id="addBox">
         <label class="label" for="addLinks">➕ Paste problem links (one or many)</label>
         <textarea id="addLinks" rows="2" placeholder="https://leetcode.com/problems/two-sum/"></textarea>
