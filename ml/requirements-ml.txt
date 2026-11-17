@@ -1,0 +1,14 @@
+# Only for the ML project (ml/). The main app does not need these.
+pandas
+scikit-learn
+matplotlib
+seaborn
+statsmodels       # AR, MA, ARIMA, SARIMA (Unit V)
+imbalanced-learn  # SMOTE (Unit I)
+shap              # Explainable AI (Unit III)
+lime              # Explainable AI (Unit III)
+optuna            # Bayesian optimization (Unit III)
+joblib            # save / load models (Unit VI)
+jupyterlab
+nbconvert
+ipykernel

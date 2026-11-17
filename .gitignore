@@ -6,3 +6,7 @@ __pycache__/
 venv/
 .pytest_cache/
 .DS_Store
+
+# ML: generated data (remake with ml/data/simulate.py) and saved models
+ml/data/generated/
+ml/models/*.joblib
