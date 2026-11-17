@@ -68,7 +68,8 @@ function celebrateOncePerDay() {
 
 async function startTask(t, btn) {
   $("missionErr").textContent = "";
-  if (t.kind === "recall") { quizAutoStart = true; location.hash = "#dsa"; return; }   // notes.js starts the quiz
+  if (t.kind === "memory") { location.hash = "#dsa"; return; }                          // memory.js: Today / first-day checklist
+  if (t.kind === "recall") { quizAutoStart = true; location.hash = "#guided"; return; }   // notes.js starts the quiz
   if (t.question_id) { openQuestion(t.question_id, btn); return; }   // our bank: instant, no AI call
   if (t.kind === "new" && !t.demo) { goDsa(); $("problem").focus(); return; }
   if (t.demo || (t.title === "Two Sum" && !t.problem_text)) { startDemo(); return; }

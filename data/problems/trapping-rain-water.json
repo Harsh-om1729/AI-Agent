@@ -1,0 +1,33 @@
+{
+ "id": "trapping-rain-water",
+ "order": 11,
+ "title": "Trapping Rain Water",
+ "link": "https://leetcode.com/problems/trapping-rain-water/",
+ "topic": "Two Pointers",
+ "pattern": "Two pointers",
+ "difficulty": "Hard",
+ "summary": "Bars of different heights. How much rain water stays between them?",
+ "key_points": [
+  "water at i = min(max left, max right) - height[i]",
+  "two pointers keep left max and right max",
+  "move the side with the smaller max",
+  "O(n) time, O(1) space"
+ ],
+ "recall": {
+  "pattern_options": [
+   "Two pointers",
+   "Sliding window",
+   "Binary search"
+  ],
+  "complexity_options": [
+   "O(n)",
+   "O(n^2)",
+   "O(n log n)"
+  ],
+  "complexity": "O(n)"
+ },
+ "checked": true,
+ "reviewed": false,
+ "written_by": "Claude (AI), 2026-11-12; owner to read once",
+ "updated_at": "2026-11-12"
+}

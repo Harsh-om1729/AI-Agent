@@ -1,0 +1,33 @@
+{
+ "id": "3sum",
+ "order": 9,
+ "title": "3Sum",
+ "link": "https://leetcode.com/problems/3sum/",
+ "topic": "Two Pointers",
+ "pattern": "Sort + two pointers",
+ "difficulty": "Medium",
+ "summary": "Find every different group of three numbers that adds up to 0.",
+ "key_points": [
+  "sort the array first",
+  "fix i, then two pointers look for -nums[i]",
+  "skip equal values so no triplet repeats",
+  "O(n^2) time, O(1) extra space"
+ ],
+ "recall": {
+  "pattern_options": [
+   "Sort + two pointers",
+   "Sliding window",
+   "Prefix sum"
+  ],
+  "complexity_options": [
+   "O(n^2)",
+   "O(n^3)",
+   "O(n log n)"
+  ],
+  "complexity": "O(n^2)"
+ },
+ "checked": true,
+ "reviewed": false,
+ "written_by": "Claude (AI), 2026-11-12; owner to read once",
+ "updated_at": "2026-11-12"
+}

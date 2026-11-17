@@ -1,0 +1,33 @@
+{
+ "id": "valid-anagram",
+ "order": 3,
+ "title": "Valid Anagram",
+ "link": "https://leetcode.com/problems/valid-anagram/",
+ "topic": "Arrays & Hashing",
+ "pattern": "Frequency count",
+ "difficulty": "Easy",
+ "summary": "Do two words use the same letters, the same number of times?",
+ "key_points": [
+  "different lengths → false at once",
+  "count letters: +1 for s, -1 for t",
+  "every count back to 0 → anagram",
+  "O(n) time, O(1) space (26 letters)"
+ ],
+ "recall": {
+  "pattern_options": [
+   "Frequency count",
+   "Two pointers",
+   "Sliding window"
+  ],
+  "complexity_options": [
+   "O(n)",
+   "O(n^2)",
+   "O(log n)"
+  ],
+  "complexity": "O(n)"
+ },
+ "checked": true,
+ "reviewed": false,
+ "written_by": "Claude (AI), 2026-11-12; owner to read once",
+ "updated_at": "2026-11-12"
+}

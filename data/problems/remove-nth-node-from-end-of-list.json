@@ -1,0 +1,33 @@
+{
+ "id": "remove-nth-node-from-end-of-list",
+ "order": 26,
+ "title": "Remove Nth Node From End of List",
+ "link": "https://leetcode.com/problems/remove-nth-node-from-end-of-list/",
+ "topic": "Linked List",
+ "pattern": "Two pointers with a gap",
+ "difficulty": "Medium",
+ "summary": "Delete the n-th node counting from the end.",
+ "key_points": [
+  "dummy node before head",
+  "move fast n steps ahead first",
+  "move both until fast is on the last node",
+  "slow.next = slow.next.next; one pass, O(n)"
+ ],
+ "recall": {
+  "pattern_options": [
+   "Two pointers with a gap",
+   "In-place reversal",
+   "Binary search"
+  ],
+  "complexity_options": [
+   "O(n)",
+   "O(n^2)",
+   "O(n log n)"
+  ],
+  "complexity": "O(n)"
+ },
+ "checked": true,
+ "reviewed": false,
+ "written_by": "Claude (AI), 2026-11-12; owner to read once",
+ "updated_at": "2026-11-12"
+}

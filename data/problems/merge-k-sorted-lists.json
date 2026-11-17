@@ -1,0 +1,33 @@
+{
+ "id": "merge-k-sorted-lists",
+ "order": 36,
+ "title": "Merge k Sorted Lists",
+ "link": "https://leetcode.com/problems/merge-k-sorted-lists/",
+ "topic": "Heap",
+ "pattern": "Heap",
+ "difficulty": "Hard",
+ "summary": "Join k sorted linked lists into one sorted list.",
+ "key_points": [
+  "min-heap holds the head of each list",
+  "pop the smallest, attach it, push its next",
+  "a dummy node starts the answer",
+  "O(N log k) time, N = all nodes"
+ ],
+ "recall": {
+  "pattern_options": [
+   "Heap",
+   "Two pointers",
+   "Backtracking"
+  ],
+  "complexity_options": [
+   "O(N log k)",
+   "O(N·k)",
+   "O(N^2)"
+  ],
+  "complexity": "O(N log k)"
+ },
+ "checked": true,
+ "reviewed": false,
+ "written_by": "Claude (AI), 2026-11-12; owner to read once",
+ "updated_at": "2026-11-12"
+}

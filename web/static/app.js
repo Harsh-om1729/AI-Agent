@@ -15,10 +15,11 @@ async function api(path, opts = {}) {
 }
 const show = (...ids) => {
   if (ids.includes("practiceCard")) ids.push("workCard");   // code + draw always sit under the problem
-  ["homeOut", "homePage", "dsaPage", "sheetPage", "notebookPage", "practiceCard", "workCard", "authCard"].forEach(id => $(id).classList.toggle("hidden", !ids.includes(id)));
-  // "Questions | Sheet tracker" tabs sit on top of both DSA views
-  const tab = ids.includes("sheetPage") ? "sheet" : ids.includes("dsaPage") ? "dsa" : null;
+  ["homeOut", "homePage", "memPage", "revCard", "dsaPage", "sheetPage", "notebookPage", "practiceCard", "workCard", "authCard"].forEach(id => $(id).classList.toggle("hidden", !ids.includes(id)));
+  // "Revise | Sheet tracker | Guided" tabs sit on top of the DSA views
+  const tab = ids.includes("sheetPage") ? "sheet" : ids.includes("dsaPage") ? "dsa" : ids.includes("memPage") ? "rev" : null;
   $("dsaTabs").classList.toggle("hidden", !tab);
+  $("tabRev").setAttribute("aria-selected", tab === "rev");
   $("tabBank").setAttribute("aria-selected", tab === "dsa"); $("tabSheet").setAttribute("aria-selected", tab === "sheet");
   // The page layout (wide grids on laptops) depends on which view is open.
   document.body.dataset.view = ids.includes("practiceCard") ? "practice" : ids[0];
@@ -28,10 +29,10 @@ const show = (...ids) => {
 let page = "home";
 function setNav(p) {
   page = p;
-  document.querySelectorAll("[data-page]").forEach(a => a.classList.toggle("on", a.dataset.page === (p === "sheet" ? "dsa" : p)));
+  document.querySelectorAll("[data-page]").forEach(a => a.classList.toggle("on", a.dataset.page === (["sheet", "guided", "revise"].includes(p) ? "dsa" : p)));
   if (location.hash !== "#" + p) history.replaceState(null, "", "#" + p);
 }
-function route() { ({ "#dsa": goDsa, "#sheet": goSheet, "#notebook": goNotebook }[location.hash] || goHome)(); }
+function route() { ({ "#dsa": goMem, "#revise": goMem, "#guided": goDsa, "#sheet": goSheet, "#notebook": goNotebook }[location.hash] || goHome)(); }
 
 /* ---------- top bar + home ---------- */
 function paintTop() {
@@ -45,7 +46,7 @@ function paintTop() {
   $("topBar").style.width = Math.min(100, (p.xp - p.level_start) / (p.next_level_at - p.level_start) * 100) + "%";
 }
 function goDsa() {
-  paintTop(); setNav("dsa"); loadBank();   // questions.js: anyone can browse our questions
+  paintTop(); setNav("guided"); loadBank();   // questions.js: anyone can browse our questions
   ["todayCard", "inputCard", "recentCard", "quizCard"].forEach(id => $(id).classList.toggle("hidden", !me));
   if (me) loadQuizCard();   // notes.js
   $("dsaPage").classList.toggle("guest", !me);
@@ -572,7 +573,7 @@ $("authForm").onsubmit = submitAuth;
 $("authBack").onclick = () => { if ((pending && authReturn === "save") || ["work", "doubt", "teach"].includes(authReturn)) show("practiceCard"); else route(); };
 $("logoutBtn").onclick = $("logoutBtn2").onclick = async () => { try { await api("/api/auth/logout", { method: "POST" }); } catch (e) {} me = null; goHome(); };
 
-document.querySelectorAll("[data-page]").forEach(a => a.onclick = (e) => { e.preventDefault(); ({ dsa: goDsa, notebook: goNotebook }[a.dataset.page] || goHome)(); window.scrollTo({ top: 0 }); });
+document.querySelectorAll("[data-page]").forEach(a => a.onclick = (e) => { e.preventDefault(); ({ dsa: goMem, notebook: goNotebook }[a.dataset.page] || goHome)(); window.scrollTo({ top: 0 }); });
 window.addEventListener("hashchange", () => { if (location.hash !== "#" + page) route(); });
 // Ask "who am I?" right away, but open the first page only after ALL scripts (sheets.js, notebook.js...) have loaded.
 const domReady = new Promise(ok => document.readyState === "loading" ? document.addEventListener("DOMContentLoaded", ok) : ok());

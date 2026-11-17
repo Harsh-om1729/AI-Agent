@@ -1,0 +1,33 @@
+{
+ "id": "longest-substring-without-repeating-characters",
+ "order": 13,
+ "title": "Longest Substring Without Repeating Characters",
+ "link": "https://leetcode.com/problems/longest-substring-without-repeating-characters/",
+ "topic": "Sliding Window",
+ "pattern": "Sliding window",
+ "difficulty": "Medium",
+ "summary": "Length of the longest part of a string where no letter repeats.",
+ "key_points": [
+  "window [left, right] with no repeats inside",
+  "hash map: letter → last index seen",
+  "on a repeat, jump left past that last index",
+  "O(n) time, O(k) space for the letters"
+ ],
+ "recall": {
+  "pattern_options": [
+   "Sliding window",
+   "Binary search",
+   "Stack"
+  ],
+  "complexity_options": [
+   "O(n)",
+   "O(n^2)",
+   "O(n log n)"
+  ],
+  "complexity": "O(n)"
+ },
+ "checked": true,
+ "reviewed": false,
+ "written_by": "Claude (AI), 2026-11-12; owner to read once",
+ "updated_at": "2026-11-12"
+}

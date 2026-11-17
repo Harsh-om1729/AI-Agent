@@ -1,0 +1,33 @@
+{
+ "id": "coin-change",
+ "order": 45,
+ "title": "Coin Change",
+ "link": "https://leetcode.com/problems/coin-change/",
+ "topic": "Dynamic Programming",
+ "pattern": "Unbounded knapsack DP",
+ "difficulty": "Medium",
+ "summary": "Fewest coins that make the amount, or -1 if you can't.",
+ "key_points": [
+  "dp[a] = fewest coins for amount a",
+  "dp[0] = 0, the rest start at infinity",
+  "dp[a] = min(dp[a - coin] + 1) over all coins",
+  "O(amount × coins) time; still infinity → -1"
+ ],
+ "recall": {
+  "pattern_options": [
+   "Unbounded knapsack DP",
+   "Greedy",
+   "Binary search"
+  ],
+  "complexity_options": [
+   "O(a·c)",
+   "O(2^a)",
+   "O(a + c)"
+  ],
+  "complexity": "O(a·c)"
+ },
+ "checked": true,
+ "reviewed": false,
+ "written_by": "Claude (AI), 2026-11-12; owner to read once",
+ "updated_at": "2026-11-12"
+}

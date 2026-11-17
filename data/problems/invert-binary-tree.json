@@ -1,0 +1,33 @@
+{
+ "id": "invert-binary-tree",
+ "order": 31,
+ "title": "Invert Binary Tree",
+ "link": "https://leetcode.com/problems/invert-binary-tree/",
+ "topic": "Trees",
+ "pattern": "Tree DFS",
+ "difficulty": "Easy",
+ "summary": "Mirror the tree: left and right swap everywhere.",
+ "key_points": [
+  "empty node → return",
+  "swap the left and right children",
+  "invert both subtrees the same way",
+  "O(n) time, O(h) space"
+ ],
+ "recall": {
+  "pattern_options": [
+   "Tree DFS",
+   "Binary search",
+   "Sliding window"
+  ],
+  "complexity_options": [
+   "O(n)",
+   "O(n log n)",
+   "O(n^2)"
+  ],
+  "complexity": "O(n)"
+ },
+ "checked": true,
+ "reviewed": false,
+ "written_by": "Claude (AI), 2026-11-12; owner to read once",
+ "updated_at": "2026-11-12"
+}

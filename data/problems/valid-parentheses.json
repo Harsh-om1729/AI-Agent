@@ -1,0 +1,33 @@
+{
+ "id": "valid-parentheses",
+ "order": 16,
+ "title": "Valid Parentheses",
+ "link": "https://leetcode.com/problems/valid-parentheses/",
+ "topic": "Stack",
+ "pattern": "Stack",
+ "difficulty": "Easy",
+ "summary": "Are all brackets closed, in the right order?",
+ "key_points": [
+  "push every opening bracket",
+  "a closing bracket must match the top",
+  "stack must be empty at the end",
+  "O(n) time, O(n) space"
+ ],
+ "recall": {
+  "pattern_options": [
+   "Stack",
+   "Two pointers",
+   "Hash set"
+  ],
+  "complexity_options": [
+   "O(n)",
+   "O(n^2)",
+   "O(log n)"
+  ],
+  "complexity": "O(n)"
+ },
+ "checked": true,
+ "reviewed": false,
+ "written_by": "Claude (AI), 2026-11-12; owner to read once",
+ "updated_at": "2026-11-12"
+}

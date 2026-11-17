@@ -68,11 +68,12 @@ def test_solving_again_on_the_due_day_counts_and_shows_in_mission(client):
     with get_db() as db:   # pretend it was marked hard yesterday
         db.execute("UPDATE revisits SET due_on = ?", (xp.today().isoformat(),))
         m = home.today_mission(db, uid)
-    assert m["tasks"][0]["kind"] == "revisit" and m["tasks"][0]["title"] == "Two Sum" and not m["tasks"][0]["done"]
+    first = [t for t in m["tasks"] if t["kind"] != "memory"][0]
+    assert first["kind"] == "revisit" and first["title"] == "Two Sum" and not first["done"]
     r = client.post("/api/dsa/attempt", json={"title": "Two Sum", "problem_key": "two-sum-abc", "steps": STEPS}).json()
     assert r["revisit"]["stage"] == 1
     with get_db() as db:
-        task = home.today_mission(db, uid)["tasks"][0]
+        task = [t for t in home.today_mission(db, uid)["tasks"] if t["kind"] != "memory"][0]
     assert task["kind"] == "revisit" and task["done"]
 
 

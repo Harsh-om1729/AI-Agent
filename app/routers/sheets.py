@@ -23,17 +23,15 @@ class ProgressIn(BaseModel):
 
 @router.get("/sheets/{name}")
 def get_sheet(name: str, user: dict | None = Depends(optional_user)):
-    """'ours' and 'striver' can be browsed without login (statuses need login). 'mine' needs login."""
+    """'ours' can be browsed without login (statuses need login). 'mine' needs login."""
     with get_db() as db:
         if name == "ours":
             return sheets.our_sheet(db, user["id"] if user else None)
-        if name == "striver":
-            return sheets.striver_sheet(db, user["id"] if user else None)
         if name == "mine":
             if not user:
                 raise HTTPException(status_code=401, detail="Please log in first.")
             return sheets.my_sheet(db, user["id"])
-    raise HTTPException(status_code=404, detail="No such sheet. Pick 'ours', 'striver' or 'mine'.")
+    raise HTTPException(status_code=404, detail="No such sheet. Pick 'ours' or 'mine'.")
 
 
 @router.post("/sheets/mine")

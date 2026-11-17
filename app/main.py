@@ -11,7 +11,7 @@ from fastapi.staticfiles import StaticFiles
 
 from app import config
 from app.db import init_db
-from app.routers import auth, code, dsa, home, method, notes, questions, sheets
+from app.routers import auth, code, dsa, home, memory, method, notes, questions, sheets
 
 
 @asynccontextmanager
@@ -29,6 +29,7 @@ app.include_router(questions.router)
 app.include_router(sheets.router)
 app.include_router(notes.router)
 app.include_router(method.router)
+app.include_router(memory.router)
 app.mount("/static", StaticFiles(directory=config.WEB_DIR / "static"), name="static")
 
 

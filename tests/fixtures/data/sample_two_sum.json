@@ -1,0 +1,182 @@
+{
+  "title": "Two Sum",
+  "difficulty": "Easy",
+  "statement": "Find two numbers in nums that add up to target. Return their indexes.",
+  "example": "nums = [2, 7, 11, 15], target = 9  ->  [0, 1]",
+  "example_why": "nums[0] + nums[1] = 2 + 7 = 9, so the answer is indexes 0 and 1.",
+  "input_format": "Line 1: n and target. Line 2: the n numbers.",
+  "sample_input": "4 9\n2 7 11 15",
+  "sample_output": "0 1",
+  "steps": [
+    {
+      "label": "Understand the question",
+      "question": "What should we return for the example?",
+      "options": [
+        "[2, 7]  (the numbers)",
+        "[0, 1]  (indexes of 2 and 7)",
+        "9  (the target)"
+      ],
+      "answer": 1,
+      "hint": "Read again: the question asks for indexes, not values.",
+      "wrong": "The question asks for positions (indexes), not the numbers themselves.",
+      "explain": "nums[0] + nums[1] = 2 + 7 = 9, so we return [0, 1]."
+    },
+    {
+      "label": "Think of the simplest idea",
+      "question": "What is the easiest way to find the pair, even if it is slow?",
+      "options": [
+        "Check every pair using two loops",
+        "Sort and return the first two",
+        "Add all numbers together"
+      ],
+      "answer": 0,
+      "hint": "Don't worry about speed yet. How would you do it by hand?",
+      "wrong": "That will not always give the right pair. Try every combination.",
+      "explain": "Brute force: pick each number and check it with every other number."
+    },
+    {
+      "label": "Check the cost",
+      "question": "Two loops over n numbers take roughly how many checks?",
+      "options": [
+        "n",
+        "log n",
+        "n x n  (O(n^2))"
+      ],
+      "answer": 2,
+      "hint": "For each of the n numbers, you look at about n others.",
+      "wrong": "Each number is compared with almost every other number.",
+      "explain": "O(n^2). For 1 lakh numbers that is too slow, so let's improve it."
+    },
+    {
+      "label": "Find the key insight",
+      "question": "For a number x, which number do we need to find?",
+      "options": [
+        "target + x",
+        "target - x",
+        "x * 2"
+      ],
+      "answer": 1,
+      "hint": "x + something = target. Solve for something.",
+      "wrong": "Try the example: x = 2, target = 9. Which number do we need?",
+      "explain": "For x = 2 we need 9 - 2 = 7. This is called the complement."
+    },
+    {
+      "label": "Pick the right tool",
+      "question": "Where should we store numbers we have seen, so we can find the complement instantly?",
+      "options": [
+        "A hash map  (number -> index)",
+        "A list we search again each time",
+        "A stack"
+      ],
+      "answer": 0,
+      "hint": "Which structure finds an item in O(1) time?",
+      "wrong": "Searching a list again is slow and takes us back to O(n^2).",
+      "explain": "A hash map gives O(1) lookup, so the whole solution becomes O(n)."
+    }
+  ],
+  "brute": {
+    "question": "What is the simplest way that surely works?",
+    "options": [
+      "Add the first two numbers only",
+      "Sort and return the first two indices",
+      "Try every pair (i, j) and check if they add up to target"
+    ],
+    "answer": 2,
+    "hint": "If you checked ALL pairs, could you ever miss the answer?",
+    "wrong": "The first two numbers may not add up; sorting changes the indices.",
+    "explain": "Check 2+7, 2+11, 2+15, 7+11... 2+7 = 9, so the answer is 0 1.",
+    "time": "O(n^2)",
+    "space": "O(1)"
+  },
+  "trace": {
+    "intro": "Let's run the hash map idea on nums = [2, 7, 11, 15], target = 9.",
+    "turns": [
+      {
+        "state": "i = 0, x = 2, seen = {}",
+        "question": "What is need = target - x?",
+        "options": [
+          "7",
+          "11",
+          "-7"
+        ],
+        "answer": 0,
+        "hint": "target is 9 and x is 2.",
+        "explain": "9 - 2 = 7. We need a 7 somewhere."
+      },
+      {
+        "state": "i = 0, need = 7, seen = {}",
+        "question": "7 is not in seen. What do we do now?",
+        "options": [
+          "Return [-1, -1]",
+          "Store it: seen = {2: 0}",
+          "Forget 2 and move on"
+        ],
+        "answer": 1,
+        "hint": "A later number might need 2 as its partner.",
+        "explain": "We save 2 with its index, so a later number can find it."
+      },
+      {
+        "state": "i = 1, x = 7, seen = {2: 0}",
+        "question": "need = 9 - 7 = 2. Is 2 in seen?",
+        "options": [
+          "No",
+          "Yes, at index 0",
+          "Yes, at index 1"
+        ],
+        "answer": 1,
+        "hint": "Look inside seen.",
+        "explain": "seen[2] = 0. We found the partner!"
+      },
+      {
+        "state": "i = 1, need = 2, seen[2] = 0",
+        "question": "What do we return?",
+        "options": [
+          "[1, 0]",
+          "[2, 7]",
+          "[0, 1]"
+        ],
+        "answer": 2,
+        "hint": "Return [seen[need], i].",
+        "explain": "[seen[2], 1] = [0, 1]. Done in one pass!"
+      }
+    ]
+  },
+  "blanks": {
+    "code": "def two_sum(nums, target):\n    seen = {}                    # number -> index\n    for i, x in enumerate(nums):\n        need = [[1]]        # complement\n        if [[2]]:\n            return [seen[need], i]\n        [[3]]",
+    "items": [
+      {
+        "options": [
+          "x - target",
+          "target - x",
+          "target + x"
+        ],
+        "answer": 1,
+        "hint": "x + need = target. Solve for need."
+      },
+      {
+        "options": [
+          "need in seen",
+          "x in seen",
+          "need in nums"
+        ],
+        "answer": 0,
+        "hint": "Have we already seen the partner?"
+      },
+      {
+        "options": [
+          "seen[i] = x",
+          "seen[need] = i",
+          "seen[x] = i"
+        ],
+        "answer": 2,
+        "hint": "The map goes number -> index."
+      }
+    ]
+  },
+  "solution": {
+    "code": "def two_sum(nums, target):\n    seen = {}                    # number -> index\n    for i, x in enumerate(nums):\n        need = target - x        # complement\n        if need in seen:\n            return [seen[need], i]\n        seen[x] = i",
+    "time": "O(n)",
+    "space": "O(n)",
+    "dry_run": "x=2 -> need 7, not seen, store {2:0}\nx=7 -> need 2, found at index 0 -> return [0, 1]"
+  }
+}

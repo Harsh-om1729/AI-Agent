@@ -1,0 +1,33 @@
+{
+ "id": "longest-repeating-character-replacement",
+ "order": 14,
+ "title": "Longest Repeating Character Replacement",
+ "link": "https://leetcode.com/problems/longest-repeating-character-replacement/",
+ "topic": "Sliding Window",
+ "pattern": "Sliding window",
+ "difficulty": "Medium",
+ "summary": "You may change up to k letters. Longest run of one same letter?",
+ "key_points": [
+  "count letters inside the window",
+  "window is fine if length - top count <= k",
+  "not fine → move left one step",
+  "O(n) time, O(26) space"
+ ],
+ "recall": {
+  "pattern_options": [
+   "Sliding window",
+   "Binary search",
+   "Backtracking"
+  ],
+  "complexity_options": [
+   "O(n)",
+   "O(n^2)",
+   "O(n log n)"
+  ],
+  "complexity": "O(n)"
+ },
+ "checked": true,
+ "reviewed": false,
+ "written_by": "Claude (AI), 2026-11-12; owner to read once",
+ "updated_at": "2026-11-12"
+}

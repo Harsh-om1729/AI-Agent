@@ -1,0 +1,33 @@
+{
+ "id": "two-sum",
+ "order": 1,
+ "title": "Two Sum",
+ "link": "https://leetcode.com/problems/two-sum/",
+ "topic": "Arrays & Hashing",
+ "pattern": "Complement lookup",
+ "difficulty": "Easy",
+ "summary": "Find two positions whose numbers add up to the target.",
+ "key_points": [
+  "hash map from value to index",
+  "look up target - x before storing x",
+  "O(n) time, O(n) space",
+  "store x after the check, so x never pairs with itself"
+ ],
+ "recall": {
+  "pattern_options": [
+   "Complement lookup",
+   "Sliding window",
+   "Binary search"
+  ],
+  "complexity_options": [
+   "O(n)",
+   "O(n log n)",
+   "O(n^2)"
+  ],
+  "complexity": "O(n)"
+ },
+ "checked": true,
+ "reviewed": false,
+ "written_by": "Claude (AI), 2026-11-12; owner to read once",
+ "updated_at": "2026-11-12"
+}

@@ -1,0 +1,33 @@
+{
+ "id": "best-time-to-buy-and-sell-stock",
+ "order": 12,
+ "title": "Best Time to Buy and Sell Stock",
+ "link": "https://leetcode.com/problems/best-time-to-buy-and-sell-stock/",
+ "topic": "Sliding Window",
+ "pattern": "Sliding window",
+ "difficulty": "Easy",
+ "summary": "Buy on one day, sell on a later day. Biggest profit?",
+ "key_points": [
+  "keep the lowest price seen so far",
+  "profit today = price - lowest so far",
+  "keep the best profit",
+  "O(n) time, O(1) space"
+ ],
+ "recall": {
+  "pattern_options": [
+   "Sliding window",
+   "Binary search",
+   "Backtracking"
+  ],
+  "complexity_options": [
+   "O(n)",
+   "O(n^2)",
+   "O(n log n)"
+  ],
+  "complexity": "O(n)"
+ },
+ "checked": true,
+ "reviewed": false,
+ "written_by": "Claude (AI), 2026-11-12; owner to read once",
+ "updated_at": "2026-11-12"
+}

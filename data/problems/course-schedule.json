@@ -1,0 +1,33 @@
+{
+ "id": "course-schedule",
+ "order": 39,
+ "title": "Course Schedule",
+ "link": "https://leetcode.com/problems/course-schedule/",
+ "topic": "Graphs",
+ "pattern": "Topological sort",
+ "difficulty": "Medium",
+ "summary": "Courses have prerequisites. Can you finish them all?",
+ "key_points": [
+  "edge: prerequisite → course",
+  "count in-degrees, queue every course with 0",
+  "pop, lower neighbours' in-degree, queue new zeros",
+  "all popped → true, else a cycle; O(V + E)"
+ ],
+ "recall": {
+  "pattern_options": [
+   "Topological sort",
+   "Greedy",
+   "Binary search"
+  ],
+  "complexity_options": [
+   "O(V + E)",
+   "O(V·E)",
+   "O(V^2)"
+  ],
+  "complexity": "O(V + E)"
+ },
+ "checked": true,
+ "reviewed": false,
+ "written_by": "Claude (AI), 2026-11-12; owner to read once",
+ "updated_at": "2026-11-12"
+}

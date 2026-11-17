@@ -1,0 +1,33 @@
+{
+ "id": "valid-palindrome",
+ "order": 8,
+ "title": "Valid Palindrome",
+ "link": "https://leetcode.com/problems/valid-palindrome/",
+ "topic": "Two Pointers",
+ "pattern": "Two pointers",
+ "difficulty": "Easy",
+ "summary": "Keep only letters and digits, ignore case. Same forwards and backwards?",
+ "key_points": [
+  "one pointer at each end",
+  "skip anything that is not a letter or digit",
+  "compare in lowercase, then move both inward",
+  "O(n) time, O(1) space"
+ ],
+ "recall": {
+  "pattern_options": [
+   "Two pointers",
+   "Hash set",
+   "Stack"
+  ],
+  "complexity_options": [
+   "O(n)",
+   "O(n^2)",
+   "O(n log n)"
+  ],
+  "complexity": "O(n)"
+ },
+ "checked": true,
+ "reviewed": false,
+ "written_by": "Claude (AI), 2026-11-12; owner to read once",
+ "updated_at": "2026-11-12"
+}

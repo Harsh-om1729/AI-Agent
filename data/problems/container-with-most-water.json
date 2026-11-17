@@ -1,0 +1,33 @@
+{
+ "id": "container-with-most-water",
+ "order": 10,
+ "title": "Container With Most Water",
+ "link": "https://leetcode.com/problems/container-with-most-water/",
+ "topic": "Two Pointers",
+ "pattern": "Two pointers",
+ "difficulty": "Medium",
+ "summary": "Pick two lines that hold the most water between them.",
+ "key_points": [
+  "start with pointers at both ends",
+  "area = shorter height × distance",
+  "move the shorter line inward",
+  "O(n) time, O(1) space"
+ ],
+ "recall": {
+  "pattern_options": [
+   "Two pointers",
+   "Monotonic stack",
+   "Binary search"
+  ],
+  "complexity_options": [
+   "O(n)",
+   "O(n^2)",
+   "O(n log n)"
+  ],
+  "complexity": "O(n)"
+ },
+ "checked": true,
+ "reviewed": false,
+ "written_by": "Claude (AI), 2026-11-12; owner to read once",
+ "updated_at": "2026-11-12"
+}

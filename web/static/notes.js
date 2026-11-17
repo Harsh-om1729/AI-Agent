@@ -134,18 +134,89 @@ function keyPointsCard(d) {
   return card;
 }
 
-function noteEditor(key, label, placeholder) {
-  const box = document.createElement("div"); box.className = "notebox"; box.dataset.key = key;
+/* Parts of a good pattern note. Tap a chip = a new line starts with it; the meter fills per part written. */
+const NOTE_PARTS = [
+  { chip: "+ When to use", line: "- when: ", re: /^\s*[-*]?\s*when\s*:\s*\S/im },
+  { chip: "+ Trick", line: "- trick: ", re: /^\s*[-*]?\s*trick\s*:\s*\S/im },
+  { chip: "+ Example", line: "- example: ", re: /^\s*[-*]?\s*example\s*:\s*\S/im },
+  { chip: "+ Trap", line: "- trap: ", re: /^\s*[-*]?\s*trap\s*:\s*\S/im },
+];
+
+/* The textarea grows with the text, so you never write inside a tiny scroll box. */
+function autoGrow(ta) {
+  const fit = () => { if (ta.closest(".writesheet")) { ta.style.height = ""; return; } ta.style.height = "auto"; ta.style.height = (ta.scrollHeight + 4) + "px"; };
+  ta.addEventListener("input", fit);
+  requestAnimationFrame(fit);
+  return fit;
+}
+
+/* Put text at the cursor on a new line (used by the chips). */
+function insertLine(ta, text) {
+  const s = ta.selectionStart ?? ta.value.length, before = ta.value.slice(0, s), after = ta.value.slice(s);
+  const pre = before && !before.endsWith("\n") ? "\n" : "";
+  ta.value = before + pre + text + after;
+  const at = (before + pre + text).length;
+  ta.focus(); ta.setSelectionRange(at, at);
+  ta.dispatchEvent(new Event("input"));
+}
+
+/* ⤢ Big page: the same textarea moves into a full-screen sheet of notebook paper, and back on close. */
+function openWriteSheet(box, title) {
+  const home = box.querySelector(".notework"), back = document.createComment("note");
+  home.replaceWith(back);
+  const sheet = document.createElement("div"); sheet.className = "writesheet"; sheet.setAttribute("role", "dialog"); sheet.setAttribute("aria-label", title);
+  const bar = document.createElement("div"); bar.className = "row between wsbar";
+  const h = document.createElement("b"); h.textContent = title;
+  const done = document.createElement("button"); done.className = "primary"; done.textContent = "✓ Done";
+  bar.append(h, done); sheet.append(bar, home);
+  document.body.appendChild(sheet); document.body.classList.add("noscroll");
+  const ta = home.querySelector("textarea"); ta.style.height = ""; ta.focus();
+  const close = () => {
+    document.removeEventListener("keydown", onKey);
+    ta.dispatchEvent(new Event("blur"));
+    back.replaceWith(home); sheet.remove(); document.body.classList.remove("noscroll");
+    ta.dispatchEvent(new Event("input")); ta.focus();
+  };
+  const onKey = (e) => { if (e.key === "Escape") close(); };
+  document.addEventListener("keydown", onKey);
+  done.onclick = close;
+}
+
+function noteEditor(key, label, placeholder, opts = {}) {
+  const box = document.createElement("div"); box.className = "notebox" + (opts.big ? " big" : ""); box.dataset.key = key;
   const head = document.createElement("div"); head.className = "row between";
   const lab = document.createElement("label"); lab.className = "label"; lab.textContent = label;
   const right = document.createElement("span"); right.className = "row"; right.style.gap = "8px";
   const state = document.createElement("span"); state.className = "muted small";
   const prev = document.createElement("button"); prev.className = "link small"; prev.textContent = "Preview";
   right.append(state, prev); head.append(lab, right);
-  const ta = document.createElement("textarea"); ta.rows = 4; ta.maxLength = 2000; ta.placeholder = placeholder;
+  const ta = document.createElement("textarea"); ta.rows = opts.big ? 10 : 5; ta.maxLength = 5000; ta.placeholder = placeholder;
   ta.value = NOTES.vals[key] || ""; const id = "note-" + key.replace(/[^a-z0-9]/gi, "-"); ta.id = id; lab.htmlFor = id;
   const md = document.createElement("div"); md.className = "md hidden";
-  box.append(head, ta, md);
+  const work = document.createElement("div"); work.className = "notework";   // the part that moves into the Big page
+  box.append(head, work);
+  if (opts.big) {
+    const chips = document.createElement("div"); chips.className = "notechips";
+    NOTE_PARTS.forEach(p => {
+      const b = document.createElement("button"); b.type = "button"; b.textContent = p.chip;
+      b.onclick = () => insertLine(ta, p.line); chips.appendChild(b);
+    });
+    const meter = document.createElement("div"); meter.className = "notemeter"; meter.setAttribute("aria-live", "polite");
+    const paint = () => {
+      const have = NOTE_PARTS.map(p => p.re.test(ta.value));
+      [...chips.children].forEach((b, i) => b.classList.toggle("done", have[i]));
+      const n = have.filter(Boolean).length;
+      meter.innerHTML = `<span class="dots">${NOTE_PARTS.map((_, i) => `<i class="${have[i] ? "on" : ""}"></i>`).join("")}</span>`
+        + `<span class="small">${["Tap a chip to start your note", "Good start! Add one more part", "Getting strong 💪", "Almost a perfect note!", "⭐ Perfect note: you can revise from this"][n]}</span>`;
+      box.classList.toggle("perfect", n === NOTE_PARTS.length);
+    };
+    ta.addEventListener("input", paint); paint();
+    const big = document.createElement("button"); big.className = "link small"; big.type = "button"; big.textContent = "⤢ Big page";
+    big.onclick = () => openWriteSheet(box, label);
+    right.prepend(big);
+    work.append(chips, ta, md, meter);
+  } else work.append(ta, md);
+  autoGrow(ta);
 
   let timer = null, saved = ta.value;
   const save = async () => {
@@ -155,6 +226,7 @@ function noteEditor(key, label, placeholder) {
     try {
       await api("/api/dsa/notes", { method: "POST", body: JSON.stringify({ key, body }) });
       saved = body; NOTES.vals[key] = body.trim(); state.textContent = body.trim() ? "Saved ✓" : "";
+      box.dispatchEvent(new CustomEvent("notesaved", { bubbles: true, detail: { key, has: !!body.trim() } }));
       if (body.trim()) markMethod("notebook");
     } catch (e) {
       state.textContent = e.status === 401 ? "Log in to save" : "Not saved: " + e.message;

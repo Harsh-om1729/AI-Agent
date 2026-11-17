@@ -1,0 +1,33 @@
+{
+ "id": "daily-temperatures",
+ "order": 18,
+ "title": "Daily Temperatures",
+ "link": "https://leetcode.com/problems/daily-temperatures/",
+ "topic": "Stack",
+ "pattern": "Monotonic stack",
+ "difficulty": "Medium",
+ "summary": "For each day, how many days until a warmer day?",
+ "key_points": [
+  "stack of indices with falling temperatures",
+  "a warmer day pops colder days and fills their answer",
+  "answer = today's index - popped index",
+  "O(n) time, O(n) space"
+ ],
+ "recall": {
+  "pattern_options": [
+   "Monotonic stack",
+   "Two pointers",
+   "Binary search"
+  ],
+  "complexity_options": [
+   "O(n)",
+   "O(n^2)",
+   "O(n log n)"
+  ],
+  "complexity": "O(n)"
+ },
+ "checked": true,
+ "reviewed": false,
+ "written_by": "Claude (AI), 2026-11-12; owner to read once",
+ "updated_at": "2026-11-12"
+}

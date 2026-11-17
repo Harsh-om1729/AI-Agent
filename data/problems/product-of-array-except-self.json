@@ -1,0 +1,33 @@
+{
+ "id": "product-of-array-except-self",
+ "order": 6,
+ "title": "Product of Array Except Self",
+ "link": "https://leetcode.com/problems/product-of-array-except-self/",
+ "topic": "Arrays & Hashing",
+ "pattern": "Prefix and suffix product",
+ "difficulty": "Medium",
+ "summary": "For each position, multiply all the other numbers. No division allowed.",
+ "key_points": [
+  "answer[i] = product left of i × product right of i",
+  "pass 1: prefix products, left to right",
+  "pass 2: multiply by a running suffix, right to left",
+  "O(n) time, O(1) extra besides the answer"
+ ],
+ "recall": {
+  "pattern_options": [
+   "Prefix and suffix product",
+   "Sliding window",
+   "Monotonic stack"
+  ],
+  "complexity_options": [
+   "O(n)",
+   "O(n^2)",
+   "O(n log n)"
+  ],
+  "complexity": "O(n)"
+ },
+ "checked": true,
+ "reviewed": false,
+ "written_by": "Claude (AI), 2026-11-12; owner to read once",
+ "updated_at": "2026-11-12"
+}

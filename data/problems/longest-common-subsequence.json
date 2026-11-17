@@ -1,0 +1,33 @@
+{
+ "id": "longest-common-subsequence",
+ "order": 47,
+ "title": "Longest Common Subsequence",
+ "link": "https://leetcode.com/problems/longest-common-subsequence/",
+ "topic": "Dynamic Programming",
+ "pattern": "2-D DP",
+ "difficulty": "Medium",
+ "summary": "Longest list of letters found in both words, in the same order.",
+ "key_points": [
+  "dp[i][j] = answer for first i and first j letters",
+  "letters equal → dp[i - 1][j - 1] + 1",
+  "else max(dp[i - 1][j], dp[i][j - 1])",
+  "O(m·n) time and space"
+ ],
+ "recall": {
+  "pattern_options": [
+   "2-D DP",
+   "Sliding window",
+   "Two pointers"
+  ],
+  "complexity_options": [
+   "O(m·n)",
+   "O(2^(m + n))",
+   "O(m + n)"
+  ],
+  "complexity": "O(m·n)"
+ },
+ "checked": true,
+ "reviewed": false,
+ "written_by": "Claude (AI), 2026-11-12; owner to read once",
+ "updated_at": "2026-11-12"
+}

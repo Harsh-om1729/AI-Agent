@@ -273,6 +273,61 @@ CREATE TABLE IF NOT EXISTS tutor_state (              -- hint ladder level per s
     updated_at  TEXT NOT NULL,
     PRIMARY KEY (user_id, question_id)
 );
+
+-- Revision-first DSA (DSA.md, 2026-11-12): "Solve anywhere, revise here." ----------
+CREATE TABLE IF NOT EXISTS problems (                  -- our list of popular problems: title + link + OUR key points
+    id          TEXT PRIMARY KEY,                     -- e.g. two-sum
+    title       TEXT NOT NULL,
+    link        TEXT NOT NULL,
+    topic       TEXT NOT NULL,
+    pattern     TEXT NOT NULL,
+    difficulty  TEXT NOT NULL,
+    data_json   TEXT NOT NULL,                        -- the whole problem file (summary, key_points, recall)
+    checked     INTEGER NOT NULL DEFAULT 0,
+    order_no    INTEGER NOT NULL DEFAULT 0,
+    updated_at  TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS user_problems (             -- one row per problem a student solved somewhere
+    id          INTEGER PRIMARY KEY,
+    user_id     INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    problem_id  TEXT,                                 -- our list (NULL for a custom problem)
+    custom_json TEXT,                                 -- custom: {title, link, topic, pattern, summary, key_points, approach}
+    box         INTEGER NOT NULL DEFAULT 0,           -- 0-4 -> next gap 1, 3, 7, 15, 30 days
+    due_on      TEXT NOT NULL,                        -- India day
+    status      TEXT NOT NULL DEFAULT 'new',          -- new | remembered | partly | forgot (last result)
+    first_rating TEXT NOT NULL,                       -- easy | hints | struggled
+    reviews     INTEGER NOT NULL DEFAULT 0,
+    last_review TEXT,
+    created_at  TEXT NOT NULL,
+    UNIQUE (user_id, problem_id)
+);
+CREATE INDEX IF NOT EXISTS idx_up_due ON user_problems(user_id, due_on);
+CREATE TABLE IF NOT EXISTS memory_reviews (            -- one row per revision (write-the-approach or 30-second recall)
+    id          INTEGER PRIMARY KEY,
+    user_id     INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    up_id       INTEGER NOT NULL REFERENCES user_problems(id) ON DELETE CASCADE,
+    mode        TEXT NOT NULL,                        -- write | recall
+    result      TEXT NOT NULL,                        -- remembered | partly | forgot
+    box_before  INTEGER NOT NULL,
+    box_after   INTEGER NOT NULL,
+    day         TEXT NOT NULL,                        -- India day
+    created_at  TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_mr_user_day ON memory_reviews(user_id, day);
+CREATE TABLE IF NOT EXISTS user_settings (
+    user_id      INTEGER PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
+    daily_cap    INTEGER NOT NULL DEFAULT 5,
+    remind_hour  INTEGER,                             -- 0-23 India time; NULL = no reminder
+    updated_at   TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS reports (                   -- "Report a mistake" on a problem
+    id          INTEGER PRIMARY KEY,
+    user_id     INTEGER REFERENCES users(id) ON DELETE SET NULL,
+    problem_id  TEXT NOT NULL,
+    body        TEXT NOT NULL,
+    status      TEXT NOT NULL DEFAULT 'open',
+    created_at  TEXT NOT NULL
+);
 """
 
 # Columns added after the first launch: old databases get them here (CREATE TABLE IF NOT EXISTS skips old tables).

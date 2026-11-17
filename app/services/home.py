@@ -6,7 +6,7 @@ attempts.created_at is UTC, so SQL shifts it by +330 minutes (5h 30m) to get the
 import sqlite3
 from datetime import date, timedelta
 
-from app.services import bank, method, revision, xp
+from app.services import bank, memory, method, revision, xp
 
 MAX_PING_SECONDS = 60          # the page pings every 30 s; never trust more than 60 s per ping
 MAX_DAY_SECONDS = 16 * 3600    # nobody studies more than 16 hours a day
@@ -75,6 +75,17 @@ def today_mission(db: sqlite3.Connection, user_id: int, on: date | None = None) 
     ).fetchall()
     old = sorted((r for r in rows if r["prev_day"]), key=lambda r: r["prev_day"])
     tasks = []
+    # 🔁 revision-first DSA (DSA.md): the problems due today come first
+    mem = memory.today_page(db, user_id, on)
+    if not mem["total"]:
+        tasks.append({"kind": "memory", "title": "Tick the problems you already solved", "done": False,
+                      "why": "1 minute · they come back right before you forget them"})
+    elif mem["due"]:
+        n = len(mem["due"])
+        tasks.append({"kind": "memory", "title": f"Revise {n} problem{'s' if n > 1 else ''}", "done": False,
+                      "why": f"About {mem['minutes']} minutes · first: {mem['due'][0]['title']}"})
+    elif mem["done_today"]:
+        tasks.append({"kind": "memory", "title": "Revisions", "done": True, "why": f"{mem['done_today']} revised today ✓"})
     revisits = method.for_mission(db, user_id, on)
     for v in revisits:
         tasks.append({

@@ -1,0 +1,33 @@
+{
+ "id": "number-of-1-bits",
+ "order": 49,
+ "title": "Number of 1 Bits",
+ "link": "https://leetcode.com/problems/number-of-1-bits/",
+ "topic": "Strings & Bits",
+ "pattern": "Bit manipulation",
+ "difficulty": "Easy",
+ "summary": "Count how many 1s are in a number's binary form.",
+ "key_points": [
+  "n & (n - 1) removes the lowest 1 bit",
+  "count steps until n becomes 0",
+  "or: check n & 1, then shift right",
+  "O(log n) time, O(1) space"
+ ],
+ "recall": {
+  "pattern_options": [
+   "Bit manipulation",
+   "Two pointers",
+   "Sliding window"
+  ],
+  "complexity_options": [
+   "O(log n)",
+   "O(n)",
+   "O(n log n)"
+  ],
+  "complexity": "O(log n)"
+ },
+ "checked": true,
+ "reviewed": false,
+ "written_by": "Claude (AI), 2026-11-12; owner to read once",
+ "updated_at": "2026-11-12"
+}

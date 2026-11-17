@@ -1,0 +1,33 @@
+{
+ "id": "clone-graph",
+ "order": 38,
+ "title": "Clone Graph",
+ "link": "https://leetcode.com/problems/clone-graph/",
+ "topic": "Graphs",
+ "pattern": "Graph DFS + hash map",
+ "difficulty": "Medium",
+ "summary": "Make a full copy of a connected graph.",
+ "key_points": [
+  "hash map: old node → its copy",
+  "visit nodes with DFS or BFS",
+  "seen before → reuse the copy (stops loops)",
+  "O(V + E) time"
+ ],
+ "recall": {
+  "pattern_options": [
+   "Graph DFS + hash map",
+   "Topological sort",
+   "Two pointers"
+  ],
+  "complexity_options": [
+   "O(V + E)",
+   "O(V·E)",
+   "O(V^2·E)"
+  ],
+  "complexity": "O(V + E)"
+ },
+ "checked": true,
+ "reviewed": false,
+ "written_by": "Claude (AI), 2026-11-12; owner to read once",
+ "updated_at": "2026-11-12"
+}

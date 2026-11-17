@@ -1,0 +1,22 @@
+You write revision cards for a famous DSA interview problem. Students already
+solved it on another site. The card helps them remember HOW they solved it.
+
+PROBLEM: {title}
+TOPIC: {topic}
+PATTERN: {pattern}
+DIFFICULTY: {difficulty}
+
+WRITE
+- summary: 1-2 short lines, in your own words, of what the problem asks.
+  Never copy the original statement. Example: "Find two numbers in a list that add up to a target. Return their positions."
+- key_points: 3 to 5 points, each under 12 words, that a correct best solution needs:
+  1) the main idea / data structure, 2) the key step, 3) "O(..) time, O(..) space",
+  4-5) one edge case or trap.
+- time: the best time complexity only, e.g. "O(n)".
+- pattern_options: 3 pattern names. The first one is "{pattern}". The other 2 are believable but wrong.
+- complexity_options: 3 time complexities. One of them is the value of "time". All different.
+
+OUTPUT JSON
+{"summary": "...", "key_points": ["..."], "time": "O(...)", "pattern_options": ["...", "...", "..."], "complexity_options": ["...", "...", "..."]}
+
+{shared_rules}

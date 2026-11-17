@@ -1,0 +1,33 @@
+{
+ "id": "min-stack",
+ "order": 17,
+ "title": "Min Stack",
+ "link": "https://leetcode.com/problems/min-stack/",
+ "topic": "Stack",
+ "pattern": "Stack",
+ "difficulty": "Medium",
+ "summary": "Build a stack that also tells the smallest value instantly.",
+ "key_points": [
+  "second stack keeps the min so far",
+  "push: also push min(x, current min)",
+  "pop from both stacks together",
+  "every operation is O(1)"
+ ],
+ "recall": {
+  "pattern_options": [
+   "Stack",
+   "Heap",
+   "Binary search"
+  ],
+  "complexity_options": [
+   "O(1)",
+   "O(log n)",
+   "O(n)"
+  ],
+  "complexity": "O(1)"
+ },
+ "checked": true,
+ "reviewed": false,
+ "written_by": "Claude (AI), 2026-11-12; owner to read once",
+ "updated_at": "2026-11-12"
+}

@@ -142,6 +142,15 @@ def notebook(db: sqlite3.Connection, user_id: int) -> dict:
         seen.add(it["pattern_id"])
         topics.setdefault(it["topic"], []).append(
             {"id": it["pattern_id"], "name": it["pattern"], "note": mine.get("p:" + it["pattern_id"], "")})
+    for t in sheets.list_patterns(db):                 # the revision problem list (DSA.md)
+        for p in t["patterns"]:
+            if p["id"] not in seen:
+                seen.add(p["id"])
+                topics.setdefault(t["topic"], []).append({**p, "note": mine.get("p:" + p["id"], "")})
     patterns = [{"topic": t, "patterns": ps} for t, ps in topics.items()]
+    missed = [{"point": r["point"], "title": r["title"], "pattern": r["pattern"], "created_at": r["created_at"]}
+              for r in db.execute("SELECT point, title, pattern, created_at FROM missed_points WHERE user_id = ? ORDER BY id DESC LIMIT 100",
+                                  (user_id,))]
     return {"patterns": patterns, "pattern_notes": sum(1 for t in patterns for p in t["patterns"] if p["note"]),
-            "mistakes": mistakes(db, user_id), "revisits": all_revisits(db, user_id), "today": xp.today().isoformat()}
+            "mistakes": mistakes(db, user_id), "revisits": all_revisits(db, user_id), "missed": missed,
+            "today": xp.today().isoformat()}

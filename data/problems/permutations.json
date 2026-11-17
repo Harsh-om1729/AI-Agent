@@ -1,0 +1,33 @@
+{
+ "id": "permutations",
+ "order": 28,
+ "title": "Permutations",
+ "link": "https://leetcode.com/problems/permutations/",
+ "topic": "Recursion & Backtracking",
+ "pattern": "Backtracking",
+ "difficulty": "Medium",
+ "summary": "List every order of a set of different numbers.",
+ "key_points": [
+  "fill the order one place at a time",
+  "used[] marks numbers already placed",
+  "full length → save a copy",
+  "undo after the call; O(n·n!) time"
+ ],
+ "recall": {
+  "pattern_options": [
+   "Backtracking",
+   "Greedy",
+   "Sliding window"
+  ],
+  "complexity_options": [
+   "O(n·n!)",
+   "O(2^n)",
+   "O(n^2)"
+  ],
+  "complexity": "O(n·n!)"
+ },
+ "checked": true,
+ "reviewed": false,
+ "written_by": "Claude (AI), 2026-11-12; owner to read once",
+ "updated_at": "2026-11-12"
+}

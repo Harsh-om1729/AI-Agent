@@ -1,0 +1,33 @@
+{
+ "id": "kth-largest-element-in-an-array",
+ "order": 35,
+ "title": "Kth Largest Element in an Array",
+ "link": "https://leetcode.com/problems/kth-largest-element-in-an-array/",
+ "topic": "Heap",
+ "pattern": "Heap",
+ "difficulty": "Medium",
+ "summary": "Find the k-th biggest number in a list.",
+ "key_points": [
+  "min-heap that holds k numbers",
+  "push each number; size > k → pop the smallest",
+  "top of the heap = k-th largest",
+  "O(n log k) time; quickselect is O(n) on average"
+ ],
+ "recall": {
+  "pattern_options": [
+   "Heap",
+   "Two pointers",
+   "Sliding window"
+  ],
+  "complexity_options": [
+   "O(n log k)",
+   "O(n^2)",
+   "O(k^2)"
+  ],
+  "complexity": "O(n log k)"
+ },
+ "checked": true,
+ "reviewed": false,
+ "written_by": "Claude (AI), 2026-11-12; owner to read once",
+ "updated_at": "2026-11-12"
+}

@@ -26,14 +26,28 @@ keeping a 🔥 streak and levelling up. The AI never just gives the answer.
 
 `uvicorn app.main:app --reload` (inside `.venv`) and the old `uvicorn app:app` also still work.
 
-## Make the question bank (once, on your laptop)
+## The revision problem list (DSA tab → 🔁 Revise)
+
+"Solve anywhere, revise here." Students tick problems they solved on LeetCode etc., and each one
+comes back for a 2-minute check right before they forget it (plan: `DSA.md`).
+
+```
+.venv/bin/python scripts/problems.py check     # code checks on every data/problems/*.json (no AI)
+.venv/bin/python scripts/problems.py fill      # AI fills new stub files, a second AI checks them
+.venv/bin/python scripts/seed_db.py            # load into the app (also loads the guided questions)
+```
+- One file per problem in `data/problems/`: title, link, topic, pattern, difficulty (you write these),
+  then summary, key points and recall options (`fill` writes them). Never copy a problem statement.
+- `"reviewed": false` = nobody has read it yet. Read each one once, then set it to `true`.
+
+## Make the guided question bank (optional, on your laptop)
 
 ```
 .venv/bin/python scripts/pregenerate.py --topic arr   # AI writes + our code proves each question
 .venv/bin/python scripts/fetch_codeforces.py           # "practise more" links (official API)
 .venv/bin/python scripts/seed_db.py                    # load checked questions into the app
 ```
-- Ideas live in `data/syllabus.json` (6 topics, 50 questions). Edit titles/ideas there.
+- Ideas live in `data/syllabus.json` (empty since 2026-11-12: add your own ideas there).
 - Each question is proven: the fast solution and a slow brute force must print the same answer on
   every test. A second AI reviews the steps. Saved to `data/questions/<id>.json`.
 - It takes about 2–5 minutes per question (free AI limits). Safe to stop and run again: done
@@ -119,7 +133,7 @@ keeping a 🔥 streak and levelling up. The AI never just gives the answer.
 .venv/bin/python scripts/eval_prompts.py               # after ANY prompt change: run the saved cases in tests/prompts/ with the real AI
 .venv/bin/python scripts/grade_agreement.py            # Revise mode vs 3 human graders (goal: 85% agreement)
 ```
-- Ideas live in `data/syllabus.json` (6 topics, 50 questions). Edit titles/ideas there.
+- Ideas live in `data/syllabus.json` (empty since 2026-11-12: add your own ideas there).
 - Each question is proven: the fast solution and a slow brute force must print the same answer on
   every test. A second AI reviews the steps. Saved to `data/questions/<id>.json`.
 - It takes about 2–5 minutes per question (free AI limits). Safe to stop and run again: done

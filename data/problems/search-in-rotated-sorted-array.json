@@ -1,0 +1,33 @@
+{
+ "id": "search-in-rotated-sorted-array",
+ "order": 20,
+ "title": "Search in Rotated Sorted Array",
+ "link": "https://leetcode.com/problems/search-in-rotated-sorted-array/",
+ "topic": "Binary Search",
+ "pattern": "Binary search",
+ "difficulty": "Medium",
+ "summary": "A sorted list was turned around at some point. Find the target.",
+ "key_points": [
+  "one half around mid is always sorted",
+  "check if the target lies inside the sorted half",
+  "search that half, else the other half",
+  "O(log n) time, O(1) space"
+ ],
+ "recall": {
+  "pattern_options": [
+   "Binary search",
+   "Two pointers",
+   "Sliding window"
+  ],
+  "complexity_options": [
+   "O(log n)",
+   "O(n)",
+   "O(n log n)"
+  ],
+  "complexity": "O(log n)"
+ },
+ "checked": true,
+ "reviewed": false,
+ "written_by": "Claude (AI), 2026-11-12; owner to read once",
+ "updated_at": "2026-11-12"
+}

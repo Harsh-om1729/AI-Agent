@@ -1,0 +1,33 @@
+{
+ "id": "linked-list-cycle",
+ "order": 25,
+ "title": "Linked List Cycle",
+ "link": "https://leetcode.com/problems/linked-list-cycle/",
+ "topic": "Linked List",
+ "pattern": "Fast and slow pointers",
+ "difficulty": "Easy",
+ "summary": "Does the linked list loop back on itself?",
+ "key_points": [
+  "slow moves 1 step, fast moves 2",
+  "they meet → there is a cycle",
+  "fast reaches None → no cycle",
+  "O(n) time, O(1) space"
+ ],
+ "recall": {
+  "pattern_options": [
+   "Fast and slow pointers",
+   "Dummy head merge",
+   "Binary search"
+  ],
+  "complexity_options": [
+   "O(n)",
+   "O(n^2)",
+   "O(n log n)"
+  ],
+  "complexity": "O(n)"
+ },
+ "checked": true,
+ "reviewed": false,
+ "written_by": "Claude (AI), 2026-11-12; owner to read once",
+ "updated_at": "2026-11-12"
+}

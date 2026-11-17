@@ -43,7 +43,7 @@ def _pool(db: sqlite3.Connection, user_id: int) -> list[dict]:
         for it in t["items"]:
             if it["status"] in ("done", "revise"):
                 items.append({**it, "note": note.get(it["key"], "")})
-    for name in ("my_sheet", "striver_sheet"):       # other sheets: problems the student wrote a note for
+    for name in ("my_sheet",):       # other sheets: problems the student wrote a note for
         for t in getattr(sheets, name)(db, user_id)["topics"]:
             for it in t["items"]:
                 if len(it["note"]) >= 8:
@@ -95,10 +95,6 @@ def _answer(db: sqlite3.Connection, user_id: int, kind: str, key: str) -> tuple[
             return s["time"], f"Best solution for {it['title']}: time {s['time']}, space {s.get('space', '?')}."
         if kind == "note":
             return it["title"], f"That was your note for {it['title']}."
-    if key.startswith("s:") and kind == "note":
-        it = next((i for i in sheets.striver_items() if i["key"] == key), None)
-        if it:
-            return it["title"], f"That was your note for {it['title']}."
     if key.startswith("m:") and kind == "note" and key[2:].isdigit():
         row = db.execute("SELECT title FROM sheet_items WHERE id = ? AND user_id = ?", (int(key[2:]), user_id)).fetchone()
         if row:
@@ -139,7 +135,7 @@ def make_quiz(db: sqlite3.Connection, user_id: int, size: int = QUIZ_SIZE, seed:
     later = [it for it in pool if it["key"] in boxes and boxes[it["key"]]["due_on"] > today]
     rng.shuffle(fresh)
     rng.shuffle(later)
-    titles = [it["title"] for it in pool] + [it["title"] for it in sheets.our_items()] + [it["title"] for it in sheets.striver_items()]
+    titles = [it["title"] for it in pool] + [it["title"] for it in sheets.our_items()]
     questions = []
     for it in due + fresh + later:
         if len(questions) >= size:

@@ -25,7 +25,6 @@ async function loadSheet() {
   $("addBox").classList.toggle("hidden", SHEET.pick !== "mine");
   $("sheetCredit").textContent = {
     ours: "Problem titles and links go to LeetCode. Questions on our site are written by us.",
-    striver: "Problem list and order by Striver (takeuforward.org). Solve each one on its own site, then tick it here.",
     mine: "We save only the title and link. Tick it here after you solve it on that site.",
   }[SHEET.pick];
   $("sheetList").innerHTML = '<p class="muted small">Loading…</p>';
@@ -222,7 +221,8 @@ async function addLinks() {
 
 document.addEventListener("DOMContentLoaded", () => {
   loadPrefs();
-  $("tabBank").onclick = () => { location.hash = "#dsa"; };
+  $("tabBank").onclick = () => { location.hash = "#guided"; };
+  $("tabRev").onclick = () => { location.hash = "#dsa"; };
   $("tabSheet").onclick = () => { location.hash = "#sheet"; };
   $("sheetPick").onchange = () => {
     if ($("sheetPick").value === "mine" && !me) { $("sheetPick").value = "ours"; openAuth("signup", "sheet"); return; }

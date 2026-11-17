@@ -1,0 +1,33 @@
+{
+ "id": "binary-search",
+ "order": 19,
+ "title": "Binary Search",
+ "link": "https://leetcode.com/problems/binary-search/",
+ "topic": "Binary Search",
+ "pattern": "Binary search",
+ "difficulty": "Easy",
+ "summary": "Find the target's position in a sorted list, or -1.",
+ "key_points": [
+  "low = 0, high = n - 1",
+  "mid = (low + high) // 2, compare with target",
+  "drop the half that cannot have the target",
+  "O(log n) time, O(1) space"
+ ],
+ "recall": {
+  "pattern_options": [
+   "Binary search",
+   "Two pointers",
+   "Hash set"
+  ],
+  "complexity_options": [
+   "O(log n)",
+   "O(n)",
+   "O(n log n)"
+  ],
+  "complexity": "O(log n)"
+ },
+ "checked": true,
+ "reviewed": false,
+ "written_by": "Claude (AI), 2026-11-12; owner to read once",
+ "updated_at": "2026-11-12"
+}

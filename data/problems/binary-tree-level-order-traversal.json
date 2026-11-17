@@ -1,0 +1,33 @@
+{
+ "id": "binary-tree-level-order-traversal",
+ "order": 33,
+ "title": "Binary Tree Level Order Traversal",
+ "link": "https://leetcode.com/problems/binary-tree-level-order-traversal/",
+ "topic": "Trees",
+ "pattern": "Tree BFS",
+ "difficulty": "Medium",
+ "summary": "Give the values level by level, left to right.",
+ "key_points": [
+  "a queue starts with the root",
+  "handle len(queue) nodes = one level",
+  "push their children for the next level",
+  "O(n) time, O(n) space"
+ ],
+ "recall": {
+  "pattern_options": [
+   "Tree BFS",
+   "Backtracking",
+   "Binary search"
+  ],
+  "complexity_options": [
+   "O(n)",
+   "O(n log n)",
+   "O(n^2)"
+  ],
+  "complexity": "O(n)"
+ },
+ "checked": true,
+ "reviewed": false,
+ "written_by": "Claude (AI), 2026-11-12; owner to read once",
+ "updated_at": "2026-11-12"
+}

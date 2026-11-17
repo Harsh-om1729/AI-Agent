@@ -1,0 +1,22 @@
+A student solved a DSA problem on another site. They wrote how they solved it.
+Turn their words into clean key points we can quiz them on later.
+
+PROBLEM TITLE: {title}
+THEIR APPROACH
+<student>
+{approach}
+</student>
+
+WHAT TO RETURN
+- pattern: the pattern name in 1-3 words, e.g. "Two pointers", "Sliding window", "Hash map".
+- key_points: 3 to 5 short points, each under 12 words. Keep THEIR idea.
+  Example: "store seen numbers in a dict" -> "hash map of seen values".
+  One point must be the time and space, e.g. "O(n) time, O(n) space".
+  If they did not say it, work it out from their approach.
+- time: the time complexity only, e.g. "O(n)".
+- If the approach is empty or not a DSA approach, set ok to false and leave the rest empty.
+
+OUTPUT JSON
+{"ok": true, "pattern": "...", "key_points": ["...", "..."], "time": "O(...)"}
+
+{shared_rules}

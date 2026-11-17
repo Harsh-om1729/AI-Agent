@@ -1,0 +1,33 @@
+{
+ "id": "combination-sum",
+ "order": 29,
+ "title": "Combination Sum",
+ "link": "https://leetcode.com/problems/combination-sum/",
+ "topic": "Recursion & Backtracking",
+ "pattern": "Backtracking",
+ "difficulty": "Medium",
+ "summary": "Every combo of numbers that adds up to the target. A number may be used again.",
+ "key_points": [
+  "choose only from index i onward, so combos don't repeat",
+  "reuse allowed: recurse again with the same i",
+  "sum > target → stop; sum == target → save",
+  "undo the choice after each call"
+ ],
+ "recall": {
+  "pattern_options": [
+   "Backtracking",
+   "Greedy",
+   "Sliding window"
+  ],
+  "complexity_options": [
+   "Exponential",
+   "O(n^2)",
+   "O(n log n)"
+  ],
+  "complexity": "Exponential"
+ },
+ "checked": true,
+ "reviewed": false,
+ "written_by": "Claude (AI), 2026-11-12; owner to read once",
+ "updated_at": "2026-11-12"
+}

@@ -1,0 +1,33 @@
+{
+ "id": "number-of-islands",
+ "order": 37,
+ "title": "Number of Islands",
+ "link": "https://leetcode.com/problems/number-of-islands/",
+ "topic": "Graphs",
+ "pattern": "Grid DFS/BFS",
+ "difficulty": "Medium",
+ "summary": "Count the groups of connected land cells in a grid.",
+ "key_points": [
+  "scan every cell",
+  "land found → count + 1, then flood it",
+  "flood = DFS or BFS that marks land as visited",
+  "O(m·n) time"
+ ],
+ "recall": {
+  "pattern_options": [
+   "Grid DFS/BFS",
+   "Sliding window",
+   "Binary search"
+  ],
+  "complexity_options": [
+   "O(m·n)",
+   "O((m·n)^2)",
+   "O(m + n)"
+  ],
+  "complexity": "O(m·n)"
+ },
+ "checked": true,
+ "reviewed": false,
+ "written_by": "Claude (AI), 2026-11-12; owner to read once",
+ "updated_at": "2026-11-12"
+}

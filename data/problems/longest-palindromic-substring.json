@@ -1,0 +1,33 @@
+{
+ "id": "longest-palindromic-substring",
+ "order": 50,
+ "title": "Longest Palindromic Substring",
+ "link": "https://leetcode.com/problems/longest-palindromic-substring/",
+ "topic": "Strings & Bits",
+ "pattern": "Expand around center",
+ "difficulty": "Medium",
+ "summary": "Longest part of a string that reads the same both ways.",
+ "key_points": [
+  "each letter and each gap can be a center",
+  "expand outward while both ends match",
+  "keep the longest start and length",
+  "O(n^2) time, O(1) space"
+ ],
+ "recall": {
+  "pattern_options": [
+   "Expand around center",
+   "Sliding window",
+   "Binary search"
+  ],
+  "complexity_options": [
+   "O(n^2)",
+   "O(n^3)",
+   "O(2^n)"
+  ],
+  "complexity": "O(n^2)"
+ },
+ "checked": true,
+ "reviewed": false,
+ "written_by": "Claude (AI), 2026-11-12; owner to read once",
+ "updated_at": "2026-11-12"
+}

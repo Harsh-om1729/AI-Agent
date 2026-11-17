@@ -1,0 +1,33 @@
+{
+ "id": "top-k-frequent-elements",
+ "order": 5,
+ "title": "Top K Frequent Elements",
+ "link": "https://leetcode.com/problems/top-k-frequent-elements/",
+ "topic": "Arrays & Hashing",
+ "pattern": "Bucket sort",
+ "difficulty": "Medium",
+ "summary": "Return the k numbers that appear most often.",
+ "key_points": [
+  "count each number with a hash map",
+  "bucket i holds numbers seen i times",
+  "walk buckets from high to low until k are picked",
+  "O(n) time; a size-k heap gives O(n log k)"
+ ],
+ "recall": {
+  "pattern_options": [
+   "Bucket sort",
+   "Two pointers",
+   "Binary search"
+  ],
+  "complexity_options": [
+   "O(n)",
+   "O(n log n)",
+   "O(n^2)"
+  ],
+  "complexity": "O(n)"
+ },
+ "checked": true,
+ "reviewed": false,
+ "written_by": "Claude (AI), 2026-11-12; owner to read once",
+ "updated_at": "2026-11-12"
+}

@@ -1,9 +1,7 @@
-"""Sheet Tracker: tick off problems in OUR sheet, the Striver A2Z sheet, or "My Sheet" (the student's own links).
+"""Sheet Tracker: tick off problems in OUR sheet or "My Sheet" (the student's own links).
 
 Data rules: My Sheet stores only title, topic, difficulty and the link. We never fetch or copy
 problem statements; the title is made from the link itself (two-sum -> "Two Sum").
-Striver A2Z = data/sheets/striver_a2z.json: titles + links only, credited to Striver (takeuforward);
-the list belongs to them, every problem opens on its own site. Keys: s:<a2z id>.
 """
 import json
 import re
@@ -56,9 +54,33 @@ def our_item(question_id: str) -> dict | None:
     return next((it for it in our_items() if it["id"] == question_id), None)
 
 
+def pattern_slug(name: str) -> str:
+    """'Sort + two pointers' -> 'pl-sort-two-pointers' (patterns of the revision problem list)."""
+    return "pl-" + re.sub(r"[^a-z0-9]+", "-", name.lower()).strip("-")
+
+
+def list_patterns(db: sqlite3.Connection | None = None) -> list[dict]:
+    """Patterns of the revision problem list (DSA.md), by topic, in list order: [{topic, patterns: [{id, name}]}]."""
+    from app.db import get_db
+    def read(conn):
+        return conn.execute("SELECT topic, pattern, MIN(order_no) AS o FROM problems WHERE checked = 1"
+                            " GROUP BY topic, pattern ORDER BY MIN(order_no)").fetchall()
+    if db is not None:
+        rows = read(db)
+    else:
+        with get_db() as conn:
+            rows = read(conn)
+    out: dict[str, list] = {}
+    for r in rows:
+        out.setdefault(r["topic"], []).append({"id": pattern_slug(r["pattern"]), "name": r["pattern"]})
+    return [{"topic": t, "patterns": ps} for t, ps in out.items()]
+
+
 def pattern_ids() -> dict[str, str]:
-    """pattern id -> pattern name."""
-    return {p["id"]: p["name"] for t in syllabus()["topics"] for p in t["patterns"]}
+    """pattern id -> pattern name (our old syllabus + the revision problem list)."""
+    ids = {p["id"]: p["name"] for t in syllabus()["topics"] for p in t["patterns"]}
+    ids.update({p["id"]: p["name"] for t in list_patterns() for p in t["patterns"]})
+    return ids
 
 
 def topic_names() -> list[str]:
@@ -192,35 +214,6 @@ def remove_item(db: sqlite3.Connection, user_id: int, item_id: int) -> bool:
     return cur.rowcount > 0
 
 
-# ---------- Striver A2Z (titles + links only) ----------
-
-@lru_cache(maxsize=2)
-def _striver(mtime: float) -> dict:
-    return json.loads((config.DATA_DIR / "sheets" / "striver_a2z.json").read_text(encoding="utf-8"))
-
-
-def striver() -> dict:
-    path = config.DATA_DIR / "sheets" / "striver_a2z.json"
-    return _striver(path.stat().st_mtime)
-
-
-def striver_items() -> list[dict]:
-    return [{**it, "key": "s:" + it["id"], "topic": f"Step {it['step']} · {it['step_title']}"} for it in striver()["items"]]
-
-
-def striver_sheet(db: sqlite3.Connection, user_id: int | None) -> dict:
-    prog = _progress(db, user_id)
-    note = notes.get_many(db, user_id)
-    items = []
-    for it in striver_items():
-        p = prog.get(it["key"])
-        items.append({"key": it["key"], "title": it["title"], "difficulty": it["difficulty"], "url": it["url"], "pattern": "",
-                      "topic": it["topic"], "status": p["status"] if p else "todo", "auto": False, "note": note.get(it["key"], "")})
-    days = [_ist_day(p["updated_at"]) for k, p in prog.items() if k.startswith("s:") and p["status"] == "done"]
-    d = striver()
-    return {"name": "striver", **_group(items), "week": _week(days), "credit": d["credit"], "source": d["source"]}
-
-
 # ---------- reading a sheet ----------
 
 def _progress(db: sqlite3.Connection, user_id: int | None) -> dict[str, sqlite3.Row]:
@@ -310,8 +303,6 @@ def my_sheet(db: sqlite3.Connection, user_id: int) -> dict:
 def valid_key(db: sqlite3.Connection, user_id: int, key: str) -> bool:
     if key.startswith("q:"):
         return any(it["key"] == key for it in our_items())
-    if key.startswith("s:"):
-        return any(it["key"] == key for it in striver_items())
     if key.startswith("m:") and key[2:].isdigit():
         return db.execute("SELECT 1 FROM sheet_items WHERE id = ? AND user_id = ?", (int(key[2:]), user_id)).fetchone() is not None
     return False

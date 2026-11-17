@@ -1,0 +1,33 @@
+{
+ "id": "minimum-window-substring",
+ "order": 15,
+ "title": "Minimum Window Substring",
+ "link": "https://leetcode.com/problems/minimum-window-substring/",
+ "topic": "Sliding Window",
+ "pattern": "Sliding window",
+ "difficulty": "Hard",
+ "summary": "Smallest part of s that has every letter of t (with repeats).",
+ "key_points": [
+  "count the letters t needs",
+  "grow right until every need is met",
+  "then shrink left while still valid, save the best",
+  "O(n) time, n = len(s) + len(t)"
+ ],
+ "recall": {
+  "pattern_options": [
+   "Sliding window",
+   "Binary search",
+   "Dynamic programming"
+  ],
+  "complexity_options": [
+   "O(n)",
+   "O(n^2)",
+   "O(n log n)"
+  ],
+  "complexity": "O(n)"
+ },
+ "checked": true,
+ "reviewed": false,
+ "written_by": "Claude (AI), 2026-11-12; owner to read once",
+ "updated_at": "2026-11-12"
+}

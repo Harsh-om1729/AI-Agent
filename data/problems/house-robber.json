@@ -1,0 +1,33 @@
+{
+ "id": "house-robber",
+ "order": 44,
+ "title": "House Robber",
+ "link": "https://leetcode.com/problems/house-robber/",
+ "topic": "Dynamic Programming",
+ "pattern": "1-D DP",
+ "difficulty": "Medium",
+ "summary": "Take money from houses, never from two next to each other. Most money?",
+ "key_points": [
+  "at each house: rob it + best from two back, or skip it",
+  "dp[i] = max(dp[i - 1], dp[i - 2] + nums[i])",
+  "two variables are enough",
+  "O(n) time, O(1) space"
+ ],
+ "recall": {
+  "pattern_options": [
+   "1-D DP",
+   "Greedy",
+   "Sliding window"
+  ],
+  "complexity_options": [
+   "O(n)",
+   "O(2^n)",
+   "O(n^2)"
+  ],
+  "complexity": "O(n)"
+ },
+ "checked": true,
+ "reviewed": false,
+ "written_by": "Claude (AI), 2026-11-12; owner to read once",
+ "updated_at": "2026-11-12"
+}

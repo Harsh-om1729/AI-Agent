@@ -1,0 +1,33 @@
+{
+ "id": "longest-consecutive-sequence",
+ "order": 7,
+ "title": "Longest Consecutive Sequence",
+ "link": "https://leetcode.com/problems/longest-consecutive-sequence/",
+ "topic": "Arrays & Hashing",
+ "pattern": "Hash set",
+ "difficulty": "Medium",
+ "summary": "Length of the longest run of numbers like 4, 5, 6, 7 (any order in the list).",
+ "key_points": [
+  "put every number in a hash set",
+  "start counting only where x - 1 is missing",
+  "walk x + 1, x + 2, ... while it is in the set",
+  "O(n) time, O(n) space; sorting is O(n log n)"
+ ],
+ "recall": {
+  "pattern_options": [
+   "Hash set",
+   "Two pointers",
+   "Binary search"
+  ],
+  "complexity_options": [
+   "O(n)",
+   "O(n log n)",
+   "O(n^2)"
+  ],
+  "complexity": "O(n)"
+ },
+ "checked": true,
+ "reviewed": false,
+ "written_by": "Claude (AI), 2026-11-12; owner to read once",
+ "updated_at": "2026-11-12"
+}

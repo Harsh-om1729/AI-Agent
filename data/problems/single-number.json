@@ -1,0 +1,33 @@
+{
+ "id": "single-number",
+ "order": 48,
+ "title": "Single Number",
+ "link": "https://leetcode.com/problems/single-number/",
+ "topic": "Strings & Bits",
+ "pattern": "XOR trick",
+ "difficulty": "Easy",
+ "summary": "Every number shows up twice except one. Find that one.",
+ "key_points": [
+  "x ^ x = 0 and x ^ 0 = x",
+  "XOR all the numbers together",
+  "pairs cancel, the single one is left",
+  "O(n) time, O(1) space"
+ ],
+ "recall": {
+  "pattern_options": [
+   "XOR trick",
+   "Two pointers",
+   "Prefix sum"
+  ],
+  "complexity_options": [
+   "O(n)",
+   "O(n log n)",
+   "O(n^2)"
+  ],
+  "complexity": "O(n)"
+ },
+ "checked": true,
+ "reviewed": false,
+ "written_by": "Claude (AI), 2026-11-12; owner to read once",
+ "updated_at": "2026-11-12"
+}

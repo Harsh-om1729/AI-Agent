@@ -1,0 +1,33 @@
+{
+ "id": "lowest-common-ancestor-of-a-binary-search-tree",
+ "order": 32,
+ "title": "Lowest Common Ancestor of a Binary Search Tree",
+ "link": "https://leetcode.com/problems/lowest-common-ancestor-of-a-binary-search-tree/",
+ "topic": "Trees",
+ "pattern": "BST property",
+ "difficulty": "Medium",
+ "summary": "In a BST, the lowest node that has both p and q under it.",
+ "key_points": [
+  "both values smaller than node → go left",
+  "both bigger → go right",
+  "otherwise this node is the answer",
+  "O(h) time, O(1) space with a loop"
+ ],
+ "recall": {
+  "pattern_options": [
+   "BST property",
+   "Tree BFS",
+   "Backtracking"
+  ],
+  "complexity_options": [
+   "O(h)",
+   "O(n^2)",
+   "O(n log n)"
+  ],
+  "complexity": "O(h)"
+ },
+ "checked": true,
+ "reviewed": false,
+ "written_by": "Claude (AI), 2026-11-12; owner to read once",
+ "updated_at": "2026-11-12"
+}

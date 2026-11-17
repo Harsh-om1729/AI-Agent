@@ -1,0 +1,33 @@
+{
+ "id": "climbing-stairs",
+ "order": 43,
+ "title": "Climbing Stairs",
+ "link": "https://leetcode.com/problems/climbing-stairs/",
+ "topic": "Dynamic Programming",
+ "pattern": "1-D DP",
+ "difficulty": "Easy",
+ "summary": "Climb n steps, 1 or 2 at a time. How many ways?",
+ "key_points": [
+  "ways(n) = ways(n - 1) + ways(n - 2)",
+  "start: ways(1) = 1, ways(2) = 2",
+  "keep only the last two values",
+  "O(n) time, O(1) space"
+ ],
+ "recall": {
+  "pattern_options": [
+   "1-D DP",
+   "Greedy",
+   "Backtracking"
+  ],
+  "complexity_options": [
+   "O(n)",
+   "O(2^n)",
+   "O(n^2)"
+  ],
+  "complexity": "O(n)"
+ },
+ "checked": true,
+ "reviewed": false,
+ "written_by": "Claude (AI), 2026-11-12; owner to read once",
+ "updated_at": "2026-11-12"
+}

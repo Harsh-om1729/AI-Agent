@@ -43,7 +43,7 @@ def test_every_case_builds_a_prompt_without_the_ai(monkeypatch):
 
     monkeypatch.setattr(client, "call_llm", fake_call)
     monkeypatch.setattr(client, "run_agent", fake_agent)
-    real = {f: json.load(open(f"data/questions/{f}.json", encoding="utf-8")) for f in ("arr-freq-01", "arr-freq-02")}
+    real = {f: json.load(open(f"tests/fixtures/data/questions/{f}.json", encoding="utf-8")) for f in ("arr-freq-01", "arr-freq-02")}
     monkeypatch.setattr(bank, "load", lambda db, qid: real.get(qid))
     with get_db() as db:
         _seed(db)

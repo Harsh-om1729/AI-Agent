@@ -1,0 +1,33 @@
+{
+ "id": "validate-binary-search-tree",
+ "order": 34,
+ "title": "Validate Binary Search Tree",
+ "link": "https://leetcode.com/problems/validate-binary-search-tree/",
+ "topic": "Trees",
+ "pattern": "Tree DFS with bounds",
+ "difficulty": "Medium",
+ "summary": "Is this tree a correct binary search tree?",
+ "key_points": [
+  "pass (low, high) limits down the tree",
+  "each node must be strictly between them",
+  "left child gets high = node, right gets low = node",
+  "O(n) time; checking only direct children is wrong"
+ ],
+ "recall": {
+  "pattern_options": [
+   "Tree DFS with bounds",
+   "Sliding window",
+   "Greedy"
+  ],
+  "complexity_options": [
+   "O(n)",
+   "O(n log n)",
+   "O(n^2)"
+  ],
+  "complexity": "O(n)"
+ },
+ "checked": true,
+ "reviewed": false,
+ "written_by": "Claude (AI), 2026-11-12; owner to read once",
+ "updated_at": "2026-11-12"
+}

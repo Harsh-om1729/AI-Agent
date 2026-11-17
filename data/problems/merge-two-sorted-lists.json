@@ -1,0 +1,33 @@
+{
+ "id": "merge-two-sorted-lists",
+ "order": 24,
+ "title": "Merge Two Sorted Lists",
+ "link": "https://leetcode.com/problems/merge-two-sorted-lists/",
+ "topic": "Linked List",
+ "pattern": "Dummy head merge",
+ "difficulty": "Easy",
+ "summary": "Join two sorted linked lists into one sorted list.",
+ "key_points": [
+  "a dummy node makes the start easy",
+  "attach the smaller head, move that list on",
+  "attach whatever is left at the end",
+  "O(n + m) time, O(1) space"
+ ],
+ "recall": {
+  "pattern_options": [
+   "Dummy head merge",
+   "In-place reversal",
+   "Fast and slow pointers"
+  ],
+  "complexity_options": [
+   "O(n + m)",
+   "O(n·m)",
+   "O((n + m) log(n + m))"
+  ],
+  "complexity": "O(n + m)"
+ },
+ "checked": true,
+ "reviewed": false,
+ "written_by": "Claude (AI), 2026-11-12; owner to read once",
+ "updated_at": "2026-11-12"
+}

@@ -1,0 +1,33 @@
+{
+ "id": "subsets",
+ "order": 27,
+ "title": "Subsets",
+ "link": "https://leetcode.com/problems/subsets/",
+ "topic": "Recursion & Backtracking",
+ "pattern": "Backtracking",
+ "difficulty": "Medium",
+ "summary": "List every possible subset of a set of different numbers.",
+ "key_points": [
+  "for each number: take it or skip it",
+  "save a copy of the current list at every call",
+  "undo the choice after the call (pop)",
+  "O(n·2^n) time"
+ ],
+ "recall": {
+  "pattern_options": [
+   "Backtracking",
+   "Greedy",
+   "Sliding window"
+  ],
+  "complexity_options": [
+   "O(n·2^n)",
+   "O(n^2)",
+   "O(n!)"
+  ],
+  "complexity": "O(n·2^n)"
+ },
+ "checked": true,
+ "reviewed": false,
+ "written_by": "Claude (AI), 2026-11-12; owner to read once",
+ "updated_at": "2026-11-12"
+}

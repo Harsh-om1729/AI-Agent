@@ -78,7 +78,7 @@ def test_quiz_pattern_question_moves_the_box(client):
 def test_quiz_from_my_note_and_time_question(client):
     import scripts.seed_db as seed_db
     with get_db() as db:
-        seed_db.seed(db, ROOT)                     # our real checked questions (have solution.time)
+        seed_db.seed(db, ROOT / "tests" / "fixtures")   # test copies of the old questions (have solution.time)
     client.post("/api/dsa/sheets/mine", json={"links": "https://leetcode.com/problems/min-stack/", "topic": "Stack"})
     key = client.get("/api/dsa/sheets/mine").json()["topics"][0]["items"][0]["key"]
     client.post("/api/dsa/notes", json={"key": key, "body": "keep a second stack of minimums"})

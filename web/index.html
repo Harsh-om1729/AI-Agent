@@ -97,9 +97,88 @@
 
   <!-- DSA: logged in -->
   <div class="tabs dsatabs hidden" id="dsaTabs" role="tablist" aria-label="DSA sections">
-    <button role="tab" id="tabBank" data-go="dsa">📚 Questions</button>
+    <button role="tab" id="tabRev">🔁 Revise</button>
     <button role="tab" id="tabSheet" data-go="sheet">✅ Sheet tracker</button>
+    <button role="tab" id="tabBank" data-go="guided">🧩 Guided</button>
   </div>
+
+  <!-- REVISE (DSA.md): solve anywhere, revise here -->
+  <section id="memPage" class="hidden">
+    <div class="card memhero" id="memGuest">
+      <h1 style="margin-top:0">Solve anywhere, <mark>revise here.</mark></h1>
+      <p>You solved it on LeetCode two weeks ago. Do you still remember how? 🤔</p>
+      <p class="muted">Tick what you solved. We bring each one back right before you forget it. 2 minutes a problem.</p>
+      <div class="row"><button class="primary" id="memSignup">Start free: tick what I solved</button><button class="link" id="memLogin">I have an account</button></div>
+    </div>
+
+    <div class="card" id="memOnboard">
+      <h2 style="margin-top:0">👋 Tick everything you've already solved</h2>
+      <p class="muted small">Anywhere: LeetCode, Striver's sheet, class. We spread them over 2 weeks, so you never get a wall of revisions.</p>
+      <input id="obSearch" type="search" autocomplete="off" placeholder="🔍 Filter" aria-label="Filter problems">
+      <div id="obList"></div>
+      <div class="obbar"><span id="obCount">0 ticked</span><button class="primary" id="obSave" disabled>Add them</button><button class="link" id="obSkip">Skip, I'll add later</button></div>
+    </div>
+    <div class="card" id="memToday">
+      <div class="row between"><h2 id="todayHead">📅 Today</h2><span class="muted small" id="todayMeta"></span></div>
+      <p class="remind hidden" id="remindLine"></p>
+      <div class="pbar" role="progressbar" aria-label="Today's revisions"><i id="todayBar"></i></div>
+      <ul class="duelist" id="dueList"></ul>
+      <div id="todayEnd"></div>
+    </div>
+
+    <div class="card" id="memStats">
+      <div class="row between"><h2>🧠 My memory</h2><span class="muted small" id="memTotal"></span></div>
+      <div class="memtiles">
+        <button class="memtile ok" data-mem="in_memory"><b id="mIn">0</b><span>in memory</span></button>
+        <button class="memtile mid" data-mem="fading"><b id="mFade">0</b><span>fading</span></button>
+        <button class="memtile no" data-mem="forgotten"><b id="mGone">0</b><span>forgotten</span></button>
+      </div>
+      <div id="memWeak"></div>
+      <div class="memweek" id="memWeek"></div>
+    </div>
+
+    <div class="card" id="memAdd">
+      <div class="row between"><h2>➕ Add a problem you solved</h2><span class="muted small" id="addCount"></span></div>
+      <input id="probSearch" type="search" autocomplete="off" placeholder="🔍 Search by name, e.g. two sum, islands, dp" aria-label="Search problems">
+      <ul class="problist" id="probList"></ul>
+      <details class="custom" id="customBox">
+        <summary>Not in the list? Add your own</summary>
+        <form id="customForm">
+          <input id="cTitle" maxlength="120" placeholder="Title, e.g. Odd Even Linked List" aria-label="Problem title">
+          <input id="cLink" maxlength="300" placeholder="Link, e.g. https://leetcode.com/problems/..." aria-label="Problem link">
+          <textarea id="cApproach" maxlength="800" rows="3" placeholder="How you solved it, in 3 lines:&#10;- the idea / data structure&#10;- the key step&#10;- time and space" aria-label="Your approach"></textarea>
+          <div class="rate" id="cRate" role="group" aria-label="How did it go?"></div>
+          <p class="small" id="customMsg" aria-live="polite"></p>
+          <button class="primary" type="submit">Save it</button>
+        </form>
+      </details>
+    </div>
+
+    <div class="card" id="memMine">
+      <div class="row between"><h2>📚 My problems</h2><span class="row" style="gap:8px"><select id="mineFilter" aria-label="Show"><option value="">All</option><option value="in_memory">In memory</option><option value="fading">Fading</option><option value="forgotten">Forgotten</option></select></span></div>
+      <ul class="problist" id="mineList"></ul>
+      <details class="memset"><summary>⚙️ Settings</summary>
+        <div class="row" style="gap:16px;margin-top:8px">
+          <label class="small">Revisions a day <select id="capPick" aria-label="Revisions a day"></select></label>
+          <label class="small">Remind me at <select id="hourPick" aria-label="Reminder time"></select></label>
+          <span class="small muted" id="setMsg" aria-live="polite"></span>
+        </div>
+      </details>
+    </div>
+
+  </section>
+
+  <!-- REVISE ONE PROBLEM: write the approach, or 30-second recall -->
+  <section class="card hidden" id="revCard">
+    <div class="row between"><button class="link" id="revBack">← Back</button><span class="muted small" id="revBox"></span></div>
+    <div class="row between" style="margin-top:4px"><h2 id="revTitle" style="margin:0"></h2><span class="badge" id="revDiff"></span></div>
+    <p class="muted small" id="revMeta"></p>
+    <p id="revSummary"></p>
+    <div id="revBody" aria-live="polite"></div>
+    <div class="row between revfoot"><a id="revLink" class="small" target="_blank" rel="noopener">Open the problem ↗</a><button class="link small" id="revReport">⚑ Report a mistake</button></div>
+    <form class="hidden" id="reportForm"><textarea id="reportIn" maxlength="500" rows="2" placeholder="What looks wrong? e.g. key point 3 says O(n), I think it's O(n log n)"></textarea>
+      <div class="row"><button class="primary" type="submit">Send</button><span class="small" id="reportMsg" aria-live="polite"></span></div></form>
+  </section>
 
   <section id="dsaPage" class="hidden">
     <div class="card today" id="todayCard"><span class="ic" id="todayIc">🔥</span><div><b id="todayTitle"></b><div class="muted small" id="todaySub"></div></div></div>
@@ -135,7 +214,6 @@
         <h2 style="margin:0">✅ Sheet tracker</h2>
         <select id="sheetPick" aria-label="Pick a sheet">
           <option value="ours">Our sheet</option>
-          <option value="striver">Striver A2Z (402)</option>
           <option value="mine">My Sheet (your links)</option>
         </select>
       </div>
@@ -185,17 +263,26 @@
     <div class="card" id="nbTop">
       <h1 style="margin-top:0">📒 My notebook</h1>
       <p class="muted" style="margin:0 0 12px">Your mistakes and patterns in one place. Read it before every test.</p>
-      <form class="doubtrow" id="mistakeForm">
-        <input id="mistakeIn" maxlength="300" autocomplete="off" placeholder="❌ Log a mistake, e.g. forgot the empty list case" aria-label="A mistake to remember">
-        <button class="primary" type="submit">Log it</button>
+      <form id="mistakeForm" class="mistakeform">
+        <div class="tagrow" id="mistakeTags" role="group" aria-label="What kind of mistake? (tap one)"></div>
+        <textarea id="mistakeIn" maxlength="300" rows="2" placeholder="❌ What went wrong? e.g. forgot the empty list case, so it crashed on []" aria-label="A mistake to remember"></textarea>
+        <div class="row between"><span class="muted small" id="mistakeCount">Tip: Ctrl + Enter logs it</span><button class="primary" type="submit">Log it</button></div>
       </form>
       <p class="small" id="mistakeMsg" aria-live="polite"></p>
       <div class="savebox hidden" id="nbGuest"><b>Sign up to keep a notebook</b><div class="muted small">Your mistakes and pattern notes stay with you, on any phone or laptop.</div>
         <div class="row" style="margin-top:10px"><button class="primary" id="nbSignup">Sign up free</button><button class="link" id="nbLogin">I have an account</button></div></div>
     </div>
     <div class="card" id="nbMistakes">
-      <div class="row between"><h2>❌ Mistakes</h2><span class="muted small" id="nbMCount"></span></div>
+      <div class="row between"><h2>❌ Mistakes</h2><span class="row" style="gap:10px"><span class="muted small" id="nbMCount"></span><button class="primary hidden" id="reviewBtn">🃏 Quick review</button></span></div>
+      <p class="small hidden" id="nbTopMistake"></p>
+      <div class="tagrow hidden" id="mistakeFilter" role="group" aria-label="Show only one kind"></div>
+      <div class="flipbox hidden" id="flipBox" aria-live="polite"></div>
       <ul class="nblist" id="mistakeList"></ul>
+    </div>
+    <div class="card" id="nbMissed">
+      <div class="row between"><h2>🔁 Missed in revision</h2><span class="muted small" id="nbMissCount"></span></div>
+      <p class="muted small" style="margin:2px 0 0">Key points you forgot while revising. Read them before your next test.</p>
+      <ul class="nblist" id="missedList"></ul>
     </div>
     <div class="card" id="nbRevisits">
       <div class="row between"><h2>📅 Coming back</h2><span class="muted small">Hard problems: day 1, 3, 7</span></div>
@@ -356,5 +443,6 @@
 <script src="/static/method.js"></script>
 <script src="/static/revise.js"></script>
 <script src="/static/notebook.js"></script>
+<script src="/static/memory.js"></script>
 </body>
 </html>

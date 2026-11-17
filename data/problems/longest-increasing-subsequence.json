@@ -1,0 +1,33 @@
+{
+ "id": "longest-increasing-subsequence",
+ "order": 46,
+ "title": "Longest Increasing Subsequence",
+ "link": "https://leetcode.com/problems/longest-increasing-subsequence/",
+ "topic": "Dynamic Programming",
+ "pattern": "1-D DP",
+ "difficulty": "Medium",
+ "summary": "Longest list of picked numbers that keep growing (order kept, gaps allowed).",
+ "key_points": [
+  "dp[i] = longest growing run that ends at i",
+  "dp[i] = 1 + max dp[j] for j < i with nums[j] < nums[i]",
+  "answer = max of dp, not the last value",
+  "O(n^2); tails list + binary search gives O(n log n)"
+ ],
+ "recall": {
+  "pattern_options": [
+   "1-D DP",
+   "Sliding window",
+   "Two pointers"
+  ],
+  "complexity_options": [
+   "O(n log n)",
+   "O(2^n)",
+   "O(n)"
+  ],
+  "complexity": "O(n log n)"
+ },
+ "checked": true,
+ "reviewed": false,
+ "written_by": "Claude (AI), 2026-11-12; owner to read once",
+ "updated_at": "2026-11-12"
+}
