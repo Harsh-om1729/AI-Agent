@@ -98,7 +98,6 @@
   <!-- DSA: logged in -->
   <div class="tabs dsatabs hidden" id="dsaTabs" role="tablist" aria-label="DSA sections">
     <button role="tab" id="tabRev">🔁 Revise</button>
-    <button role="tab" id="tabSheet" data-go="sheet">✅ Sheet tracker</button>
     <button role="tab" id="tabBank" data-go="guided">🧩 Guided</button>
   </div>
 
@@ -137,15 +136,25 @@
       <div class="memweek" id="memWeek"></div>
     </div>
 
+    <div class="card" id="memTopics">
+      <div class="row between"><h2>📊 Topics</h2><span class="muted small" id="topicSum"></span></div>
+      <div class="lvlrow" id="lvlRow" role="group" aria-label="Filter by level"></div>
+      <p class="small focusline hidden" id="topicFocus"></p>
+      <div class="topicgrid" id="topicGrid"></div>
+    </div>
+
     <div class="card" id="memAdd">
       <div class="row between"><h2>➕ Add a problem you solved</h2><span class="muted small" id="addCount"></span></div>
       <input id="probSearch" type="search" autocomplete="off" placeholder="🔍 Search by name, e.g. two sum, islands, dp" aria-label="Search problems">
+      <div class="filterline hidden" id="addFilter"></div>
       <ul class="problist" id="probList"></ul>
       <details class="custom" id="customBox">
         <summary>Not in the list? Add your own</summary>
         <form id="customForm">
-          <input id="cTitle" maxlength="120" placeholder="Title, e.g. Odd Even Linked List" aria-label="Problem title">
-          <input id="cLink" maxlength="300" placeholder="Link, e.g. https://leetcode.com/problems/..." aria-label="Problem link">
+          <input id="cLink" maxlength="300" placeholder="Paste the link, e.g. https://leetcode.com/problems/..." aria-label="Problem link">
+          <input id="cTitle" maxlength="120" placeholder="Title (fills itself from the link)" aria-label="Problem title">
+          <div class="row ctopic"><select id="cTopic" aria-label="Topic"></select>
+            <input class="hidden" id="cTopicNew" maxlength="40" placeholder="New topic, e.g. Tries" aria-label="New topic name"></div>
           <textarea id="cApproach" maxlength="800" rows="3" placeholder="How you solved it, in 3 lines:&#10;- the idea / data structure&#10;- the key step&#10;- time and space" aria-label="Your approach"></textarea>
           <div class="rate" id="cRate" role="group" aria-label="How did it go?"></div>
           <p class="small" id="customMsg" aria-live="polite"></p>
@@ -156,6 +165,7 @@
 
     <div class="card" id="memMine">
       <div class="row between"><h2>📚 My problems</h2><span class="row" style="gap:8px"><select id="mineFilter" aria-label="Show"><option value="">All</option><option value="in_memory">In memory</option><option value="fading">Fading</option><option value="forgotten">Forgotten</option></select></span></div>
+      <div class="filterline hidden" id="mineFilterLine"></div>
       <ul class="problist" id="mineList"></ul>
       <details class="memset"><summary>⚙️ Settings</summary>
         <div class="row" style="gap:16px;margin-top:8px">
@@ -204,57 +214,6 @@
     <div class="card" id="recentCard">
       <div class="row between"><h2>🕘 Your last problems</h2><span class="muted small" id="solvedCount"></span></div>
       <ul class="recent" id="recent"></ul>
-    </div>
-  </section>
-
-  <!-- SHEET TRACKER -->
-  <section id="sheetPage" class="hidden">
-    <div class="card" id="sheetSide">
-      <div class="row between">
-        <h2 style="margin:0">✅ Sheet tracker</h2>
-        <select id="sheetPick" aria-label="Pick a sheet">
-          <option value="ours">Our sheet</option>
-          <option value="mine">My Sheet (your links)</option>
-        </select>
-      </div>
-      <div class="tracker" id="tracker">
-        <div class="row between"><b id="trkTitle">DSA Progress</b><span class="muted small" id="sheetRevise"></span></div>
-        <div id="trkBody"></div>
-        <div class="trkdots" id="trkDots"></div>
-        <div id="trkNext"></div>
-      </div>
-    </div>
-
-    <div class="card" id="sheetCard">
-      <div class="addbox hidden" id="addBox">
-        <label class="label" for="addLinks">➕ Paste problem links (one or many)</label>
-        <textarea id="addLinks" rows="2" placeholder="https://leetcode.com/problems/two-sum/"></textarea>
-        <p class="muted small" style="margin:4px 0 8px">Works with LeetCode, GeeksforGeeks, Striver (takeuforward), Codeforces, CodeChef, HackerRank, InterviewBit, Code360.</p>
-        <div class="row" style="margin-top:8px">
-          <select id="addTopic" aria-label="Topic"></select>
-          <select id="addDiff" aria-label="Difficulty">
-            <option value="">Difficulty?</option><option>Easy</option><option>Medium</option><option>Hard</option>
-          </select>
-          <button class="primary" id="addBtn">Add</button>
-        </div>
-        <p class="small" id="addMsg" aria-live="polite"></p>
-      </div>
-
-      <div class="sheettools">
-        <input id="sheetSearch" type="search" placeholder="🔎 Search problems" aria-label="Search problems">
-        <div class="chips" role="group" aria-label="Filter by status">
-          <button class="fchip" data-st="all" aria-pressed="true">All</button>
-          <button class="fchip" data-st="todo" aria-pressed="false">To do</button>
-          <button class="fchip" data-st="done" aria-pressed="false">Done</button>
-          <button class="fchip" data-st="revise" aria-pressed="false">🔁 Revise</button>
-        </div>
-        <select id="sheetDiff" aria-label="Filter by difficulty">
-          <option value="">All levels</option><option>Easy</option><option>Medium</option><option>Hard</option>
-        </select>
-      </div>
-      <div id="sheetList"></div>
-      <p class="muted small" id="sheetEmpty"></p>
-      <p class="muted small credit" id="sheetCredit"></p>
     </div>
   </section>
 
@@ -436,8 +395,6 @@
 <script src="/static/app.js"></script>
 <script src="/static/home.js"></script>
 <script src="/static/questions.js"></script>
-<script src="/static/sheets.js"></script>
-<script src="/static/tracker.js"></script>
 <script src="/static/dryrun.js"></script>
 <script src="/static/notes.js"></script>
 <script src="/static/method.js"></script>

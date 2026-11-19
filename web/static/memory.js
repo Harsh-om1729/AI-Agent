@@ -1,9 +1,11 @@
 /* 🔁 Revise (DSA.md): "Solve anywhere, revise here."
    Today (due problems + time), My memory (in memory / fading / forgotten), Add a problem (search → I solved this → rating),
    custom problems, My problems, first-day checklist, and the revise screen (write the approach, or 30-second recall).
+   📊 Topics (replaces the old Sheet tracker): progress per topic and level; tap a topic to filter Add + My problems.
    Uses $, api, me, show, setNav, paintTop, openAuth, floatXP, levelUp, confetti, esc from app.js; makeSteps from app.js. */
 
-const MEM = { list: [], mine: [], search: "", pick: null, timer: null, ticked: new Set(), filter: "" };
+const MEM = { list: [], mine: [], search: "", pick: null, timer: null, ticked: new Set(), filter: "", topic: "", level: "" };
+const NEW_TOPIC = "__new";
 const RATINGS = [["easy", "😎 Easy"], ["hints", "💡 Took hints"], ["struggled", "😓 Struggled"]];
 const MEM_LABEL = { in_memory: ["🟢", "in memory"], fading: ["🟡", "fading"], forgotten: ["🔴", "forgotten"] };
 const GAPS = [1, 3, 7, 15, 30];
@@ -23,6 +25,8 @@ function gotXP(el, r) {
 }
 
 /* ---------- the page ---------- */
+/* old "#sheet" links (the Sheet tracker lives inside Revise now as 📊 Topics) */
+function goSheet() { goMem(); setTimeout(() => $("memTopics").scrollIntoView({ behavior: "smooth", block: "start" }), 400); }
 async function goMem() {
   paintTop(); setNav("dsa"); show("memPage");
   $("memGuest").classList.toggle("hidden", !!me); $("memPage").classList.toggle("guest", !me);
@@ -33,7 +37,7 @@ async function goMem() {
     const [t, mine] = await Promise.all([api("/api/today"), api("/api/my/problems")]);
     MEM.mine = mine.problems;
     if (!t.total) { openOnboarding(); return; }
-    paintToday(t); paintMine(); loadDashboard(); loadSettings();
+    paintToday(t); paintMine(); paintTopics(); loadDashboard(); loadSettings();
   } catch (e) {
     if (e.status === 401) { me = null; goMem(); return; }
     $("memToday").classList.remove("hidden"); $("dueList").innerHTML = ""; $("dueList").appendChild(memEl("li", "err small", e.message));
@@ -104,17 +108,136 @@ function countTo(el, n) { const t0 = performance.now(); const tick = (t) => { co
 /* ---------- ➕ add a problem ---------- */
 async function loadProblems() {
   try {
-    const r = await api("/api/problems?search=" + encodeURIComponent(MEM.search));
-    MEM.list = r.problems; paintProblems();
+    const r = await api("/api/problems");          // all 50: small enough to filter here
+    MEM.list = MEM.all = r.problems; paintProblems(); paintTopics();
   } catch (e) { $("probList").innerHTML = ""; $("probList").appendChild(memEl("li", "err small", e.message)); }
 }
 
+const matchesSearch = (p) => {
+  const words = MEM.search.toLowerCase().split(/\s+/).filter(Boolean), hay = `${p.title} ${p.topic} ${p.pattern}`.toLowerCase();
+  return words.every(w => hay.includes(w));
+};
+const inFilters = (p) => (!MEM.topic || p.topic === MEM.topic) && (!MEM.level || p.difficulty === MEM.level);
+
 function paintProblems() {
   const ul = $("probList"); ul.innerHTML = "";
-  $("addCount").textContent = MEM.search ? `${MEM.list.length} found` : `${MEM.list.length} popular problems`;
-  const shown = MEM.search ? MEM.list.slice(0, 12) : MEM.list.filter(p => !p.added).slice(0, 6);
-  if (!shown.length) ul.appendChild(memEl("li", "muted small", MEM.search ? "Not found. Add it below as your own ⤵" : "You've added every problem in our list 🏆"));
+  const filtered = MEM.search || MEM.topic || MEM.level;
+  const hits = MEM.list.filter(p => inFilters(p) && matchesSearch(p));
+  $("addCount").textContent = filtered ? `${hits.filter(p => p.added).length} of ${hits.length} added` : `${MEM.list.length} popular problems`;
+  const shown = filtered ? hits.slice(0, 60) : hits.filter(p => !p.added).slice(0, 6);
+  paintFilterLine("addFilter");
+  if (!shown.length) {
+    const msg = MEM.search ? "Not found. Add it below as your own ⤵"
+      : MEM.topic ? `None from our list in "${MEM.topic}". Add your own below ⤵` : "You've added every problem in our list 🏆";
+    ul.appendChild(memEl("li", "muted small", msg));
+  }
   shown.forEach(p => ul.appendChild(problemRow(p)));
+}
+
+/* "Showing: Dynamic Programming · Medium  ✕ clear" above a list, when a topic or level is picked */
+function paintFilterLine(id) {
+  const box = $(id); box.innerHTML = "";
+  const parts = [MEM.topic, MEM.level].filter(Boolean);
+  box.classList.toggle("hidden", !parts.length);
+  if (!parts.length) return;
+  const clear = memEl("button", "link small", "✕ show all"); clear.onclick = () => setTopicFilter("", "");
+  box.append(memEl("span", "small", "Showing: "), memEl("mark", "small", parts.join(" · ")), clear);
+}
+
+function setTopicFilter(topic, level) {
+  MEM.topic = topic; MEM.level = level;
+  paintTopics(); paintProblems(); if (me && MEM.mine) paintMine();
+  if (topic && $("cTopic").value === "") { $("cTopic").value = topic; }
+}
+
+/* ---------- 📊 Topics: the old Sheet tracker, inside Revise ---------- */
+function allTopics() {
+  const ours = [...new Set(MEM.list.map(p => p.topic))];                       // our order (by problem number)
+  const own = [...new Set((MEM.mine || []).filter(p => p.custom).map(p => p.topic))].filter(t => !ours.includes(t)).sort();
+  return ours.concat(own);
+}
+
+function paintTopics() {
+  const card = $("memTopics");
+  if (!MEM.list.length) { card.classList.add("hidden"); return; }
+  card.classList.remove("hidden");
+  const mine = me ? (MEM.mine || []) : [];
+  const custom = mine.filter(p => p.custom);
+  const done = MEM.list.filter(p => p.added).length;
+  $("topicSum").textContent = me ? `${done} of ${MEM.list.length} done` + (custom.length ? ` · ${custom.length} of your own` : "") : `${MEM.list.length} problems`;
+
+  // Easy / Medium / Hard: tap to filter
+  const lv = $("lvlRow"); lv.innerHTML = "";
+  ["Easy", "Medium", "Hard"].forEach(L => {
+    const ps = MEM.list.filter(p => p.difficulty === L && (!MEM.topic || p.topic === MEM.topic));
+    if (!ps.length) return;
+    const b = memEl("button", "lvlchip " + L.toLowerCase());
+    b.append(memEl("span", "", L), memEl("b", "", ` ${ps.filter(p => p.added).length}/${ps.length}`));
+    b.setAttribute("aria-pressed", MEM.level === L);
+    b.onclick = () => setTopicFilter(MEM.topic, MEM.level === L ? "" : L);
+    lv.appendChild(b);
+  });
+
+  // the topic that needs you most: most problems fading or forgotten
+  const weak = {};
+  mine.filter(p => p.memory !== "in_memory").forEach(p => { weak[p.topic] = (weak[p.topic] || 0) + 1; });
+  const [wt, wn] = Object.entries(weak).sort((a, b) => b[1] - a[1])[0] || [];
+  const f = $("topicFocus"); f.classList.toggle("hidden", !wt); f.innerHTML = "";
+  if (wt) {
+    const go = memEl("button", "link small", "show them");
+    go.onclick = () => setTopicFilter(wt, "");
+    f.append(memEl("span", "", `🎯 Focus here: `), memEl("b", "", wt), memEl("span", "muted", ` · ${wn} fading or forgotten `), go);
+  }
+
+  const grid = $("topicGrid"); grid.innerHTML = "";
+  allTopics().forEach(t => {
+    const ours = MEM.list.filter(p => p.topic === t), own = custom.filter(p => p.topic === t);
+    const total = ours.length + own.length, have = ours.filter(p => p.added).length + own.length;
+    const mem = mine.filter(p => p.topic === t);
+    const tile = memEl("button", "topictile" + (have && have === total ? " full" : ""));
+    tile.setAttribute("aria-pressed", MEM.topic === t);
+    tile.setAttribute("aria-label", `${t}: ${have} of ${total} done. Tap to show only ${t}.`);
+    const bar = memEl("div", "pbar"), fill = memEl("i"); bar.appendChild(fill);
+    requestAnimationFrame(() => { fill.style.width = (total ? have / total * 100 : 0) + "%"; });
+    const dots = memEl("span", "small muted tdots");
+    const n = (k) => mem.filter(p => p.memory === k).length;
+    if (mem.length) dots.textContent = `🟢${n("in_memory")} 🟡${n("fading")} 🔴${n("forgotten")}`;
+    else dots.textContent = ours.length ? "not started" : "";
+    tile.append(memEl("b", "", t), memEl("span", "small", `${have}/${total}` + (own.length ? ` · ${own.length} yours` : "")), bar, dots);
+    tile.onclick = () => { setTopicFilter(MEM.topic === t ? "" : t, ""); if (MEM.topic) $("memAdd").scrollIntoView({ behavior: "smooth", block: "start" }); };
+    grid.appendChild(tile);
+  });
+  const add = memEl("button", "topictile newtopic");
+  add.append(memEl("b", "", "➕ New topic"), memEl("span", "small muted", "e.g. Tries, Segment Tree"));
+  add.onclick = () => {
+    if (!me) { openAuth("signup", "dsa"); return; }
+    $("customBox").open = true; $("cTopic").value = NEW_TOPIC; $("cTopicNew").classList.remove("hidden");
+    $("customBox").scrollIntoView({ behavior: "smooth", block: "center" }); $("cTopicNew").focus();
+  };
+  grid.appendChild(add);
+  paintTopicPicker();
+}
+
+/* the topic dropdown in "Add your own": our topics + yours + "New topic…" */
+function paintTopicPicker() {
+  const sel = $("cTopic"), keep = sel.value;
+  const opts = [["", "Topic (optional)"], ...allTopics().map(t => [t, t]), [NEW_TOPIC, "➕ New topic…"]];
+  if (sel.options.length === opts.length && [...sel.options].every((o, i) => o.value === opts[i][0])) return;
+  sel.innerHTML = "";
+  opts.forEach(([v, label]) => { const o = document.createElement("option"); o.value = v; o.textContent = label; sel.appendChild(o); });
+  sel.value = opts.some(([v]) => v === keep) ? keep : (MEM.topic || "");
+}
+function pickedTopic() {
+  return $("cTopic").value === NEW_TOPIC ? $("cTopicNew").value.trim() : $("cTopic").value;
+}
+
+/* "https://leetcode.com/problems/odd-even-linked-list/" -> "Odd Even Linked List" (we never open the link) */
+function titleFromLink(link) {
+  try {
+    const parts = new URL(link).pathname.split("/").filter(x => x && !/^\d+$/.test(x) && !["problems", "problem", "contest", "description"].includes(x));
+    const slug = parts[parts.length - 1] || "";
+    return slug.replace(/[-_]+/g, " ").replace(/\b\w/g, c => c.toUpperCase()).trim();
+  } catch (e) { return ""; }
 }
 
 function problemRow(p) {
@@ -133,8 +256,11 @@ function problemRow(p) {
         rate.querySelectorAll("button").forEach(x => x.disabled = true);
         try {
           const r = await api("/api/my/problems", { method: "POST", body: JSON.stringify({ problem_id: p.id, rating: k }) });
-          gotXP(b, r); p.added = true;
-          rate.replaceWith(memEl("span", "small okt", `✓ Saved. Back ${dayName(r.due_on)} for a 2-min check.`));
+          gotXP(b, r); p.added = true; MEM.fresh = r.id;
+          if (r.already) MEM.freshTag = "📌 already here";
+          rate.replaceWith(memEl("span", "small okt", r.already
+            ? `📌 Already in 📚 My problems. Your progress is kept. Next check ${dayName(r.due_on)}.`
+            : `✓ Added to 📚 My problems. First check ${dayName(r.due_on)}.`));
           setTimeout(() => goMem(), 1400);
         } catch (e) { rate.querySelectorAll("button").forEach(x => x.disabled = false); rate.appendChild(memEl("span", "err small", e.message)); }
       };
@@ -154,19 +280,66 @@ function paintCustomRate() {
     b.onclick = () => { MEM.pick = k; paintCustomRate(); }; box.appendChild(b);
   });
 }
-async function saveCustom(e) {
+function clearCustom() {
+  ["cTitle", "cLink", "cApproach", "cTopicNew"].forEach(id => $(id).value = ""); $("cTopicNew").classList.add("hidden");
+  MEM.pick = null; paintCustomRate();
+}
+const hostOf = link => { try { return new URL(link).hostname.replace(/^www\./, ""); } catch (e) { return "another site"; } };
+
+/* It is already in My problems: keep the old one and its progress. */
+function customAlready(msg, r) {
+  MEM.fresh = r.id; MEM.freshTag = "📌 already here";
+  msg.className = "small okt"; msg.textContent = `📌 “${r.title}” is already in 📚 My problems. Your progress is kept. Next check ${dayName(r.due_on)}.`;
+  clearCustom(); setTimeout(() => goMem(), 2200);
+}
+
+/* It is one of OUR problems: offer the checked version instead. */
+function customFromList(msg, r, rating) {
+  msg.className = "small"; msg.textContent = `“${r.title}” is in our list, with checked key points. `;
+  const add = memEl("button", "primary", `➕ Add ${r.title} from our list`);
+  add.type = "button";
+  add.onclick = async () => {
+    add.disabled = true;
+    try {
+      const a = await api("/api/my/problems", { method: "POST", body: JSON.stringify({ problem_id: r.problem_id, rating }) });
+      gotXP(add, a); MEM.fresh = a.id; if (a.already) MEM.freshTag = "📌 already here";
+      msg.className = "small okt"; msg.textContent = `✓ Added to 📚 My problems. First check ${dayName(a.due_on)}.`;
+      clearCustom(); setTimeout(() => goMem(), 1600);
+    } catch (err) { add.disabled = false; msg.className = "small err"; msg.textContent = err.message; }
+  };
+  msg.appendChild(add);
+}
+
+/* Same title, different link (e.g. GFG vs LeetCode): maybe the same problem. The student decides. */
+function customSameTitle(msg, r, rating) {
+  msg.className = "small"; msg.textContent = "";
+  const where = r.already ? "You already have" : "Our list already has";
+  msg.append(memEl("span", "", `🤔 ${where} “${r.title}” (${hostOf(r.link)}). Is it the same problem? `));
+  const yes = memEl("button", "primary", "Yes, same one"), no = memEl("button", "", "No, it's different");
+  yes.type = no.type = "button";
+  yes.onclick = () => r.already ? customAlready(msg, r) : customFromList(msg, r, rating);
+  no.onclick = () => saveCustom({ preventDefault() {} }, true);
+  const row = memEl("div", "row"); row.style.gap = "8px"; row.style.marginTop = "8px"; row.append(yes, no);
+  msg.appendChild(row);
+}
+
+async function saveCustom(e, sameOk = false) {
   e.preventDefault();
   const msg = $("customMsg"), btn = $("customForm").querySelector("button[type=submit]");
   if (!me) { openAuth("signup", "dsa"); return; }
-  const body = { title: $("cTitle").value.trim(), link: $("cLink").value.trim(), approach: $("cApproach").value.trim(), rating: MEM.pick };
-  const miss = !body.title ? "Write the title." : !/^https?:\/\//.test(body.link) ? "Paste the full link (https://...)." : body.approach.length < 10 ? "Write how you solved it, in 3 lines." : !body.rating ? "Tap how it went." : "";
+  const body = { title: $("cTitle").value.trim(), link: $("cLink").value.trim(), approach: $("cApproach").value.trim(), rating: MEM.pick, topic: pickedTopic(), same_ok: sameOk };
+  const miss = $("cTopic").value === NEW_TOPIC && !body.topic ? "Write the new topic name, or pick one." : !body.title ? "Write the title." : !/^https?:\/\//.test(body.link) ? "Paste the full link (https://...)." : body.approach.length < 10 ? "Write how you solved it, in 3 lines." : !body.rating ? "Tap how it went." : "";
   if (miss) { msg.className = "small err"; msg.textContent = miss; return; }
   btn.disabled = true; msg.className = "small muted"; msg.textContent = "Turning your words into key points…";
   try {
     const r = await api("/api/my/problems/custom", { method: "POST", body: JSON.stringify(body) });
-    msg.className = "small okt"; msg.textContent = `✓ Saved with ${r.card.key_points.length} key points. Back ${dayName(r.due_on)}.` + (r.ai ? "" : " (AI busy: we used your own lines.)");
+    if (r.by === "title") return customSameTitle(msg, r, body.rating);
+    if (r.already) return customAlready(msg, r);
+    if (r.in_list) return customFromList(msg, r, body.rating);
+    MEM.fresh = r.id;
+    msg.className = "small okt"; msg.textContent = `✓ Added to 📚 My problems with ${r.card.key_points.length} key points. First check ${dayName(r.due_on)}.` + (r.ai ? "" : " (AI busy: we used your own lines.)");
     gotXP(btn, r);
-    ["cTitle", "cLink", "cApproach"].forEach(id => $(id).value = ""); MEM.pick = null; paintCustomRate();
+    clearCustom();
     setTimeout(() => goMem(), 1600);
   } catch (err) { msg.className = "small err"; msg.textContent = err.message; }
   finally { btn.disabled = false; }
@@ -176,13 +349,25 @@ async function saveCustom(e) {
 function paintMine() {
   $("memMine").classList.remove("hidden");
   const ul = $("mineList"); ul.innerHTML = "";
-  const rows = MEM.mine.filter(p => !MEM.filter || p.memory === MEM.filter);
+  const fresh = MEM.fresh, freshTag = MEM.freshTag || "🆕 just added"; MEM.fresh = null; MEM.freshTag = null;
+  paintFilterLine("mineFilterLine");
+  const rows = MEM.mine.filter(p => ((!MEM.filter || p.memory === MEM.filter) && inFilters(p)) || p.id === fresh)
+    .sort((a, b) => (b.id === fresh) - (a.id === fresh));          // the one just added goes on top
   if (!rows.length) ul.appendChild(memEl("li", "muted small", "None here."));
+  let freshLi = null;
   rows.forEach(p => {
-    const li = memEl("li", "probrow"), main = memEl("div", "nbmain");
+    const li = memEl("li", "probrow" + (p.id === fresh ? " fresh" : "")), main = memEl("div", "nbmain");
+    if (p.id === fresh) freshLi = li;
     const top = memEl("div", "row"); top.style.gap = "8px"; top.append(memEl("b", "", p.title), diffBadge(p.difficulty));
+    if (p.id === fresh) top.appendChild(memEl("mark", "small", freshTag));
     const [dot, word] = MEM_LABEL[p.memory];
-    main.append(top, memEl("div", "muted small", `${dot} ${word} · box ${p.box} · next ${dayName(p.due_on)}${p.custom ? " · yours, not checked by us" : ""}`));
+    const meta = memEl("div", "muted small", `${dot} ${word} · box ${p.box} · next ${dayName(p.due_on)} · ${p.topic}${p.custom ? " · yours" : ""}`);
+    main.append(top, meta);
+    if (p.custom) {
+      const tag = memEl("button", "link small", "🏷 change topic");
+      tag.onclick = () => { const box = topicChanger(p); tag.replaceWith(box); window.enhanceSelect && window.enhanceSelect(box.querySelector("select")); };
+      main.appendChild(tag);
+    }
     const go = memEl("button", "link small", "Revise now"); go.onclick = () => openRevise(p.id, "write");
     const del = memEl("button", "link small sdel", "✕"); del.setAttribute("aria-label", "Remove " + p.title);
     del.onclick = async () => {
@@ -191,6 +376,28 @@ function paintMine() {
     };
     li.append(main, go, del); ul.appendChild(li);
   });
+  if (freshLi) requestAnimationFrame(() => freshLi.scrollIntoView({ behavior: "smooth", block: "center" }));
+}
+
+/* inline "move to topic" for the student's own problems */
+function topicChanger(p) {
+  const row = memEl("span", "row small"); row.style.gap = "6px";
+  const sel = document.createElement("select"); sel.setAttribute("aria-label", "Move " + p.title + " to topic");
+  [...allTopics(), NEW_TOPIC].forEach(t => { const o = document.createElement("option"); o.value = t; o.textContent = t === NEW_TOPIC ? "➕ New topic…" : t; sel.appendChild(o); });
+  sel.value = p.topic;
+  const inp = memEl("input", "hidden"); inp.maxLength = 40; inp.placeholder = "New topic"; inp.setAttribute("aria-label", "New topic name");
+  const ok = memEl("button", "small", "Save"), msg = memEl("span", "small");
+  sel.onchange = () => { inp.classList.toggle("hidden", sel.value !== NEW_TOPIC); if (sel.value === NEW_TOPIC) inp.focus(); };
+  ok.onclick = async () => {
+    const topic = sel.value === NEW_TOPIC ? inp.value.trim() : sel.value;
+    if (!topic) { msg.className = "small err"; msg.textContent = "Write a name."; return; }
+    try {
+      const r = await api(`/api/my/problems/${p.id}/topic`, { method: "PATCH", body: JSON.stringify({ topic }) });
+      p.topic = r.topic; MEM.fresh = p.id; MEM.freshTag = "🏷 moved to " + r.topic; paintMine(); paintTopics();
+    } catch (e) { msg.className = "small err"; msg.textContent = e.message; }
+  };
+  row.append(sel, inp, ok, msg);
+  return row;
 }
 
 async function loadSettings() {
@@ -421,7 +628,12 @@ async function sendReport(e) {
 
 document.addEventListener("DOMContentLoaded", () => {
   let t = null;
-  $("probSearch").oninput = () => { clearTimeout(t); t = setTimeout(() => { MEM.search = $("probSearch").value.trim(); loadProblems(); }, 200); };
+  $("probSearch").oninput = () => { clearTimeout(t); t = setTimeout(() => { MEM.search = $("probSearch").value.trim(); paintProblems(); }, 150); };
+  $("tabRev").onclick = () => { location.hash = "#dsa"; };
+  $("tabBank").onclick = () => { location.hash = "#guided"; };
+  $("cTopic").onchange = () => { const isNew = $("cTopic").value === NEW_TOPIC; $("cTopicNew").classList.toggle("hidden", !isNew); if (isNew) $("cTopicNew").focus(); };
+  const fillTitle = () => { if (!$("cTitle").value.trim()) $("cTitle").value = titleFromLink($("cLink").value.trim()); };
+  $("cLink").addEventListener("change", fillTitle); $("cLink").addEventListener("paste", () => setTimeout(fillTitle, 0));
   $("obSearch").oninput = paintOnboarding;
   $("obSave").onclick = saveOnboarding;
   $("obSkip").onclick = () => { $("memOnboard").classList.add("hidden"); $("probSearch").focus(); };

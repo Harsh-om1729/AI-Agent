@@ -11,6 +11,23 @@ async function loadBank() {
   catch (e) { $("topics").innerHTML = ""; $("bankCount").textContent = "Couldn't load questions. " + e.message; }
 }
 
+/* No questions in our bank yet: say what Guided mode is and give 2 ways to start right now. */
+function guidedHowTo() {
+  const box = document.createElement("div"); box.className = "howto";
+  const p = document.createElement("p"); p.textContent = "Stuck on a problem? Guided mode breaks it into small steps. You answer, we check at once.";
+  const ol = document.createElement("ol");
+  ["Understand the problem", "Try brute force first", "Find the key trick", "Build the code, piece by piece"].forEach(t => {
+    const li = document.createElement("li"); li.textContent = t; ol.appendChild(li); });
+  const row = document.createElement("div"); row.className = "row";
+  const demo = document.createElement("button"); demo.className = "primary"; demo.textContent = "▶ Try it on Two Sum · 2 min"; demo.onclick = startDemo;
+  const paste = document.createElement("button"); paste.textContent = "✍️ Paste my own problem";
+  paste.onclick = () => { const t = $("problem"); t.scrollIntoView({ behavior: "smooth", block: "center" }); t.focus(); };
+  row.append(demo, paste);
+  const note = document.createElement("p"); note.className = "muted small"; note.textContent = "Our own question list is being written and checked. It will show up here.";
+  box.append(p, ol, row, note);
+  return box;
+}
+
 function paintBank(m) {
   const done = m.topics.reduce((a, t) => a + t.done, 0), total = m.topics.reduce((a, t) => a + t.total, 0);
   $("bankCount").textContent = total ? `${done} of ${total} done` : "";
@@ -24,8 +41,9 @@ function paintBank(m) {
   } else if (total) {
     nu.innerHTML = '<div class="done-banner">🏆 You finished every question here! More are coming.</div>';
   } else {
-    nu.innerHTML = '<p class="muted small">Questions are being prepared. Paste any problem below meanwhile.</p>';
+    nu.appendChild(guidedHowTo());
   }
+  $("bankCard").classList.toggle("empty", !total);
   // 2) topics -> patterns -> families -> questions (tap a topic to open it)
   const box = $("topics"); box.innerHTML = "";
   const nextTopic = m.next && m.topics.find(t => t.patterns.some(p => p.families.some(f => f.questions.some(q => q.id === m.next.id))));

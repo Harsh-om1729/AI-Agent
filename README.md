@@ -170,8 +170,6 @@ python -m pytest
 | `web/static/home.js` | Home page: mission, progress chart, vote, time tracking |
 | `web/static/questions.js` | DSA page: our questions map, Run examples / Submit hidden tests, "Ask a doubt" box, Teacher feedback card |
 | `app/services/bank.py`, `app/routers/questions.py` | Question bank API: map, question, run, submit (+20 XP first Accepted) |
-| `web/static/sheets.js` | Sheet tracker: Our sheet / My Sheet, tick Done / Revise, notes, filters, search |
-| `web/static/tracker.js` | DSA Progress card on the Sheet tracker: ring by level, topics, last 7 days, "Next" button |
 | `web/static/dryrun.js`, `dryrun-worker.js`, `dryrun_tracer.py` | 🔍 Dry run: steps through the student's own Python code in their browser (Pyodide): current line, variables as boxes, recursion call tree |
 | `web/static/notes.js` | Notes tab (key points + my notes), "remember your note?" prompt, recall quiz card |
 | `app/services/notes.py`, `app/services/revision.py`, `app/routers/notes.py` | Notes API `/api/dsa/notes`, recall quiz `/api/dsa/quiz` with spaced boxes (1-3-7-15-30 days) |

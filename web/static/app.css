@@ -764,3 +764,33 @@ details.obtopic summary { grid-template-columns:18px minmax(0, 1fr) auto; }
   #memPage.guest #memAdd { grid-column:1 / -1; }
   body[data-view="revCard"] #revCard { max-width:820px; margin:0 auto; }
 }
+
+/* Revise: the problem just added is highlighted in My problems */
+.probrow.fresh { animation:trkflash 2.4s ease-out; border-radius:6px; }
+/* Guided with an empty bank: explain + 2 buttons, and do not stretch into a tall blank card */
+#bankCard.empty { align-self:start; }
+.howto ol { margin:8px 0 14px; padding-left:22px; line-height:1.9; }
+.howto .row { gap:10px; flex-wrap:wrap; }
+.howto > p:last-child { margin-top:12px; }
+
+/* 📊 Topics (the old Sheet tracker, now inside Revise) */
+.lvlrow { display:flex; gap:8px; flex-wrap:wrap; margin:6px 0 10px; }
+.lvlchip { padding:5px 12px; font-size:14px; }
+.lvlchip b { font-weight:600; }
+.lvlchip[aria-pressed="true"] { --fill:var(--hi); }
+.focusline { margin:0 0 10px; }
+.topicgrid { display:grid; grid-template-columns:repeat(auto-fill, minmax(150px, 1fr)); gap:10px; }
+.topictile { display:flex; flex-direction:column; align-items:flex-start; gap:4px; padding:10px 12px; text-align:left;
+  background:var(--slip); --ink-d:none; border:1px solid var(--line-soft); border-radius:6px; min-height:92px; }
+.topictile b { font-size:15px; line-height:1.25; }
+.topictile .pbar { width:100%; margin:2px 0; }
+.topictile .tdots { margin-top:auto; }
+.topictile:hover { background:var(--hover); }
+.topictile[aria-pressed="true"] { background:var(--hi-soft); border-color:var(--ink); box-shadow:var(--shadow-slip); }
+.topictile.full b::after { content:" ✓"; color:var(--ok); }
+.topictile.newtopic { border-style:dashed; justify-content:center; }
+.filterline { display:flex; align-items:center; gap:6px; flex-wrap:wrap; margin:8px 0 2px; }
+.ctopic { gap:8px; flex-wrap:wrap; }
+.ctopic > * { flex:1 1 180px; }
+@media (max-width:520px) { .topicgrid { grid-template-columns:repeat(2, minmax(0, 1fr)); } .topictile { min-height:84px; } }
+@media (min-width:1000px) { #memTopics { grid-column:1 / -1; } }

@@ -33,6 +33,12 @@ class CustomIn(BaseModel):
     link: str = Field(min_length=8, max_length=300)
     approach: str = Field(min_length=10, max_length=800)
     rating: str = Field(pattern=RATING)
+    topic: str = Field(default="", max_length=40)          # e.g. "Dynamic Programming", or a new one like "Tries"
+    same_ok: bool = False                                    # "No, it is a different problem" after a same-title warning
+
+
+class TopicIn(BaseModel):
+    topic: str = Field(min_length=1, max_length=40)
 
 
 class WriteIn(BaseModel):
@@ -91,6 +97,16 @@ def add_problem(body: AddIn, user: dict = Depends(require_user)):
     return r
 
 
+@router.patch("/my/problems/{up_id}/topic")
+def change_topic(up_id: int, body: TopicIn, user: dict = Depends(require_user)):
+    """Move one of the student's OWN problems to another topic (our list problems keep our topic)."""
+    with get_db() as db:
+        topic = memory.set_topic(db, user["id"], up_id, body.topic)
+    if topic is None:
+        raise HTTPException(status_code=404, detail="Only your own added problems can change topic.")
+    return {"id": up_id, "topic": topic}
+
+
 @router.post("/my/problems/bulk")
 def bulk(body: BulkIn, user: dict = Depends(require_user)):
     with get_db() as db:
@@ -106,6 +122,10 @@ def custom(body: CustomIn, user: dict = Depends(require_user)):
     if not _URL.match(link):
         raise HTTPException(status_code=400, detail="Paste the full link, starting with https://")
     title = " ".join(body.title.split())
+    with get_db() as db:                                   # same link twice? check BEFORE spending an AI call
+        found = memory.find_existing(db, user["id"], link, title)
+    if found and (found["by"] == "link" or not body.same_ok):   # same link = sure; same title = the student decides
+        return {**found, "xp_earned": 0}
     try:
         data, _ = call_llm(custom_cleanup.NAME, custom_cleanup.prompt(title, body.approach), "Return the JSON now.",
                            custom_cleanup.validate, temperature=custom_cleanup.TEMPERATURE)
@@ -114,7 +134,7 @@ def custom(body: CustomIn, user: dict = Depends(require_user)):
         data, ai = custom_cleanup.fallback(body.approach), False     # no AI today: their own lines are the key points
     if not data["ok"] or not data["key_points"]:
         raise HTTPException(status_code=400, detail="Write how you solved it: the idea, the data structure, the time.")
-    card = {"title": title, "link": link, "topic": "My problems", "pattern": data.get("pattern", ""), "difficulty": "",
+    card = {"title": title, "link": link, "topic": memory.clean_topic(body.topic), "pattern": data.get("pattern", ""), "difficulty": "",
             "summary": "", "key_points": data["key_points"], "approach": body.approach.strip(), "time": data.get("time", ""),
             "checked": False}
     with get_db() as db:

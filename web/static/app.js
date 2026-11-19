@@ -15,12 +15,12 @@ async function api(path, opts = {}) {
 }
 const show = (...ids) => {
   if (ids.includes("practiceCard")) ids.push("workCard");   // code + draw always sit under the problem
-  ["homeOut", "homePage", "memPage", "revCard", "dsaPage", "sheetPage", "notebookPage", "practiceCard", "workCard", "authCard"].forEach(id => $(id).classList.toggle("hidden", !ids.includes(id)));
-  // "Revise | Sheet tracker | Guided" tabs sit on top of the DSA views
-  const tab = ids.includes("sheetPage") ? "sheet" : ids.includes("dsaPage") ? "dsa" : ids.includes("memPage") ? "rev" : null;
+  ["homeOut", "homePage", "memPage", "revCard", "dsaPage", "notebookPage", "practiceCard", "workCard", "authCard"].forEach(id => $(id).classList.toggle("hidden", !ids.includes(id)));
+  // "Revise | Guided" tabs sit on top of the DSA views
+  const tab = ids.includes("dsaPage") ? "dsa" : ids.includes("memPage") ? "rev" : null;
   $("dsaTabs").classList.toggle("hidden", !tab);
   $("tabRev").setAttribute("aria-selected", tab === "rev");
-  $("tabBank").setAttribute("aria-selected", tab === "dsa"); $("tabSheet").setAttribute("aria-selected", tab === "sheet");
+  $("tabBank").setAttribute("aria-selected", tab === "dsa");
   // The page layout (wide grids on laptops) depends on which view is open.
   document.body.dataset.view = ids.includes("practiceCard") ? "practice" : ids[0];
 };
@@ -575,6 +575,6 @@ $("logoutBtn").onclick = $("logoutBtn2").onclick = async () => { try { await api
 
 document.querySelectorAll("[data-page]").forEach(a => a.onclick = (e) => { e.preventDefault(); ({ dsa: goMem, notebook: goNotebook }[a.dataset.page] || goHome)(); window.scrollTo({ top: 0 }); });
 window.addEventListener("hashchange", () => { if (location.hash !== "#" + page) route(); });
-// Ask "who am I?" right away, but open the first page only after ALL scripts (sheets.js, notebook.js...) have loaded.
+// Ask "who am I?" right away, but open the first page only after ALL scripts (memory.js, notebook.js...) have loaded.
 const domReady = new Promise(ok => document.readyState === "loading" ? document.addEventListener("DOMContentLoaded", ok) : ok());
 (async () => { try { me = await api("/api/auth/me"); } catch (e) { me = null; } await domReady; route(); })();

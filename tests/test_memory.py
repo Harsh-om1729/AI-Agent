@@ -209,10 +209,24 @@ def test_api_custom_problem_without_ai_uses_their_lines(client):
                                                     "rating": "hints"}).json()
     assert r["ai"] is False and r["card"]["key_points"][0] == "two pointers odd and even" and not r["card"]["checked"]
     mine = client.get("/api/my/problems").json()["problems"]
-    assert mine[0]["custom"] and mine[0]["topic"] == "My problems"
+    assert mine[0]["custom"] and mine[0]["topic"] == "Other"                            # no topic picked
     assert client.get(f"/api/recall/{r['id']}").status_code == 400                     # no quiz options for custom ones
     bad = client.post("/api/my/problems/custom", json={"title": "X", "link": "javascript:alert(1)", "approach": "a long enough approach", "rating": "easy"})
     assert bad.status_code in (400, 422)
+
+
+def test_custom_problem_topic_pick_and_change(client):
+    body = {"title": "Implement Trie", "link": "https://leetcode.com/problems/implement-trie-prefix-tree/",
+            "approach": "node with 26 children\nmark end of word\nO(L) per insert and search", "rating": "easy",
+            "topic": "  Tries   and  Prefix "}
+    r = client.post("/api/my/problems/custom", json=body).json()
+    assert r["card"]["topic"] == "Tries and Prefix"                                    # cleaned: one line, single spaces
+    ch = client.patch(f"/api/my/problems/{r['id']}/topic", json={"topic": "Dynamic Programming"})
+    assert ch.status_code == 200 and ch.json()["topic"] == "Dynamic Programming"
+    assert client.get("/api/my/problems").json()["problems"][0]["topic"] == "Dynamic Programming"
+    listed = client.post("/api/my/problems", json={"problem_id": "two-sum", "rating": "easy"}).json()
+    assert client.patch(f"/api/my/problems/{listed['id']}/topic", json={"topic": "DP"}).status_code == 404   # our list keeps our topic
+    assert client.patch("/api/my/problems/99999/topic", json={"topic": "DP"}).status_code == 404
 
 
 def test_api_bulk_settings_report_delete(client):
@@ -235,3 +249,73 @@ def test_home_mission_sends_you_to_revise(client):
         db.execute("UPDATE user_problems SET due_on = ? WHERE id = ?", (xp.today().isoformat(), up))
     t = client.get("/api/dsa/today").json()["tasks"][0]
     assert t["kind"] == "memory" and t["title"] == "Revise 1 problem" and "Two Sum" in t["why"]
+
+
+# ---------- the same problem added twice ----------
+
+def test_adding_a_list_problem_again_keeps_progress(client):
+    first = client.post("/api/my/problems", json={"problem_id": "two-sum", "rating": "easy"}).json()
+    with get_db() as db:                                                       # they revised it up to box 3
+        db.execute("UPDATE user_problems SET box = 3, due_on = '2026-12-30' WHERE id = ?", (first["id"],))
+    again = client.post("/api/my/problems", json={"problem_id": "two-sum", "rating": "struggled"}).json()
+    assert again["already"] is True and again["id"] == first["id"] and again["xp_earned"] == 0
+    mine = client.get("/api/my/problems").json()["problems"]
+    assert len(mine) == 1 and mine[0]["box"] == 3 and mine[0]["due_on"] == "2026-12-30"   # nothing reset
+
+
+def test_link_key_spots_the_same_link():
+    k = memory.link_key
+    assert k("https://www.LeetCode.com/problems/two-sum/description/?envType=x#a") == k("https://leetcode.com/problems/two-sum")
+    assert k("http://leetcode.com/problems/two-sum/submissions/123/") == "leetcode.com/problems/two-sum"
+    assert k("https://leetcode.com/problems/two-sum/") != k("https://leetcode.com/problems/3sum/")
+    assert k("https://www.geeksforgeeks.org/problems/x/1/") == k("https://geeksforgeeks.org/problems/x/1")
+
+
+def test_custom_same_link_twice_is_not_added_again(client):
+    body = {"title": "Implement Trie", "link": "https://leetcode.com/problems/implement-trie-prefix-tree/",
+            "approach": "node with 26 children\nmark end of word\nO(L) per insert and search", "rating": "easy"}
+    first = client.post("/api/my/problems/custom", json=body).json()
+    again = client.post("/api/my/problems/custom", json={**body, "link": "https://www.leetcode.com/problems/implement-trie-prefix-tree/description/"}).json()
+    assert again["already"] is True and again["id"] == first["id"] and again["xp_earned"] == 0
+    assert len(client.get("/api/my/problems").json()["problems"]) == 1
+
+
+def test_custom_link_of_our_list_problem_points_to_the_list(client):
+    body = {"title": "Two Sum", "link": "https://leetcode.com/problems/two-sum/description/",
+            "approach": "hash map of value to index\ncheck complement first\nO(n) time", "rating": "easy"}
+    r = client.post("/api/my/problems/custom", json=body).json()
+    assert r.get("in_list") is True and r["problem_id"] == "two-sum"
+    assert client.get("/api/my/problems").json()["problems"] == []                  # nothing added yet
+    added = client.post("/api/my/problems", json={"problem_id": "two-sum", "rating": "easy"}).json()
+    r2 = client.post("/api/my/problems/custom", json=body).json()                   # now it is already theirs
+    assert r2["already"] is True and r2["id"] == added["id"]
+
+
+def test_title_key_rules():
+    k = memory.title_key
+    assert k("1. Implement Trie (Prefix Tree)") == k("implement trie prefix tree") == "implement trie prefix tree"
+    assert k("Two Sum") != k("Two Sum II")                                          # a different problem stays different
+    assert k("Best Time to Buy & Sell Stock") == "best time to buy and sell stock"
+
+
+def test_same_title_other_link_asks_first_then_student_decides(client):
+    body = {"title": "Implement Trie", "link": "https://leetcode.com/problems/implement-trie-prefix-tree/",
+            "approach": "node with 26 children\nmark end of word\nO(L) per insert and search", "rating": "easy"}
+    first = client.post("/api/my/problems/custom", json=body).json()
+    gfg = {**body, "title": "implement  trie!", "link": "https://www.geeksforgeeks.org/problems/trie-insert-and-search/1"}
+    ask = client.post("/api/my/problems/custom", json=gfg).json()
+    assert ask["by"] == "title" and ask["already"] is True and ask["id"] == first["id"]
+    assert "leetcode.com" in ask["link"] and len(client.get("/api/my/problems").json()["problems"]) == 1   # not added yet
+    new = client.post("/api/my/problems/custom", json={**gfg, "same_ok": True}).json()   # "No, it's different"
+    assert new["id"] != first["id"] and len(client.get("/api/my/problems").json()["problems"]) == 2
+    same_link = client.post("/api/my/problems/custom", json={**body, "same_ok": True}).json()
+    assert same_link["by"] == "link" and same_link["already"] is True                # same_ok never beats the same link
+
+
+def test_same_title_as_our_list_problem(client):
+    body = {"title": "two sum", "link": "https://www.geeksforgeeks.org/problems/key-pair5616/1",
+            "approach": "hash map of value to index\ncheck complement first\nO(n) time", "rating": "easy"}
+    r = client.post("/api/my/problems/custom", json=body).json()
+    assert r["by"] == "title" and r["in_list"] is True and r["problem_id"] == "two-sum"
+    other = client.post("/api/my/problems/custom", json={**body, "title": "Two Sum II"}).json()
+    assert "by" not in other and other["id"]                                         # 'II' = different, added straight away

@@ -120,7 +120,7 @@ placement-guide/
 | 🏠 Home | Aaj ka mission, streak, 7-din chart, level | `services/home.py` | `home.js` |
 | 🔁 Revise (main) | Solved problems tick karo, roz 5 revise karo | `services/memory.py`, `routers/memory.py` | `memory.js` |
 | ✍️ Write from memory | Approach yaad se likho → AI key points check kare | `pseudo_check` prompt, `services/revise.py` | `revise.js` |
-| ✅ Sheet tracker | Apni sheet (LeetCode/GFG links) track karo | `services/sheets.py` | `sheets.js`, `tracker.js` |
+| 📊 Topics (Revise ke andar) | Topic-wise progress, topic pe filter, apna topic banao | `services/memory.py` (`set_topic`, `clean_topic`) | `memory.js` (`paintTopics`) |
 | 🧩 Guided mode | Ek question 5 steps mein, games ke saath | `agents/dsa_steps.py`, `services/bank.py` | `app.js`, `questions.js` |
 | 💻 Code + Run | CodeMirror editor, Judge0 pe run | `services/judge.py`, `routers/code.py` | `app.js` |
 | 🔍 Dry run | Apna Python code step-by-step dekho | koi backend nahi! | `dryrun.js`, `dryrun-worker.js`, `dryrun_tracer.py` |

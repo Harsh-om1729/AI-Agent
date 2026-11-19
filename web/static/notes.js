@@ -255,8 +255,8 @@ async function loadQuizCard() {
     body.innerHTML = "";
     if (!q.pool) {
       const p = document.createElement("p"); p.className = "muted small";
-      p.textContent = "Tick a problem Done on the Sheet tracker (or solve one here). It comes back here as a 30-second quiz, right when you're about to forget it.";
-      const b = document.createElement("button"); b.textContent = "✅ Open sheet tracker"; b.onclick = () => { location.hash = "#sheet"; };
+      p.textContent = "Solve a problem here in Guided mode. It comes back as a 30-second quiz, right when you're about to forget it.";
+      const b = document.createElement("button"); b.textContent = "▶ Try Two Sum"; b.onclick = startDemo;
       body.append(p, b); return;
     }
     const p = document.createElement("p"); p.className = "muted small"; p.style.margin = "4px 0 10px";

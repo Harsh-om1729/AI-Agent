@@ -77,6 +77,7 @@
     paint();
   }
 
+  window.enhanceSelect = enhance;          // for selects made later by our code (e.g. "change topic")
   document.addEventListener("click", (e) => { if (open && !open.button.parentNode.contains(e.target)) closeOpen(false); });
   window.addEventListener("resize", () => closeOpen(false));
   document.addEventListener("DOMContentLoaded", () => {

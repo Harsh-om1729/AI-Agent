@@ -10,8 +10,10 @@ Memory status: in memory = box 2+ and not overdue · forgotten = box 0 after a f
 """
 import json
 import random
+import re
 import sqlite3
 from datetime import date, datetime, time, timedelta, timezone
+from urllib.parse import urlsplit
 
 from app.db import now
 from app.services import xp
@@ -79,17 +81,67 @@ def _add_xp(db: sqlite3.Connection, user_id: int, key: str) -> int:
 
 
 def add(db: sqlite3.Connection, user_id: int, problem_id: str, rating: str) -> dict:
-    """'I solved this' + a rating. Adding it again just updates the rating and schedule."""
+    """'I solved this' + a rating. Adding it again changes nothing (their box and next day stay) and says 'already'."""
     if rating not in FIRST_BOX:
         raise ValueError("Pick easy, hints or struggled.")
     if not problem(db, problem_id):
         raise LookupError("We don't have that problem yet.")
-    box, day = FIRST_BOX[rating], xp.today()
-    db.execute("INSERT INTO user_problems (user_id, problem_id, box, due_on, first_rating, created_at) VALUES (?, ?, ?, ?, ?, ?)"
-               " ON CONFLICT(user_id, problem_id) DO UPDATE SET box = excluded.box, due_on = excluded.due_on, first_rating = excluded.first_rating",
-               (user_id, problem_id, box, _due(day, box), rating, now()))
     up = db.execute("SELECT id, due_on FROM user_problems WHERE user_id = ? AND problem_id = ?", (user_id, problem_id)).fetchone()
-    return {"id": up["id"], "due_on": up["due_on"], "xp_earned": _add_xp(db, user_id, problem_id)}
+    if up:
+        return {"id": up["id"], "due_on": up["due_on"], "xp_earned": 0, "already": True}
+    box, day = FIRST_BOX[rating], xp.today()
+    cur = db.execute("INSERT INTO user_problems (user_id, problem_id, box, due_on, first_rating, created_at) VALUES (?, ?, ?, ?, ?, ?)",
+                     (user_id, problem_id, box, _due(day, box), rating, now()))
+    return {"id": cur.lastrowid, "due_on": _due(day, box), "xp_earned": _add_xp(db, user_id, problem_id)}
+
+
+def link_key(link: str) -> str:
+    """Two spellings of the same link -> the same key, so we can spot a problem added twice.
+    'https://www.LeetCode.com/problems/two-sum/description/?x=1' -> 'leetcode.com/problems/two-sum'."""
+    u = urlsplit((link or "").strip().lower())
+    host = u.netloc.removeprefix("www.")
+    parts = [p for p in u.path.split("/") if p]
+    if host == "leetcode.com" and len(parts) >= 2 and parts[0] == "problems":
+        parts = parts[:2]                              # drop /description, /submissions/..., /editorial
+    return host + "/" + "/".join(parts)
+
+
+def title_key(title: str) -> str:
+    """'1. Implement Trie (Prefix Tree)' -> 'implement trie prefix tree'. Numbers like 'II' stay,
+    so 'Two Sum' and 'Two Sum II' are NOT the same."""
+    words = re.sub(r"[^a-z0-9]+", " ", (title or "").lower().replace("&", " and ")).split()
+    if words and words[0].isdigit():                   # LeetCode's '1. Two Sum'
+        words = words[1:]
+    return " ".join(words)
+
+
+def find_existing(db: sqlite3.Connection, user_id: int, link: str, title: str = "") -> dict | None:
+    """Before adding a custom problem: is it already theirs, or one of OUR list problems?
+    Same link = sure ('by': 'link'). Same title but another link (e.g. GFG vs LeetCode) = maybe ('by': 'title'),
+    the student decides. Returns {'already': True, id, due_on, title, link, by} | {'in_list': True, problem_id, title, link, by} | None."""
+    ours = [dict(r) for r in db.execute("SELECT id, title, link FROM problems WHERE checked = 1")]
+    theirs = [{"id": r["id"], "due_on": r["due_on"], **json.loads(r["custom_json"] or "{}")}
+              for r in db.execute("SELECT id, due_on, custom_json FROM user_problems WHERE user_id = ? AND problem_id IS NULL", (user_id,))]
+
+    def hit(key_of, value, by):
+        if not value:
+            return None
+        for p in ours:
+            if key_of(p[by]) == value:
+                up = db.execute("SELECT id, due_on FROM user_problems WHERE user_id = ? AND problem_id = ?", (user_id, p["id"])).fetchone()
+                if up:
+                    return {"already": True, "id": up["id"], "due_on": up["due_on"], "title": p["title"], "link": p["link"]}
+                return {"in_list": True, "problem_id": p["id"], "title": p["title"], "link": p["link"]}
+        for c in theirs:
+            if key_of(c.get(by, "")) == value:
+                return {"already": True, "id": c["id"], "due_on": c["due_on"], "title": c.get("title", ""), "link": c.get("link", "")}
+        return None
+
+    for key_of, value, by in ((link_key, link_key(link), "link"), (title_key, title_key(title), "title")):
+        found = hit(key_of, value, by)
+        if found:
+            return {**found, "by": by}
+    return None
 
 
 def bulk_add(db: sqlite3.Connection, user_id: int, problem_ids: list[str], start: date | None = None) -> dict:
@@ -116,6 +168,23 @@ def add_custom(db: sqlite3.Connection, user_id: int, card: dict, rating: str) ->
     cur = db.execute("INSERT INTO user_problems (user_id, problem_id, custom_json, box, due_on, first_rating, created_at)"
                      " VALUES (?, NULL, ?, ?, ?, ?, ?)", (user_id, json.dumps(card, ensure_ascii=False), box, _due(day, box), rating, now()))
     return {"id": cur.lastrowid, "due_on": _due(day, box), "xp_earned": _add_xp(db, user_id, f"c{cur.lastrowid}")}
+
+
+def clean_topic(topic: str) -> str:
+    """A topic the student typed: one line, max 40 chars, 'Other' when empty."""
+    return " ".join((topic or "").split())[:40] or "Other"
+
+
+def set_topic(db: sqlite3.Connection, user_id: int, up_id: int, topic: str) -> str | None:
+    """Custom problems only. Returns the saved topic, or None if it is not their custom problem."""
+    row = db.execute("SELECT custom_json FROM user_problems WHERE id = ? AND user_id = ? AND problem_id IS NULL",
+                     (up_id, user_id)).fetchone()
+    if not row:
+        return None
+    card = json.loads(row["custom_json"] or "{}")
+    card["topic"] = clean_topic(topic)
+    db.execute("UPDATE user_problems SET custom_json = ? WHERE id = ?", (json.dumps(card, ensure_ascii=False), up_id))
+    return card["topic"]
 
 
 def remove(db: sqlite3.Connection, user_id: int, up_id: int) -> bool:
