@@ -1,10 +1,7 @@
 {
   "functions": {
-    "api/index.py": {
+    "app/main.py": {
       "includeFiles": "{app/**,web/**,data/**}"
     }
-  },
-  "rewrites": [
-    { "source": "/(.*)", "destination": "/api/index" }
-  ]
+  }
 }

@@ -484,7 +484,10 @@ def init_db() -> None:
         config.db_path().parent.mkdir(parents=True, exist_ok=True)
     with get_db() as db:
         if is_postgres(db):
-            db.executescript(_pg_schema(SCHEMA))
+            # Fast path on serverless cold starts: skip 22 CREATE TABLE round-trips if already initialized.
+            ready = db.execute("SELECT to_regclass('public.reports') AS t").fetchone()["t"]
+            if not ready:
+                db.executescript(_pg_schema(SCHEMA))
             for table, column, kind in MIGRATIONS:
                 db.execute(f"ALTER TABLE {table} ADD COLUMN IF NOT EXISTS {column} {kind}")
         else:
