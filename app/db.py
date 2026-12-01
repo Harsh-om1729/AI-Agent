@@ -5,6 +5,7 @@ Use it like this:
         db.execute("SELECT ...")
 It commits when the block ends, or rolls back if there was an error.
 """
+import re
 import sqlite3
 from contextlib import contextmanager
 from datetime import datetime, timezone
@@ -335,12 +336,130 @@ CREATE TABLE IF NOT EXISTS reports (                   -- "Report a mistake" on 
 MIGRATIONS = [("submissions", "fail_json", "TEXT"), ("chunks", "problem_id", "TEXT")]
 
 
+_SERIAL_TABLES = {
+    "users", "chunks", "attempts", "xp_events", "code_runs", "submissions",
+    "doubt_log", "sheet_items", "llm_usage", "mistakes", "missed_points",
+    "revise_log", "mistake_tips", "user_problems", "memory_reviews", "reports",
+}
+_INSERT_RE = re.compile(r"^\s*INSERT\s+INTO\s+([a-zA-Z_][a-zA-Z0-9_]*)\b", re.IGNORECASE)
+
+
+def _to_pg_placeholders(sql: str) -> str:
+    """Replace SQLite '?' placeholders outside single-quoted literals with '%s'."""
+    out, in_quote, i, n = [], False, 0, len(sql)
+    while i < n:
+        ch = sql[i]
+        if ch == "'":
+            out.append(ch)
+            if in_quote and i + 1 < n and sql[i + 1] == "'":
+                out.append("'")
+                i += 1
+            else:
+                in_quote = not in_quote
+        elif ch == "?" and not in_quote:
+            out.append("%s")
+        else:
+            out.append(ch)
+        i += 1
+    return "".join(out)
+
+
+def _pg_schema(schema: str) -> str:
+    pg = re.sub(r"\bid\s+INTEGER PRIMARY KEY\b", "id SERIAL PRIMARY KEY", schema)
+    return re.sub(r"\bBLOB\b", "BYTEA", pg)
+
+
+def _split_pg_statements(script: str) -> list[str]:
+    cleaned = re.sub(r"--[^\n]*", "", script)
+    return [s.strip() for s in cleaned.split(";") if s.strip()]
+
+
+class PgCursor:
+    """Minimal sqlite3.Cursor-compatible wrapper around a psycopg cursor."""
+
+    def __init__(self, cur, lastrowid: int | None = None):
+        self._cur = cur
+        self.lastrowid = lastrowid
+        self.rowcount = cur.rowcount
+
+    def fetchone(self):
+        return self._cur.fetchone()
+
+    def fetchall(self):
+        return self._cur.fetchall()
+
+    def __iter__(self):
+        return iter(self._cur)
+
+
+class PgConnection:
+    """Minimal sqlite3.Connection-compatible wrapper around a psycopg connection."""
+
+    backend = "postgres"
+
+    def __init__(self, conn):
+        self._conn = conn
+
+    def execute(self, sql: str, params=()) -> PgCursor:
+        pg_sql = _to_pg_placeholders(sql)
+        m = _INSERT_RE.match(pg_sql)
+        added_returning = False
+        if m and m.group(1).lower() in _SERIAL_TABLES and "returning" not in pg_sql.lower():
+            pg_sql = pg_sql.rstrip().rstrip(";") + " RETURNING id"
+            added_returning = True
+        cur = self._conn.execute(pg_sql, tuple(params) if params else ())
+        lastrowid = None
+        if added_returning:
+            row = cur.fetchone()
+            lastrowid = row["id"] if row else None
+        return PgCursor(cur, lastrowid=lastrowid)
+
+    def executescript(self, script: str) -> None:
+        for stmt in _split_pg_statements(script):
+            self._conn.execute(stmt)
+
+    def commit(self) -> None:
+        self._conn.commit()
+
+    def rollback(self) -> None:
+        self._conn.rollback()
+
+    def close(self) -> None:
+        self._conn.close()
+
+
+def is_postgres(db) -> bool:
+    return getattr(db, "backend", "sqlite") == "postgres"
+
+
+def ist_day_expr(db, col: str = "created_at") -> str:
+    """SQL expression returning YYYY-MM-DD in India time for a UTC ISO timestamp column."""
+    if is_postgres(db):
+        return f"to_char({col}::timestamptz AT TIME ZONE 'Asia/Kolkata', 'YYYY-MM-DD')"
+    return f"date({col}, '+330 minutes')"
+
+
+def least_fn(db) -> str:
+    return "LEAST" if is_postgres(db) else "MIN"
+
+
+def greatest_fn(db) -> str:
+    return "GREATEST" if is_postgres(db) else "MAX"
+
+
 def now() -> str:
     """Current time in UTC as text, e.g. 2026-11-09T10:15:00+00:00."""
     return datetime.now(timezone.utc).isoformat(timespec="seconds")
 
 
-def connect() -> sqlite3.Connection:
+def connect():
+    url = config.database_url()
+    if url:
+        import psycopg
+        from psycopg.rows import dict_row
+
+        # prepare_threshold=None disables prepared statements for Supabase Transaction Pooler (port 6543).
+        return PgConnection(psycopg.connect(url, row_factory=dict_row, prepare_threshold=None, connect_timeout=10))
     conn = sqlite3.connect(config.db_path())
     conn.row_factory = sqlite3.Row          # rows behave like dicts: row["name"]
     conn.execute("PRAGMA foreign_keys = ON")
@@ -361,9 +480,15 @@ def get_db():
 
 
 def init_db() -> None:
-    config.db_path().parent.mkdir(parents=True, exist_ok=True)
+    if not config.database_url():
+        config.db_path().parent.mkdir(parents=True, exist_ok=True)
     with get_db() as db:
-        db.executescript(SCHEMA)
-        for table, column, kind in MIGRATIONS:
-            if column not in {r["name"] for r in db.execute(f"PRAGMA table_info({table})")}:
-                db.execute(f"ALTER TABLE {table} ADD COLUMN {column} {kind}")
+        if is_postgres(db):
+            db.executescript(_pg_schema(SCHEMA))
+            for table, column, kind in MIGRATIONS:
+                db.execute(f"ALTER TABLE {table} ADD COLUMN IF NOT EXISTS {column} {kind}")
+        else:
+            db.executescript(SCHEMA)
+            for table, column, kind in MIGRATIONS:
+                if column not in {r["name"] for r in db.execute(f"PRAGMA table_info({table})")}:
+                    db.execute(f"ALTER TABLE {table} ADD COLUMN {column} {kind}")

@@ -141,12 +141,13 @@ def main() -> None:
     if (ROOT / "data" / "app.db").exists():
         shutil.copy(ROOT / "data" / "app.db", tmp)
     os.environ["DB_PATH"] = str(tmp)
+    os.environ.pop("DATABASE_URL", None)
     from app.db import get_db, init_db
     from app.llm.client import LLMError
     init_db()
     total = passed = 0
     with get_db() as db:
-        db.execute("INSERT OR IGNORE INTO users (name, email, password_hash, created_at) VALUES ('Eval', 'eval@local', '-', 'eval')")
+        db.execute("INSERT INTO users (name, email, password_hash, created_at) VALUES ('Eval', 'eval@local', '-', 'eval') ON CONFLICT DO NOTHING")
         user_id = db.execute("SELECT id FROM users WHERE email = 'eval@local'").fetchone()["id"]
         db.commit()
         for name in [args.prompt] if args.prompt else PROMPTS:

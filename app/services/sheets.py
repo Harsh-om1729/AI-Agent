@@ -198,8 +198,8 @@ def add_links(db: sqlite3.Connection, user_id: int, text: str, topic: str, diffi
         seen.add(url)
         if have + added >= MAX_ITEMS:
             break
-        cur = db.execute("INSERT OR IGNORE INTO sheet_items (user_id, title, topic, difficulty, url, created_at)"
-                         " VALUES (?, ?, ?, ?, ?, ?)", (user_id, title, topic, difficulty, url, now()))
+        cur = db.execute("INSERT INTO sheet_items (user_id, title, topic, difficulty, url, created_at)"
+                         " VALUES (?, ?, ?, ?, ?, ?) ON CONFLICT DO NOTHING", (user_id, title, topic, difficulty, url, now()))
         if cur.rowcount:
             added += 1
         else:
@@ -243,7 +243,7 @@ def _solved_days(db: sqlite3.Connection, user_id: int | None) -> dict[str, str]:
         "SELECT question_id, MIN(created_at) AS first FROM ("
         " SELECT question_id, created_at FROM attempts WHERE user_id = ? AND question_id IS NOT NULL"
         " UNION ALL SELECT question_id, created_at FROM submissions WHERE user_id = ? AND kind = 'submit' AND passed = total"
-        ") GROUP BY question_id", (user_id, user_id))
+        ") AS solved_union GROUP BY question_id", (user_id, user_id))
     return {r["question_id"]: _ist_day(r["first"]) for r in rows}
 
 

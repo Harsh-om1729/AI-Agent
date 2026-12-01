@@ -72,7 +72,7 @@ def for_mission(db: sqlite3.Connection, user_id: int, on: date | None = None, li
     today = (on or xp.today()).isoformat()
     rows = db.execute(
         "SELECT * FROM revisits WHERE user_id = ? AND ((stage < ? AND due_on <= ?) OR last_done = ?)"
-        " ORDER BY (last_done = ?) DESC, due_on LIMIT ?",
+        " ORDER BY CASE WHEN last_done = ? THEN 0 ELSE 1 END, due_on LIMIT ?",
         (user_id, MASTERED, today, today, today, limit)).fetchall()
     out = []
     for r in rows:
@@ -84,7 +84,8 @@ def for_mission(db: sqlite3.Connection, user_id: int, on: date | None = None, li
 
 
 def all_revisits(db: sqlite3.Connection, user_id: int) -> list[dict]:
-    rows = db.execute("SELECT * FROM revisits WHERE user_id = ? ORDER BY stage >= ?, due_on", (user_id, MASTERED)).fetchall()
+    rows = db.execute("SELECT * FROM revisits WHERE user_id = ? ORDER BY CASE WHEN stage >= ? THEN 1 ELSE 0 END, due_on",
+                      (user_id, MASTERED)).fetchall()
     return [{"key": r["item_key"], "title": r["title"], "question_id": r["question_id"], "problem_text": r["problem_text"],
              "stage": r["stage"], "due_on": r["due_on"], "started_on": r["started_on"], "mastered": r["stage"] >= MASTERED,
              "dates": [(date.fromisoformat(r["started_on"]) + timedelta(days=d)).isoformat() for d in REVISIT_DAYS]}

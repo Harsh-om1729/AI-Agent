@@ -5,6 +5,7 @@ import pytest
 def temp_db(tmp_path, monkeypatch):
     """Every test gets its own empty database file, and no real API keys."""
     monkeypatch.setenv("DB_PATH", str(tmp_path / "test.db"))
+    monkeypatch.delenv("DATABASE_URL", raising=False)
     # The real data/ folder may be empty (owner removed the old questions). Tests use fixed copies instead.
     from pathlib import Path
     from app import config

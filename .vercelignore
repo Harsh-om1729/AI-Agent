@@ -1,0 +1,13 @@
+.venv/
+venv/
+.env
+.pytest_cache/
+__pycache__/
+*.pyc
+data/app.db
+ml/
+tests/
+docs/
+*.md
+*.png
+*.java

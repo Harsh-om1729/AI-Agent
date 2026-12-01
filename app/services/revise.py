@@ -12,7 +12,7 @@ from datetime import timedelta
 
 import numpy as np
 
-from app.db import now
+from app.db import greatest_fn, now
 from app.llm.client import call_llm
 from app.llm.prompts import mistake_tip, pseudo_check
 from app.services import method, xp
@@ -137,5 +137,5 @@ def hint_level(db: sqlite3.Connection, user_id: int, question_id: str) -> int:
 
 def set_hint_level(db: sqlite3.Connection, user_id: int, question_id: str, level: int) -> None:
     db.execute("INSERT INTO tutor_state (user_id, question_id, hint_level, updated_at) VALUES (?, ?, ?, ?)"
-               " ON CONFLICT(user_id, question_id) DO UPDATE SET hint_level = MAX(tutor_state.hint_level, excluded.hint_level),"
+               f" ON CONFLICT(user_id, question_id) DO UPDATE SET hint_level = {greatest_fn(db)}(tutor_state.hint_level, excluded.hint_level),"
                " updated_at = excluded.updated_at", (user_id, question_id, level, now()))

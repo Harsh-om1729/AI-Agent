@@ -1,0 +1,3 @@
+# Optional local embedding model for scripts/build_index.py & live RAG doubt helper
+# Kept separate from requirements.txt so Vercel serverless deployments stay under the 250 MB bundle limit.
+fastembed

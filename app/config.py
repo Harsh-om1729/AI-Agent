@@ -28,13 +28,18 @@ WEB_DIR = ROOT / "web"
 # Login sessions
 COOKIE_NAME = "session"
 SESSION_DAYS = 30
-# Set COOKIE_SECURE=1 in .env when the site runs on https (after deploying).
-COOKIE_SECURE = os.getenv("COOKIE_SECURE", "0") == "1"
+# Set COOKIE_SECURE=1 in .env when the site runs on https (enabled automatically on Vercel).
+COOKIE_SECURE = os.getenv("COOKIE_SECURE", "1" if os.getenv("VERCEL") else "0") == "1"
 
 
 def db_path() -> Path:
     """Where the SQLite file lives. Tests point DB_PATH at a temporary file."""
     return Path(os.getenv("DB_PATH", str(DATA_DIR / "app.db")))
+
+
+def database_url() -> str | None:
+    """PostgreSQL/Supabase URL when set (e.g. on Vercel). None = use local SQLite."""
+    return os.getenv("DATABASE_URL", "").strip() or None
 
 
 # Free LLM providers (all speak the OpenAI format), tried in this order.

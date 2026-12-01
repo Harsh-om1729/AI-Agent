@@ -3,7 +3,7 @@ uvicorn
 openai
 python-dotenv
 numpy
-fastembed      # small local embedding model for the doubt helper (RAG)
+psycopg[binary]
 
 # for tests (python -m pytest)
 pytest

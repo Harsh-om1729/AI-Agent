@@ -189,7 +189,9 @@ def call_llm(
         if use_cache:
             with get_db() as db:
                 db.execute(
-                    "INSERT OR REPLACE INTO llm_cache (key, prompt, response_json, provider, created_at) VALUES (?, ?, ?, ?, ?)",
+                    "INSERT INTO llm_cache (key, prompt, response_json, provider, created_at) VALUES (?, ?, ?, ?, ?)"
+                    " ON CONFLICT(key) DO UPDATE SET prompt = excluded.prompt, response_json = excluded.response_json,"
+                    " provider = excluded.provider, created_at = excluded.created_at",
                     (key, prompt_name, json.dumps(data), provider.name, now()),
                 )
         return data, provider.name

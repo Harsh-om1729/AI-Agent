@@ -6,12 +6,12 @@ attempts.created_at is UTC, so SQL shifts it by +330 minutes (5h 30m) to get the
 import sqlite3
 from datetime import date, timedelta
 
+from app.db import ist_day_expr, least_fn, now
 from app.services import bank, memory, method, revision, xp
 
 MAX_PING_SECONDS = 60          # the page pings every 30 s; never trust more than 60 s per ping
 MAX_DAY_SECONDS = 16 * 3600    # nobody studies more than 16 hours a day
 MODULES = ("aptitude", "core_cs", "interview", "project")
-IST_DAY = "date(created_at, '+330 minutes')"
 
 
 def log_time(db: sqlite3.Connection, user_id: int, seconds: int, on: date | None = None) -> int:
@@ -20,7 +20,7 @@ def log_time(db: sqlite3.Connection, user_id: int, seconds: int, on: date | None
     seconds = max(0, min(int(seconds), MAX_PING_SECONDS))
     db.execute(
         "INSERT INTO time_log (user_id, day, seconds) VALUES (?, ?, ?)"
-        " ON CONFLICT(user_id, day) DO UPDATE SET seconds = MIN(?, time_log.seconds + excluded.seconds)",
+        f" ON CONFLICT(user_id, day) DO UPDATE SET seconds = {least_fn(db)}(?, time_log.seconds + excluded.seconds)",
         (user_id, on.isoformat(), seconds, MAX_DAY_SECONDS),
     )
     return db.execute("SELECT seconds FROM time_log WHERE user_id = ? AND day = ?", (user_id, on.isoformat())).fetchone()["seconds"]
@@ -33,8 +33,9 @@ def progress_report(db: sqlite3.Connection, user_id: int, on: date | None = None
         "SELECT day, seconds FROM time_log WHERE user_id = ? AND day >= ?", (user_id, days[0].isoformat())
     ).fetchall()
     secs = {r["day"]: r["seconds"] for r in rows}
+    ist_day = ist_day_expr(db, "created_at")
     solved = db.execute(
-        f"SELECT {IST_DAY} AS d, COUNT(*) AS n FROM attempts WHERE user_id = ? AND {IST_DAY} >= ? GROUP BY d",
+        f"SELECT {ist_day} AS d, COUNT(*) AS n FROM attempts WHERE user_id = ? AND {ist_day} >= ? GROUP BY d",
         (user_id, days[0].isoformat()),
     ).fetchall()
     solved_by_day = {r["d"]: r["n"] for r in solved}
@@ -65,11 +66,12 @@ def today_mission(db: sqlite3.Connection, user_id: int, on: date | None = None) 
     """
     on = on or xp.today()
     today = on.isoformat()
+    ist_day = ist_day_expr(db, "created_at")
     # prev_day = last practice BEFORE today, so the list stays the same all day (done ones get a tick).
     rows = db.execute(
-        f"SELECT title, MAX(problem_text) AS problem_text, MAX(question_id) AS question_id, MIN({IST_DAY}) AS first_day,"
-        f" MAX(CASE WHEN {IST_DAY} < ? THEN {IST_DAY} END) AS prev_day,"
-        f" MAX({IST_DAY} = ?) AS done_today"
+        f"SELECT title, MAX(problem_text) AS problem_text, MAX(question_id) AS question_id, MIN({ist_day}) AS first_day,"
+        f" MAX(CASE WHEN {ist_day} < ? THEN {ist_day} END) AS prev_day,"
+        f" MAX(CASE WHEN {ist_day} = ? THEN 1 ELSE 0 END) AS done_today"
         " FROM attempts WHERE user_id = ? GROUP BY title",
         (today, today, user_id),
     ).fetchall()
@@ -134,9 +136,9 @@ def vote(db: sqlite3.Connection, user_id: int, module: str) -> dict:
     if module not in MODULES:
         raise ValueError("unknown module")
     db.execute(
-        "INSERT INTO module_votes (user_id, module, created_at) VALUES (?, ?, datetime('now'))"
+        "INSERT INTO module_votes (user_id, module, created_at) VALUES (?, ?, ?)"
         " ON CONFLICT(user_id) DO UPDATE SET module = excluded.module",
-        (user_id, module),
+        (user_id, module, now()),
     )
     return vote_counts(db, user_id)
 
