@@ -7,7 +7,7 @@ from pydantic import BaseModel, Field
 from app.db import get_db, now
 from app.llm.client import LLMError, NoProviderError, call_llm, friendly, run_agent
 from app.llm.prompts import doubt_answer, dsa_tutor, teacher_feedback, with_rules
-from app.rag.search import search
+from app.rag.search import search, sources as rag_sources
 from app.routers.code import check_daily_runs
 from app.routers.deps import optional_user, require_user
 from app.services import bank, code_runner, judge, method, revise, revision, sheets, xp
@@ -166,11 +166,9 @@ def ask_doubt(question_id: str, body: DoubtIn, user: dict = Depends(require_user
     sources = []
     if found:
         with get_db() as db:
-            for qid in dict.fromkeys(h["question_id"] for h in hits):     # unique, best first
-                row = db.execute("SELECT title FROM questions WHERE id = ?", (qid,)).fetchone()
-                if row:
-                    sources.append({"question_id": qid, "title": row["title"]})
-    out = {"answer": answer["answer"].strip(), "found": found, "sources": sources, "xp_earned": 0, "doubts_left": left - 1}
+            for src in rag_sources(db, hits):                               # unique, best first
+                sources.append({"question_id": src["id"], "title": src["title"]})
+    out = {"answer": answer["answer"].replace("\\n", "\n").strip(), "found": found, "sources": sources, "xp_earned": 0, "doubts_left": left - 1}
     _log_and_reward(user["id"], q["id"], found, "doubt:" + q["id"], XP_FIRST_DOUBT, out)
     return out
 

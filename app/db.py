@@ -54,8 +54,9 @@ CREATE TABLE IF NOT EXISTS questions (
 -- Doubt helper (RAG): small pieces of our checked questions + their embeddings ----
 CREATE TABLE IF NOT EXISTS chunks (                -- built by scripts/build_index.py
     id          INTEGER PRIMARY KEY,
-    question_id TEXT REFERENCES questions(id),
-    kind        TEXT,                              -- overview | key_points | steps
+    question_id TEXT REFERENCES questions(id),     -- a guided question, or NULL when the chunk is from the problem list
+    problem_id  TEXT,                              -- a revision problem (problems.id), or NULL
+    kind        TEXT,                              -- overview | key_points | steps (questions); overview | key_points (problems)
     text        TEXT,                              -- never hidden tests, brute code or full solution
     embedding   BLOB,                              -- float32 vector, length 1
     updated_at  TEXT
@@ -331,7 +332,7 @@ CREATE TABLE IF NOT EXISTS reports (                   -- "Report a mistake" on 
 """
 
 # Columns added after the first launch: old databases get them here (CREATE TABLE IF NOT EXISTS skips old tables).
-MIGRATIONS = [("submissions", "fail_json", "TEXT")]
+MIGRATIONS = [("submissions", "fail_json", "TEXT"), ("chunks", "problem_id", "TEXT")]
 
 
 def now() -> str:

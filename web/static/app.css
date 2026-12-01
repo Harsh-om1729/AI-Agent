@@ -367,7 +367,7 @@ details.topic summary:hover { background:var(--hi-soft); }
 .doubtrow input { flex:1; min-width:0; }
 .doubtrow button { flex:none; }
 .answer { margin-top:12px; padding:10px 14px; background:var(--slip); border-left:3px solid var(--rule-blue); box-shadow:var(--shadow-slip); animation:pop .3s; }
-.answer p { margin:0; } .answer .atext { margin:4px 0; }
+.answer p { margin:0; } .answer .atext { margin:4px 0; white-space:pre-line; }
 .answer.nf { border-left-color:var(--pencil); }
 .answer .src { margin-top:6px; }
 .answer.loading { color:var(--muted); }

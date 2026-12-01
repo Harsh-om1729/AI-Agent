@@ -9,7 +9,7 @@
 **Time:** about **4 weeks** to a beta with 20–50 students (2–3 hours a day, solo). The earlier plan was 8 weeks.
 **Follows:** core rules in `placement-guide-blueprint.md` (interactive and tempting; up to date and easy) and `data-sources.md` (no scraping; own content + links).
 
----
+--
 
 ## What the student gets at the end of 4 weeks
 

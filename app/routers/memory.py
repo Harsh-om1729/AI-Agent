@@ -1,7 +1,7 @@
 """Revision-first DSA (DSA.md): add problems you solved anywhere, revise them here.
 
 /api/problems · /api/my/problems (+ /bulk, /custom) · /api/today · /api/revise/{id} (+ /self) · /api/recall/{id}
-/api/dashboard · /api/settings · /api/report/{problem_id}
+/api/revise/{id}/ask (doubt helper, RAG) · /api/dashboard · /api/settings · /api/report/{problem_id}
 """
 import re
 
@@ -10,7 +10,10 @@ from pydantic import BaseModel, Field
 
 from app.db import get_db, now
 from app.llm.client import LLMError, NoProviderError, call_llm, friendly
-from app.llm.prompts import custom_cleanup, pseudo_check
+from app.llm.prompts import custom_cleanup, doubt_answer, pseudo_check
+from app.llm.prompts import with_rules
+from app.rag.search import search, sources as rag_sources
+from app.routers import questions as guided
 from app.routers.deps import optional_user, require_user
 from app.services import memory, revise, xp
 
@@ -48,6 +51,10 @@ class WriteIn(BaseModel):
 
 class SelfIn(BaseModel):
     result: str = Field(pattern="^(remembered|partly|forgot)$")
+
+
+class AskIn(BaseModel):
+    doubt: str = Field(min_length=1, max_length=300)
 
 
 class RecallIn(BaseModel):
@@ -230,6 +237,59 @@ def revise_self(up_id: int, body: SelfIn, user: dict = Depends(require_user)):
         n = len(c["key_points"])
         hit = list(range(1, n + 1)) if body.result == "remembered" else []
         return _after_grade(db, user["id"], c, {"result": body.result, "hit": hit, "tip": ""}, "self")
+
+
+# ---------- doubt helper (RAG) ----------
+
+XP_FIRST_ASK = 2       # first doubt on each of my problems
+RELATED_GAP = 0.05     # keep a match only if its score is this close to the best one (BGE scores of unrelated text sit ~0.07 lower)
+
+
+@router.post("/revise/{up_id}/ask")
+def revise_ask(up_id: int, body: AskIn, user: dict = Depends(require_user)):
+    """A doubt about one of MY problems -> closest chunks of our checked notes -> short AI answer made ONLY from them.
+
+    The notes always start with this problem's own summary + key points (for a custom problem: the student's own
+    cleaned key points), then the best matches from the whole index (often a related problem: "From: 3Sum").
+    Only the title, the doubt and the notes go to the AI. Shares the 20-a-day AI limit with the guided doubt helper.
+    """
+    doubt = " ".join(body.doubt.split())
+    if len(doubt) < 5:
+        raise HTTPException(status_code=422, detail="Please write your doubt (at least 5 characters).")
+    with get_db() as db:
+        c = _mine(db, user["id"], up_id)
+    left = guided._doubts_left(user["id"])
+    own = {"question_id": None, "problem_id": c["problem_id"], "kind": "this problem",
+           "text": f"{c['title']} ({c['topic']} > {c['pattern'] or 'Other'}). {c['summary'] or ''} Key points: "
+                   + "; ".join(c["key_points"])}
+    try:
+        with get_db() as db:
+            hits = search(db, f"{c['title']} {doubt}", k=4)
+    except RuntimeError:                  # embedding model missing: still answer from this problem's own notes
+        hits = []
+    if hits:                              # drop weak matches: they confuse the AI and the "From:" line
+        top = hits[0]["score"]
+        hits = [h for h in hits if h["score"] >= top - RELATED_GAP]
+    if c["problem_id"]:                   # its own chunks are already in `own`
+        hits = [h for h in hits if h.get("problem_id") != c["problem_id"]]
+    notes = [own] + hits[:3]
+    try:
+        answer, _ = call_llm(doubt_answer.NAME, with_rules(doubt_answer.SYSTEM_PROMPT),
+                             doubt_answer.user_message(c["title"], doubt, notes), doubt_answer.validate)
+    except NoProviderError:
+        raise HTTPException(status_code=503, detail="The doubt helper needs an AI key, and none is set up yet. Look at the key points meanwhile.")
+    except LLMError as err:
+        raise HTTPException(status_code=502, detail=friendly(err))
+    found = bool(answer["found"])
+    text = answer["answer"].replace("\\n", "\n").strip()          # some models write a literal "\n"
+    out = {"answer": text, "found": found, "sources": [], "xp_earned": 0, "doubts_left": left - 1}
+    if found:
+        with get_db() as db:
+            src = rag_sources(db, hits)
+        out["sources"] = [{"title": c["title"], "kind": "this problem"}] + [{"title": s["title"], "kind": s["kind"]} for s in src
+                                                                              if s["title"] != c["title"]][:2]
+    guided._log_and_reward(user["id"], f"up:{up_id}", found, f"ask:up:{up_id}", XP_FIRST_ASK, out)
+    return out
 
 
 # ---------- 30-second recall ----------

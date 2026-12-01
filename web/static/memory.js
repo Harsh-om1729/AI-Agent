@@ -556,6 +556,7 @@ function showResult(out, r, btn, self) {
     learn.onclick = () => { goDsa(); $("problem").value = `${r.title}: ${r.summary || ""}`.trim(); makeSteps(); };
     card.appendChild(learn);
   }
+  if (MEM.cur) card.appendChild(doubtBox(MEM.cur));
   const nextRow = memEl("div", "row"); nextRow.style.marginTop = "12px";
   const next = memEl("button", "primary", "Next ➜"); next.onclick = nextDue; nextRow.appendChild(next);
   card.appendChild(nextRow);
@@ -563,6 +564,44 @@ function showResult(out, r, btn, self) {
   gotXP(btn, r);
   if (r.result === "remembered") confetti(30);
   next.focus({ preventScroll: true });
+}
+
+/* Doubt helper (RAG): only AFTER the student has tried to recall, so it never spoils the thinking.
+   The server finds the closest checked notes and the AI answers only from them. */
+function doubtBox(c) {
+  const box = memEl("div", "doubt");
+  const open = memEl("button", "link", "🤔 Still have a doubt? Ask about this problem");
+  box.appendChild(open);
+  open.onclick = () => {
+    open.remove();
+    const row = memEl("div", "doubtrow");
+    const inp = document.createElement("input"); inp.maxLength = 300;
+    inp.placeholder = `e.g. Why can't I use two pointers in ${c.title}?`;
+    const go = memEl("button", "", "Ask");
+    row.append(inp, go);
+    const out = memEl("div"); out.setAttribute("aria-live", "polite");
+    box.append(row, out); inp.focus();
+    const send = async () => {
+      const doubt = inp.value.trim();
+      if (doubt.length < 5) { out.innerHTML = ""; out.appendChild(memEl("p", "err small", "Write your doubt in a few words.")); inp.focus(); return; }
+      go.disabled = true; out.innerHTML = '<div class="answer loading"><span class="dotty">Looking in our notes</span></div>';
+      try {
+        const r = await api(`/api/revise/${c.id}/ask`, { method: "POST", body: JSON.stringify({ doubt }) });
+        out.innerHTML = "";
+        const a = memEl("div", "answer" + (r.found ? "" : " nf"));
+        a.appendChild(memEl("p", "atext", (r.found ? "💬 " : "🤷 ") + r.answer));
+        if (r.found && r.sources.length) a.appendChild(memEl("p", "small muted src", "📎 From: " + r.sources.map(x => x.title).join(", ")));
+        a.appendChild(memEl("p", "small muted", `${r.doubts_left} AI questions left today`));
+        out.appendChild(a);
+        gotXP(go, r);
+        inp.value = ""; inp.placeholder = "Another doubt?";
+      } catch (e) { out.innerHTML = ""; out.appendChild(memEl("p", "err small", e.message)); }
+      go.disabled = false;
+    };
+    go.onclick = send;
+    inp.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); send(); } });
+  };
+  return box;
 }
 
 function boxMove(r) {

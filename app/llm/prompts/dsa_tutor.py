@@ -45,10 +45,11 @@ def make_tools(db: sqlite3.Connection, user_id: int, search_fn=None) -> list[Too
             hits = (search_fn or search)(db, str(query), k=4)
         except RuntimeError:
             return {"results": [], "note": "notes search is not ready"}
+        from app.rag.search import source_of
         out = []
         for h in hits:
-            row = db.execute("SELECT title FROM questions WHERE id = ?", (h["question_id"],)).fetchone()
-            out.append({"question_id": h["question_id"], "title": row["title"] if row else "", "text": h["text"]})
+            src = source_of(db, h) or {}
+            out.append({"question_id": h["question_id"] or h.get("problem_id"), "title": src.get("title", ""), "text": h["text"]})
         return {"results": out}
 
     def get_student_history(pattern: str) -> dict:

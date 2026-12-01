@@ -7,6 +7,7 @@ It sets everything up for you:
 """
 import hashlib
 import os
+import socket
 import subprocess
 import sys
 import venv
@@ -31,6 +32,27 @@ def setup() -> None:
         STAMP.write_text(want)
 
 
+def port_is_free(port: int) -> bool:
+    """True if nothing is listening on this port on our computer."""
+    with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as s:
+        try:
+            s.bind(("127.0.0.1", port))
+            return True
+        except OSError:
+            return False
+
+
+def pick_port(start: int) -> int:
+    """Use the wanted port, or the next free one if it is busy."""
+    for port in range(start, start + 50):
+        if port_is_free(port):
+            if port != start:
+                print(f"Port {start} is busy (another app or an old copy of this one), so using {port}.")
+                print(f"     To free {start}:  lsof -ti tcp:{start} | xargs kill\n")
+            return port
+    sys.exit(f"Ports {start}-{start + 49} are all busy. Close some apps and try again.")
+
+
 def main() -> None:
     os.chdir(ROOT)
     setup()
@@ -41,11 +63,12 @@ def main() -> None:
     if not (ROOT / ".env").exists():
         print("Tip: no .env file yet, so the app runs in DEMO mode (Two Sum only).")
         print("     Copy .env.example to .env and add a free key to use your own problems.\n")
-    print(f"Open this in your browser:  http://127.0.0.1:{PORT}\n(Press Ctrl+C to stop)\n")
+    port = pick_port(PORT)
+    print(f"Open this in your browser:  http://127.0.0.1:{port}\n(Press Ctrl+C to stop)\n")
 
     import uvicorn
 
-    uvicorn.run("app.main:app", host="127.0.0.1", port=PORT, reload=True)
+    uvicorn.run("app.main:app", host="127.0.0.1", port=port, reload=True)
 
 
 if __name__ == "__main__":

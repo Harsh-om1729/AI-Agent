@@ -78,11 +78,18 @@ def make_tools(db: sqlite3.Connection, search_fn=None) -> list[Tool]:
     """The 3 tools, bound to our database. search_fn(db, text) -> chunks (tests pass a fake)."""
     state = {"failed_runs": 0}
 
+    def _search(fn, db, text):
+        """Only guided questions count as duplicates (the revision list is a different thing)."""
+        try:
+            return fn(db, text, k=6, source="questions")
+        except TypeError:          # a test fake without `source`
+            return [h for h in fn(db, text, k=6) if h.get("question_id")]
+
     def search_bank(text: str) -> dict:
         hits = []
         try:
             from app.rag.search import search
-            for h in (search_fn or search)(db, str(text), k=6):
+            for h in _search(search_fn or search, db, str(text)):
                 if h["question_id"] not in [x["id"] for x in hits]:
                     hits.append({"id": h["question_id"], "score": h["score"]})
         except RuntimeError:          # no embedding model: fall back to matching words in titles
