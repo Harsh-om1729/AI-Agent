@@ -52,8 +52,18 @@ class _FakeRawPg:
 
 
 def test_to_pg_placeholders_ignores_string_literals():
-    sql = "SELECT '?' AS q, id FROM users WHERE name = ? AND note != 'why?''s'"
-    assert _to_pg_placeholders(sql) == "SELECT '?' AS q, id FROM users WHERE name = %s AND note != 'why?''s'"
+    sql = "SELECT '?' AS q, id FROM users WHERE name = ? AND note != 'why?''s' AND reason LIKE 'add:%'"
+    assert _to_pg_placeholders(sql) == "SELECT '?' AS q, id FROM users WHERE name = %s AND note != 'why?''s' AND reason LIKE 'add:%%'"
+
+
+def test_psycopg_parses_like_percent_with_params():
+    from psycopg._queries import PostgresQuery
+    from psycopg.adapt import Transformer
+
+    sql = _to_pg_placeholders("SELECT COALESCE(SUM(amount), 0) AS s FROM xp_events WHERE user_id = ? AND reason LIKE 'add:%' AND created_at >= ?")
+    q = PostgresQuery(Transformer())
+    q.convert(sql, (1, "2026-12-07T00:00:00+00:00"))
+    assert b"LIKE 'add:%'" in q.query
 
 
 def test_pg_schema_converts_serial_and_bytea_only():

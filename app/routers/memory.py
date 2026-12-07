@@ -182,15 +182,17 @@ def today(user: dict = Depends(require_user)):
 
 def _after_grade(db, user_id: int, c: dict, data: dict, mode: str) -> dict:
     n = len(c["key_points"])
-    out = memory.apply_result(db, user_id, c["id"], data["result"], mode)
     hit = set(data.get("hit", []))
+    missed = [c["key_points"][i - 1] for i in range(1, n + 1) if i not in hit]
+    # Compute embeddings BEFORE opening a SQLite write transaction (model load/download can take seconds).
+    embs = revise._embed(missed) if missed and mode == "write" else []
+    out = memory.apply_result(db, user_id, c["id"], data["result"], mode)
     out.update(result=data["result"], tip=data.get("tip", ""), different_but_correct=data.get("different_but_correct", False),
                key_points=[{"n": i, "text": p, "hit": i in hit} for i, p in enumerate(c["key_points"], 1)],
                hit=sorted(hit), total=n, link=c["link"], summary=c["summary"], title=c["title"], tip_made=False)
-    missed = [c["key_points"][i - 1] for i in range(1, n + 1) if i not in hit]
     if missed and mode == "write":                     # the Notebook shows these; the same miss 3 times = a tip on Home
         qid = c["problem_id"] or f"c{c['id']}"
-        for point, emb in zip(missed, revise._embed(missed)):
+        for point, emb in zip(missed, embs):
             db.execute("INSERT INTO missed_points (user_id, question_id, title, pattern, point, embedding, created_at)"
                        " VALUES (?, ?, ?, ?, ?, ?, ?)", (user_id, qid, c["title"], c["pattern"] or "Other", point, emb, now()))
         for point in missed:

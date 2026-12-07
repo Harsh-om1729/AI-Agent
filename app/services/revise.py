@@ -23,11 +23,13 @@ XP_REVISE = {"remembered": 5, "partly": 3, "forgot": 1}   # once per question pe
 
 
 def _embed(texts: list[str], embed_fn=None) -> list[bytes | None]:
+    if not texts:
+        return []
     try:
         if embed_fn is None:
             from app.rag.embed import embed as embed_fn
         return [np.asarray(v, dtype=np.float32).tobytes() for v in embed_fn(texts)]
-    except RuntimeError:          # embedding model not installed: we fall back to matching the exact text
+    except Exception:             # embedding model not installed or unreachable: fall back to matching exact text
         return [None] * len(texts)
 
 
@@ -64,10 +66,11 @@ def grade(db: sqlite3.Connection, user_id: int, q: dict, text: str, hints_used: 
         data, _ = call_llm(pseudo_check.NAME, pseudo_check.prompt(q, text, hints_used, time_sec), "Grade it. Return the JSON now.",
                            pseudo_check.make_validator(n), temperature=pseudo_check.TEMPERATURE, use_cache=False, **llm)
     stamp, today = now(), xp.today()
+    missed = [q["key_points"][i - 1] for i in sorted(data["missed"])]
+    embs = _embed(missed, embed_fn) if missed else []
     db.execute("INSERT INTO revise_log (user_id, question_id, result, hit, total, created_at) VALUES (?, ?, ?, ?, ?, ?)",
                (user_id, q["id"], data["result"], len(data["hit"]), n, stamp))
-    missed = [q["key_points"][i - 1] for i in sorted(data["missed"])]
-    for point, emb in zip(missed, _embed(missed, embed_fn)):
+    for point, emb in zip(missed, embs):
         db.execute("INSERT INTO missed_points (user_id, question_id, title, pattern, point, embedding, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)",
                    (user_id, q["id"], q["title"], q["pattern"], point, emb, stamp))
 

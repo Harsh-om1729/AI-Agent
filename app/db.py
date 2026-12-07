@@ -345,7 +345,7 @@ _INSERT_RE = re.compile(r"^\s*INSERT\s+INTO\s+([a-zA-Z_][a-zA-Z0-9_]*)\b", re.IG
 
 
 def _to_pg_placeholders(sql: str) -> str:
-    """Replace SQLite '?' placeholders outside single-quoted literals with '%s'."""
+    """Replace SQLite '?' placeholders outside single-quoted literals with '%s' and escape literal '%' for psycopg."""
     out, in_quote, i, n = [], False, 0, len(sql)
     while i < n:
         ch = sql[i]
@@ -356,6 +356,8 @@ def _to_pg_placeholders(sql: str) -> str:
                 i += 1
             else:
                 in_quote = not in_quote
+        elif ch == "%" :
+            out.append("%%")
         elif ch == "?" and not in_quote:
             out.append("%s")
         else:
@@ -460,8 +462,9 @@ def connect():
 
         # prepare_threshold=None disables prepared statements for Supabase Transaction Pooler (port 6543).
         return PgConnection(psycopg.connect(url, row_factory=dict_row, prepare_threshold=None, connect_timeout=10))
-    conn = sqlite3.connect(config.db_path())
+    conn = sqlite3.connect(config.db_path(), timeout=30.0)
     conn.row_factory = sqlite3.Row          # rows behave like dicts: row["name"]
+    conn.execute("PRAGMA busy_timeout = 30000")
     conn.execute("PRAGMA foreign_keys = ON")
     return conn
 
@@ -491,6 +494,7 @@ def init_db() -> None:
             for table, column, kind in MIGRATIONS:
                 db.execute(f"ALTER TABLE {table} ADD COLUMN IF NOT EXISTS {column} {kind}")
         else:
+            db.execute("PRAGMA journal_mode = WAL")
             db.executescript(SCHEMA)
             for table, column, kind in MIGRATIONS:
                 if column not in {r["name"] for r in db.execute(f"PRAGMA table_info({table})")}:

@@ -16,6 +16,12 @@ from app.routers import auth, code, dsa, home, memory, method, notes, questions,
 
 @asynccontextmanager
 async def lifespan(_app: FastAPI):
+    try:
+        # Use OS-trusted certificates (e.g. campus/corporate firewall CAs in macOS Keychain) when available.
+        import truststore
+        truststore.inject_into_ssl()
+    except Exception:
+        pass
     init_db()  # creates the SQLite tables the first time
     yield
 
