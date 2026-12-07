@@ -12,10 +12,13 @@ import json
 import random
 import re
 import sqlite3
+import threading
+import time as pytime
 from datetime import date, datetime, time, timedelta, timezone
 from urllib.parse import urlsplit
 
-from app.db import now
+from app import config
+from app.db import is_postgres, now
 from app.services import xp
 
 GAPS = [1, 3, 7, 15, 30]
@@ -39,23 +42,56 @@ def _day_start_utc(day: date | None = None) -> str:
 
 # ---------- our problem list ----------
 
+_PG_CACHE_LOCK = threading.Lock()
+_PG_PROBLEMS_CACHE: dict[str, tuple[float, list[dict], dict[str, dict]]] = {}
+_PG_PROBLEMS_TTL = 60.0
+
+
+def _load_checked_problems(db: sqlite3.Connection) -> tuple[list[dict], dict[str, dict]]:
+    """Return (ordered list-rows, id -> full data dict) for all checked problems.
+    Cached for 60 s on Postgres to avoid re-fetching static problem JSONs on every request.
+    """
+    use_cache = is_postgres(db)
+    cache_key = (config.database_url() or "") if use_cache else ""
+    if use_cache:
+        with _PG_CACHE_LOCK:
+            hit = _PG_PROBLEMS_CACHE.get(cache_key)
+            if hit and pytime.monotonic() - hit[0] < _PG_PROBLEMS_TTL:
+                return hit[1], hit[2]
+
+    rows = db.execute(
+        "SELECT id, title, link, topic, pattern, difficulty, data_json FROM problems WHERE checked = 1 ORDER BY order_no, title"
+    ).fetchall()
+    ordered = [
+        {"id": r["id"], "title": r["title"], "link": r["link"], "topic": r["topic"],
+         "pattern": r["pattern"], "difficulty": r["difficulty"]}
+        for r in rows
+    ]
+    by_id = {r["id"]: json.loads(r["data_json"]) for r in rows}
+    if use_cache:
+        with _PG_CACHE_LOCK:
+            _PG_PROBLEMS_CACHE[cache_key] = (pytime.monotonic(), ordered, by_id)
+    return ordered, by_id
+
+
 def problem(db: sqlite3.Connection, problem_id: str) -> dict | None:
-    r = db.execute("SELECT data_json FROM problems WHERE id = ? AND checked = 1", (problem_id,)).fetchone()
-    return json.loads(r["data_json"]) if r else None
+    return _load_checked_problems(db)[1].get(problem_id)
 
 
 def search(db: sqlite3.Connection, q: str = "", user_id: int | None = None, limit: int = 300) -> list[dict]:
     words = [w for w in q.lower().split() if w][:5]
-    sql = "SELECT id, title, link, topic, pattern, difficulty FROM problems WHERE checked = 1"
-    args: list = []
-    for w in words:
-        sql += " AND (lower(title) LIKE ? OR lower(topic) LIKE ? OR lower(pattern) LIKE ?)"
-        args += [f"%{w}%"] * 3
-    rows = [dict(r) for r in db.execute(sql + " ORDER BY order_no, title LIMIT ?", args + [limit])]
-    mine = {}
+    ordered, _ = _load_checked_problems(db)
+    if words:
+        rows = [
+            dict(r) for r in ordered
+            if all(w in r["title"].lower() or w in r["topic"].lower() or w in r["pattern"].lower() for w in words)
+        ][:limit]
+    else:
+        rows = [dict(r) for r in ordered[:limit]]
+    mine = set()
     if user_id:
-        mine = {r["problem_id"]: r["id"] for r in db.execute(
-            "SELECT id, problem_id FROM user_problems WHERE user_id = ? AND problem_id IS NOT NULL", (user_id,))}
+        mine = {r["problem_id"] for r in db.execute(
+            "SELECT problem_id FROM user_problems WHERE user_id = ? AND problem_id IS NOT NULL", (user_id,))}
     for r in rows:
         r["added"] = r["id"] in mine
     return rows
@@ -119,7 +155,9 @@ def find_existing(db: sqlite3.Connection, user_id: int, link: str, title: str = 
     """Before adding a custom problem: is it already theirs, or one of OUR list problems?
     Same link = sure ('by': 'link'). Same title but another link (e.g. GFG vs LeetCode) = maybe ('by': 'title'),
     the student decides. Returns {'already': True, id, due_on, title, link, by} | {'in_list': True, problem_id, title, link, by} | None."""
-    ours = [dict(r) for r in db.execute("SELECT id, title, link FROM problems WHERE checked = 1")]
+    ours, _ = _load_checked_problems(db)
+    mine_by_pid = {r["problem_id"]: r for r in db.execute(
+        "SELECT id, problem_id, due_on FROM user_problems WHERE user_id = ? AND problem_id IS NOT NULL", (user_id,))}
     theirs = [{"id": r["id"], "due_on": r["due_on"], **json.loads(r["custom_json"] or "{}")}
               for r in db.execute("SELECT id, due_on, custom_json FROM user_problems WHERE user_id = ? AND problem_id IS NULL", (user_id,))]
 
@@ -128,7 +166,7 @@ def find_existing(db: sqlite3.Connection, user_id: int, link: str, title: str = 
             return None
         for p in ours:
             if key_of(p[by]) == value:
-                up = db.execute("SELECT id, due_on FROM user_problems WHERE user_id = ? AND problem_id = ?", (user_id, p["id"])).fetchone()
+                up = mine_by_pid.get(p["id"])
                 if up:
                     return {"already": True, "id": up["id"], "due_on": up["due_on"], "title": p["title"], "link": p["link"]}
                 return {"in_list": True, "problem_id": p["id"], "title": p["title"], "link": p["link"]}
@@ -193,12 +231,14 @@ def remove(db: sqlite3.Connection, user_id: int, up_id: int) -> bool:
 
 # ---------- one of my problems ----------
 
-def card_of(db: sqlite3.Connection, row: sqlite3.Row | dict) -> dict:
+def card_of(db: sqlite3.Connection, row: sqlite3.Row | dict, problems_by_id: dict[str, dict] | None = None) -> dict:
     """What a revision needs, for a listed problem or a custom one."""
     row = dict(row)
     if row["problem_id"]:
-        p = problem(db, row["problem_id"]) or {"id": row["problem_id"], "title": row["problem_id"], "link": "", "topic": "", "pattern": "",
-                                                "difficulty": "", "summary": "", "key_points": [], "recall": {}}
+        p = (problems_by_id.get(row["problem_id"]) if problems_by_id is not None else problem(db, row["problem_id"])) or {
+            "id": row["problem_id"], "title": row["problem_id"], "link": "", "topic": "", "pattern": "",
+            "difficulty": "", "summary": "", "key_points": [], "recall": {},
+        }
         custom = False
     else:
         p = json.loads(row["custom_json"] or "{}")
@@ -227,9 +267,10 @@ def memory_status(row: dict, today: date | None = None) -> str:
 
 def my_list(db: sqlite3.Connection, user_id: int) -> list[dict]:
     rows = db.execute("SELECT * FROM user_problems WHERE user_id = ? ORDER BY due_on, id", (user_id,)).fetchall()
+    _, by_id = _load_checked_problems(db)
     out = []
     for r in rows:
-        c = card_of(db, r)
+        c = card_of(db, r, by_id)
         out.append({k: c[k] for k in ("id", "problem_id", "title", "link", "topic", "pattern", "difficulty", "custom", "box", "due_on",
                                       "status", "reviews", "memory")})
     return out
@@ -255,17 +296,18 @@ def today_page(db: sqlite3.Connection, user_id: int, on: date | None = None) -> 
     on = on or xp.today()
     day = on.isoformat()
     cap = settings(db, user_id)["daily_cap"]
-    done_ids = [r["up_id"] for r in db.execute("SELECT DISTINCT up_id FROM memory_reviews WHERE user_id = ? AND day = ?", (user_id, day))]
+    done_ids = {r["up_id"] for r in db.execute("SELECT DISTINCT up_id FROM memory_reviews WHERE user_id = ? AND day = ?", (user_id, day))}
     left = max(0, cap - len(done_ids))
     due_rows = db.execute("SELECT * FROM user_problems WHERE user_id = ? AND due_on <= ? ORDER BY due_on, box, id", (user_id, day)).fetchall()
     due_all = [r for r in due_rows if r["id"] not in done_ids]
-    due = [card_of(db, r) for r in due_all[:left]]
+    _, by_id = _load_checked_problems(db)
+    due = [card_of(db, r, by_id) for r in due_all[:left]]
     total = db.execute("SELECT COUNT(*) AS n FROM user_problems WHERE user_id = ?", (user_id,)).fetchone()["n"]
     bonus = None
     if not due and total and not done_ids:
         # never empty: the problem closest to being forgotten (lowest box, soonest due)
         r = db.execute("SELECT * FROM user_problems WHERE user_id = ? ORDER BY box, due_on, id LIMIT 1", (user_id,)).fetchone()
-        bonus = card_of(db, r) if r else None
+        bonus = card_of(db, r, by_id) if r else None
     nxt = db.execute("SELECT due_on, COUNT(*) AS n FROM user_problems WHERE user_id = ? AND due_on > ? GROUP BY due_on ORDER BY due_on LIMIT 1",
                      (user_id, day)).fetchone()
     return {"day": day, "due": [_brief(c) for c in due], "minutes": len(due) * MIN_PER_PROBLEM, "done_today": len(done_ids),
@@ -333,22 +375,24 @@ def grade_recall(card: dict, pattern: str, complexity: str) -> dict:
 def dashboard(db: sqlite3.Connection, user_id: int, on: date | None = None) -> dict:
     on = on or xp.today()
     rows = [dict(r) for r in db.execute("SELECT * FROM user_problems WHERE user_id = ?", (user_id,))]
+    _, by_id = _load_checked_problems(db)
+    rows_by_id = {x["id"]: x for x in rows}
     counts = {"in_memory": 0, "fading": 0, "forgotten": 0}
     weak: dict[str, dict] = {}
     for r in rows:
         st = memory_status(r, on)
         counts[st] += 1
         if st != "in_memory":
-            c = card_of(db, r)
+            c = card_of(db, r, by_id)
             pat = c["pattern"] or "Other"
             w = weak.setdefault(pat, {"pattern": pat, "fading": 0, "forgotten": 0, "titles": []})
             w[st] += 1
             w["titles"].append(c["title"])
     forgot_by: dict[str, int] = {}
     for r in db.execute("SELECT up_id FROM memory_reviews WHERE user_id = ? AND result = 'forgot'", (user_id,)):
-        up = next((x for x in rows if x["id"] == r["up_id"]), None)
+        up = rows_by_id.get(r["up_id"])
         if up:
-            pat = card_of(db, up)["pattern"] or "Other"
+            pat = card_of(db, up, by_id)["pattern"] or "Other"
             forgot_by[pat] = forgot_by.get(pat, 0) + 1
     for pat, n in forgot_by.items():
         weak.setdefault(pat, {"pattern": pat, "fading": 0, "forgotten": 0, "titles": []})["forgot_times"] = n

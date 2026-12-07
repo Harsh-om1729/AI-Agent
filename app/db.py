@@ -7,6 +7,8 @@ It commits when the block ends, or rolls back if there was an error.
 """
 import re
 import sqlite3
+import threading
+import time
 from contextlib import contextmanager
 from datetime import datetime, timezone
 
@@ -454,14 +456,54 @@ def now() -> str:
     return datetime.now(timezone.utc).isoformat(timespec="seconds")
 
 
+_pg_local = threading.local()
+_PG_PING_AFTER_SEC = 30.0
+
+
+def _drop_pg_conn() -> None:
+    conn = getattr(_pg_local, "conn", None)
+    if conn is not None:
+        try:
+            conn.close()
+        except Exception:
+            pass
+    _pg_local.conn = None
+    _pg_local.url = None
+    _pg_local.last_used = 0.0
+
+
+def _pg_connect(url: str) -> PgConnection:
+    conn = getattr(_pg_local, "conn", None)
+    if conn is not None and getattr(_pg_local, "url", None) == url:
+        raw = conn._conn
+        if not raw.closed and not raw.broken:
+            if time.monotonic() - getattr(_pg_local, "last_used", 0.0) <= _PG_PING_AFTER_SEC:
+                return conn
+            try:
+                raw.execute("SELECT 1")
+                raw.commit()
+                _pg_local.last_used = time.monotonic()
+                return conn
+            except Exception:
+                _drop_pg_conn()
+        else:
+            _drop_pg_conn()
+
+    import psycopg
+    from psycopg.rows import dict_row
+
+    # prepare_threshold=None disables prepared statements for Supabase Transaction Pooler (port 6543).
+    conn = PgConnection(psycopg.connect(url, row_factory=dict_row, prepare_threshold=None, connect_timeout=10))
+    _pg_local.conn = conn
+    _pg_local.url = url
+    _pg_local.last_used = time.monotonic()
+    return conn
+
+
 def connect():
     url = config.database_url()
     if url:
-        import psycopg
-        from psycopg.rows import dict_row
-
-        # prepare_threshold=None disables prepared statements for Supabase Transaction Pooler (port 6543).
-        return PgConnection(psycopg.connect(url, row_factory=dict_row, prepare_threshold=None, connect_timeout=10))
+        return _pg_connect(url)
     conn = sqlite3.connect(config.db_path(), timeout=30.0)
     conn.row_factory = sqlite3.Row          # rows behave like dicts: row["name"]
     conn.execute("PRAGMA busy_timeout = 30000")
@@ -476,10 +518,21 @@ def get_db():
         yield conn
         conn.commit()
     except Exception:
-        conn.rollback()
+        try:
+            conn.rollback()
+        except Exception:
+            if is_postgres(conn):
+                _drop_pg_conn()
+            raise
+        if is_postgres(conn) and (conn._conn.closed or conn._conn.broken):
+            _drop_pg_conn()
         raise
     finally:
-        conn.close()
+        if is_postgres(conn):
+            if getattr(_pg_local, "conn", None) is conn:
+                _pg_local.last_used = time.monotonic()
+        else:
+            conn.close()
 
 
 def init_db() -> None:
@@ -487,12 +540,12 @@ def init_db() -> None:
         config.db_path().parent.mkdir(parents=True, exist_ok=True)
     with get_db() as db:
         if is_postgres(db):
-            # Fast path on serverless cold starts: skip 22 CREATE TABLE round-trips if already initialized.
+            # Fast path on serverless cold starts: skip CREATE TABLE + ALTER round-trips if already initialized.
             ready = db.execute("SELECT to_regclass('public.reports') AS t").fetchone()["t"]
             if not ready:
                 db.executescript(_pg_schema(SCHEMA))
-            for table, column, kind in MIGRATIONS:
-                db.execute(f"ALTER TABLE {table} ADD COLUMN IF NOT EXISTS {column} {kind}")
+                for table, column, kind in MIGRATIONS:
+                    db.execute(f"ALTER TABLE {table} ADD COLUMN IF NOT EXISTS {column} {kind}")
         else:
             db.execute("PRAGMA journal_mode = WAL")
             db.executescript(SCHEMA)
