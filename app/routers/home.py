@@ -50,6 +50,7 @@ def cast_vote(body: VoteIn, user: dict = Depends(require_user)):
             return home.vote(db, user["id"], body.module)
         except ValueError:
             raise HTTPException(status_code=400, detail="Pick one of the modules.")
+<<<<<<< HEAD
 
 
 @router.get("/api/home/tip")
@@ -67,3 +68,5 @@ def dismiss_tip(tip_id: int, user: dict = Depends(require_user)):
         if not revise.dismiss_tip(db, user["id"], tip_id):
             raise HTTPException(status_code=404, detail="Tip not found.")
     return {"ok": True}
+=======
+>>>>>>> 3869876 (Add AI Placement Guide app (DSA module))

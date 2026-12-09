@@ -1,0 +1,223 @@
+{
+ "id": "arr-freq-02",
+ "topic": "Arrays & Hashing",
+ "pattern": "Frequency count",
+ "family": "Count and compare",
+ "family_id": "arr-freq-f1",
+ "order_in_family": 2,
+ "title": "First Unique Character",
+ "difficulty": "Easy",
+ "statement": "Given a string, find the index (0‑based) of the first character that occurs exactly once. Print -1 if none exists.",
+ "input_format": "Line 1: a string s (may contain spaces).",
+ "output_format": "One integer – the required index.",
+ "constraints": "1 <= |s| <= 10^5, s contains printable ASCII characters.",
+ "examples": [
+  {
+   "input": "leetcode",
+   "output": "0",
+   "why": "The character 'l' appears once and is at index 0."
+  },
+  {
+   "input": "loveleetcode",
+   "output": "2",
+   "why": "The first unique character is 'v' at index 2."
+  }
+ ],
+ "tests": [
+  {
+   "input": "a",
+   "output": "0"
+  },
+  {
+   "input": "aa",
+   "output": "-1"
+  },
+  {
+   "input": "abacabad",
+   "output": "3"
+  },
+  {
+   "input": "abcabcabc",
+   "output": "-1"
+  },
+  {
+   "input": "zzxyzz",
+   "output": "2"
+  },
+  {
+   "input": "123321",
+   "output": "-1"
+  },
+  {
+   "input": "Hello World!",
+   "output": "0"
+  },
+  {
+   "input": "!!!@@@###$$$",
+   "output": "-1"
+  },
+  {
+   "input": "abcdefghijklmnopqrstuvwxyz",
+   "output": "0"
+  },
+  {
+   "input": "thequickbrownfoxjumpsoverthelazydog",
+   "output": "3"
+  }
+ ],
+ "steps": [
+  {
+   "label": "Understand the question",
+   "question": "What exactly must we output?",
+   "options": [
+    "The character itself",
+    "The index of the first unique character",
+    "The total count of unique characters"
+   ],
+   "answer": 1,
+   "hint": "Read the statement carefully.",
+   "wrong": "Choosing the character would not match the required output type.",
+   "explain": "We need the position, not the character."
+  },
+  {
+   "label": "Think of the simplest idea",
+   "question": "Which brute idea works for any string?",
+   "options": [
+    "Sort the string",
+    "Count each character then scan",
+    "Use binary search"
+   ],
+   "answer": 1,
+   "hint": "Counting frequencies is straightforward.",
+   "wrong": "Sorting loses original positions.",
+   "explain": "A frequency map plus a second pass gives the answer."
+  },
+  {
+   "label": "Check the cost",
+   "question": "What is the time complexity of counting then scanning?",
+   "options": [
+    "O(N^2)",
+    "O(N log N)",
+    "O(N)"
+   ],
+   "answer": 2,
+   "hint": "Both passes touch each character once.",
+   "wrong": "Quadratic time is unnecessary here.",
+   "explain": "Two linear passes give overall O(N)."
+  },
+  {
+   "label": "Find the key insight",
+   "question": "How do we know a character is unique while scanning the second time?",
+   "options": [
+    "Check if its count equals 1",
+    "Check if it appears in the first half",
+    "Check if its ASCII code is prime"
+   ],
+   "answer": 0,
+   "hint": "Use the data from the first pass.",
+   "wrong": "Prime check is unrelated.",
+   "explain": "The stored frequency tells us uniqueness."
+  },
+  {
+   "label": "Pick the right tool",
+   "question": "Which data structure stores frequencies efficiently for arbitrary characters?",
+   "options": [
+    "List of size 26",
+    "Dictionary / hashmap",
+    "Stack"
+   ],
+   "answer": 1,
+   "hint": "Alphabet size is not fixed.",
+   "wrong": "A fixed‑size list fails for all ASCII.",
+   "explain": "A hashmap handles any character set."
+  }
+ ],
+ "trace": {
+  "intro": "Run the solution on the first example \"leetcode\".",
+  "turns": [
+   {
+    "state": "s = 'leetcode', char_count = {}",
+    "question": "After reading the string, what is the next step?",
+    "options": [
+     "Build frequency map",
+     "Sort the string",
+     "Print -1"
+    ],
+    "answer": 0,
+    "hint": "We need counts of each character.",
+    "explain": "We start filling char_count."
+   },
+   {
+    "state": "char_count = {'l':1,'e':3,'t':1,'c':1,'o':1,'d':1}",
+    "question": "Now we scan s again. What condition identifies the answer?",
+    "options": [
+     "count == 1",
+     "count > 1",
+     "character is vowel"
+    ],
+    "answer": 0,
+    "hint": "Unique means appears once.",
+    "explain": "The first index where count == 1 is the answer."
+   },
+   {
+    "state": "i = 0, s[0] = 'l', char_count['l'] == 1",
+    "question": "What should we output now?",
+    "options": [
+     "0",
+     "-1",
+     "1"
+    ],
+    "answer": 0,
+    "hint": "We found the first unique character.",
+    "explain": "Print its index 0."
+   }
+  ]
+ },
+ "blanks": {
+  "items": [
+   {
+    "options": [
+     "char_count = []",
+     "char_count = {}",
+     "char_count = set()"
+    ],
+    "answer": 1,
+    "hint": "We need a mapping from character to its frequency."
+   },
+   {
+    "options": [
+     "if char_count[ch] == 1:",
+     "if count == 1:",
+     "if char_count[ch] > 1:"
+    ],
+    "answer": 0,
+    "hint": "Unique character appears exactly once."
+   }
+  ],
+  "code": "def first_unique_index(s: str) -> int:\n    # 1. count frequencies\n    [[1]]\n    for ch in s:\n        char_count[ch] = char_count.get(ch, 0) + 1\n    # 2. find first index with count 1\n    for i, ch in enumerate(s):\n        [[2]]\n            return i\n    return -1\n\nif __name__ == \"__main__\":\n    import sys\n    s = sys.stdin.readline().rstrip('\\n')\n    print(first_unique_index(s))"
+ },
+ "solution": {
+  "code": "def first_unique_index(s: str) -> int:\n    # 1. count frequencies\n    char_count = {}\n    for ch in s:\n        char_count[ch] = char_count.get(ch, 0) + 1\n    # 2. find first index with count 1\n    for i, ch in enumerate(s):\n        if char_count[ch] == 1:\n            return i\n    return -1\n\nif __name__ == \"__main__\":\n    import sys\n    s = sys.stdin.readline().rstrip('\\n')\n    print(first_unique_index(s))\n",
+  "time": "O(N)",
+  "space": "O(N)",
+  "dry_run": "s='loveleetcode' -> counts {'l':2,'o':2,'v':1,...}; scan finds 'v' at i=2, returns 2."
+ },
+ "brute_code": "def brute_first_unique(s):\n    n = len(s)\n    for i in range(n):\n        unique = True\n        for j in range(n):\n            if i != j and s[i] == s[j]:\n                unique = False\n                break\n        if unique:\n            return i\n    return -1\n\nif __name__ == '__main__':\n    import sys\n    s = sys.stdin.readline().rstrip('\\n')\n    print(brute_first_unique(s))\n",
+ "key_points": [
+  "Use a hashmap to store character frequencies.",
+  "Two linear passes: one to count, one to locate.",
+  "Time complexity O(N), extra space O(N) for the map.",
+  "Return -1 when no unique character exists.",
+  "Works for any printable ASCII, not just a fixed alphabet."
+ ],
+ "practice_links": [
+  {
+   "site": "LeetCode",
+   "url": "https://leetcode.com/problems/first-unique-character-in-a-string/",
+   "label": "Practise similar on LeetCode"
+  }
+ ],
+ "made_by": "groq",
+ "checked": true,
+ "updated_at": "2026-11-10"
+}

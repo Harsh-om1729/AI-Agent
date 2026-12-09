@@ -9,6 +9,7 @@
   try { const t = localStorage.getItem("theme"); if (t === "dark" || t === "light") document.documentElement.dataset.theme = t; } catch (e) {}
 </script>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.css">
+<<<<<<< HEAD
 <link rel="icon" type="image/svg+xml" href="/static/icon.svg">
 <link rel="preload" href="/static/fonts/KevinSans-Regular.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/static/fonts/KevinSans-Bold.woff2" as="font" type="font/woff2" crossorigin>
@@ -26,6 +27,17 @@
     <a href="#home" data-page="home">Home</a>
     <a href="#dsa" data-page="dsa">DSA</a>
     <a href="#notebook" data-page="notebook">Notebook</a>
+=======
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/theme/material-darker.min.css">
+<link rel="stylesheet" href="/static/app.css">
+</head>
+<body>
+<header class="top"><div class="in">
+  <span class="brand">🎯 <span class="brand-name">Placement Guide</span></span>
+  <nav class="topnav" aria-label="Main">
+    <a href="#home" data-page="home">Home</a>
+    <a href="#dsa" data-page="dsa">DSA</a>
+>>>>>>> 3869876 (Add AI Placement Guide app (DSA module))
   </nav>
   <span class="spacer"></span>
   <span id="topIn" class="row hidden" style="gap:8px">
@@ -41,8 +53,13 @@
 
   <!-- HOME: logged out -->
   <section id="homeOut" class="hidden">
+<<<<<<< HEAD
     <div class="card hero taped">
       <h1>Crack DSA <mark>one small step</mark> at a time.</h1>
+=======
+    <div class="card hero">
+      <h1>Crack DSA one small step at a time.</h1>
+>>>>>>> 3869876 (Add AI Placement Guide app (DSA module))
       <p class="sub">Answer 5 quick questions. You build the solution yourself; the AI only guides.</p>
       <div class="steps-preview"><span>1 Understand</span><span>2 Simple idea</span><span>3 Cost</span><span>4 Key insight</span><span>5 Right tool</span></div>
       <div class="row" style="margin-top:18px">
@@ -52,7 +69,11 @@
       <p class="muted small" style="margin:10px 0 0">No login needed to try. Earn XP on every step.</p>
     </div>
     <!-- a real mini question: the visitor does something in the first 10 seconds -->
+<<<<<<< HEAD
     <div class="card tryit taped" id="tryCard">
+=======
+    <div class="card tryit" id="tryCard">
+>>>>>>> 3869876 (Add AI Placement Guide app (DSA module))
       <p class="label">Try one step right now</p>
       <div class="mem"><div class="label">nums = [2, 7, 11, 15] · target = 9</div>i = 0, x = 2</div>
       <p class="question">Which number do we need to find?</p>
@@ -60,15 +81,22 @@
       <div class="fb" id="tryFb" aria-live="polite"></div>
     </div>
     <div class="features">
+<<<<<<< HEAD
       <div class="card taped"><b>🧭 Guided steps</b><p class="muted small">5 small questions build the idea. Hints, never answers.</p></div>
       <div class="card taped"><b>💻 Code &amp; Submit</b><p class="muted small">Write code in the browser. Hidden tests tell you if it's right.</p></div>
       <div class="card taped"><b>🔥 Streaks &amp; XP</b><p class="muted small">Daily mission, levels and a streak to keep you coming back.</p></div>
+=======
+      <div class="card"><b>🧭 Guided steps</b><p class="muted small">5 small questions build the idea. Hints, never answers.</p></div>
+      <div class="card"><b>💻 Code &amp; Submit</b><p class="muted small">Write code in the browser. Hidden tests tell you if it's right.</p></div>
+      <div class="card"><b>🔥 Streaks &amp; XP</b><p class="muted small">Daily mission, levels and a streak to keep you coming back.</p></div>
+>>>>>>> 3869876 (Add AI Placement Guide app (DSA module))
     </div>
   </section>
 
   <!-- HOME: logged in -->
   <section id="homePage" class="hidden">
     <h1 id="hello">Hi 👋</h1>
+<<<<<<< HEAD
     <div class="card tipcard hidden" id="tipCard">
       <p class="label">💡 A tip just for you</p>
       <p id="tipText" style="white-space:pre-line;margin:0 0 6px"></p>
@@ -76,6 +104,8 @@
       <button id="tipDone">👍 Got it</button>
     </div>
     <div class="tiles" id="tiles" aria-label="Your numbers"></div>
+=======
+>>>>>>> 3869876 (Add AI Placement Guide app (DSA module))
     <div class="card" id="missionCard">
       <div class="row between"><h2>🎯 Today's mission</h2><span class="muted small" id="missionCount"></span></div>
       <div class="pbar" role="progressbar" aria-label="Today's mission progress"><i id="missionBar"></i></div>
@@ -83,8 +113,14 @@
       <p class="err" id="missionErr"></p>
     </div>
     <div class="card" id="progressCard">
+<<<<<<< HEAD
       <div class="row between"><h2>📈 This week</h2><span class="muted small" id="weekMin"></span></div>
       <p class="muted small" style="margin:0 0 30px">Minutes practised each day. Tap a bar for details.</p>
+=======
+      <h2>📈 Your progress</h2>
+      <div class="tiles" id="tiles"></div>
+      <div class="row between"><b class="small">Minutes practised, last 7 days</b><span class="muted small" id="weekMin"></span></div>
+>>>>>>> 3869876 (Add AI Placement Guide app (DSA module))
       <div class="chart" id="chart"></div>
     </div>
     <div class="card" id="voteCard">
@@ -96,6 +132,7 @@
   </section>
 
   <!-- DSA: logged in -->
+<<<<<<< HEAD
   <div class="tabs dsatabs hidden" id="dsaTabs" role="tablist" aria-label="DSA sections">
     <button role="tab" id="tabRev">🔁 Revise</button>
     <button role="tab" id="tabBank" data-go="guided">🧩 Guided</button>
@@ -192,6 +229,8 @@
       <div class="row"><button class="primary" type="submit">Send</button><span class="small" id="reportMsg" aria-live="polite"></span></div></form>
   </section>
 
+=======
+>>>>>>> 3869876 (Add AI Placement Guide app (DSA module))
   <section id="dsaPage" class="hidden">
     <div class="card today" id="todayCard"><span class="ic" id="todayIc">🔥</span><div><b id="todayTitle"></b><div class="muted small" id="todaySub"></div></div></div>
     <div class="card" id="bankCard">
@@ -199,6 +238,7 @@
       <div id="nextUp"></div>
       <div id="topics"></div>
     </div>
+<<<<<<< HEAD
     <div class="card hidden" id="quizCard">
       <div class="row between"><h2>🧠 Recall quiz</h2><span class="muted small" id="quizDue"></span></div>
       <div id="quizBody" aria-live="polite"></div>
@@ -206,6 +246,11 @@
     <div class="card" id="inputCard">
       <h2>✍️ Paste your own problem</h2>
       <textarea id="problem" rows="4" placeholder="Example: Given an array of integers nums and an integer target, return indices of the two numbers that add up to target."></textarea>
+=======
+    <div class="card" id="inputCard">
+      <h2>Stuck on another problem? Paste it</h2>
+      <textarea id="problem" placeholder="Example: Given an array of integers nums and an integer target, return indices of the two numbers that add up to target."></textarea>
+>>>>>>> 3869876 (Add AI Placement Guide app (DSA module))
       <p class="err" id="inputErr"></p>
       <div class="row">
         <button class="primary" id="makeBtn">Break it into steps</button>
@@ -214,11 +259,16 @@
       </div>
     </div>
     <div class="card" id="recentCard">
+<<<<<<< HEAD
       <div class="row between"><h2>🕘 Your last problems</h2><span class="muted small" id="solvedCount"></span></div>
+=======
+      <div class="row between"><h2>Your last problems</h2><span class="muted small" id="solvedCount"></span></div>
+>>>>>>> 3869876 (Add AI Placement Guide app (DSA module))
       <ul class="recent" id="recent"></ul>
     </div>
   </section>
 
+<<<<<<< HEAD
   <!-- NOTEBOOK: my patterns and mistakes, and what comes back when -->
   <section id="notebookPage" class="hidden">
     <div class="card" id="nbTop">
@@ -260,12 +310,15 @@
     </div>
   </section>
 
+=======
+>>>>>>> 3869876 (Add AI Placement Guide app (DSA module))
   <!-- PRACTICE -->
   <section class="card hidden" id="practiceCard">
     <div class="row between">
       <div class="row"><strong id="title"></strong><span class="badge" id="difficulty"></span></div>
       <span class="row" style="gap:6px"><span class="combo hidden" id="combo" title="Right on the first try, no hint, in a row"></span><span class="xpnow">+<span id="xp">0</span> XP</span></span>
     </div>
+<<<<<<< HEAD
     <!-- The study method: think 25 min, brute force, optimize, code, notebook, revisit -->
     <div class="method" id="methodBar">
       <div class="thinkrow"><span id="thinkText">✏️ Think on paper first</span><b id="thinkClock">0:00 / 25:00</b></div>
@@ -273,6 +326,8 @@
       <div class="mchips" id="mchips" role="group" aria-label="Your study steps for this problem"></div>
       <p class="small" id="methodTip" aria-live="polite"></p>
     </div>
+=======
+>>>>>>> 3869876 (Add AI Placement Guide app (DSA module))
     <div class="dots" id="dots"></div>
     <div class="problem" id="statement"></div>
     <div class="example" id="exampleBox">
@@ -280,15 +335,19 @@
       <div class="io" id="exIO"></div>
       <div id="exWhy"></div>
     </div>
+<<<<<<< HEAD
     <div class="recallbox hidden" id="recallBox">
       <div><b>🧠 You left yourself a note here.</b> <span class="muted small">Can you remember the trick before you look?</span></div>
       <button id="recallShow">Show my note</button>
       <div class="md hidden" id="recallNote"></div>
     </div>
+=======
+>>>>>>> 3869876 (Add AI Placement Guide app (DSA module))
     <div class="row between hidden" id="qTools" style="margin:-4px 0 14px">
       <button id="toCompiler">💻 Solve in compiler</button>
       <span class="muted small" id="qMeta"></span>
     </div>
+<<<<<<< HEAD
     <!-- Revise mode (revise.js): solved before? write the approach from memory first -->
     <div class="revisebox hidden" id="reviseBox">
       <p class="label">🧠 Revise mode · you solved this before</p>
@@ -297,6 +356,8 @@
       <div class="row" style="margin-top:10px"><button class="primary" id="reviseBtn">Check my memory</button><button class="link" id="reviseSkip">Skip, do the steps</button></div>
       <div id="reviseOut" aria-live="polite"></div>
     </div>
+=======
+>>>>>>> 3869876 (Add AI Placement Guide app (DSA module))
     <div id="stepArea">
       <p class="label" id="stepLabel"></p>
       <div id="visual"></div>
@@ -310,6 +371,7 @@
       <p class="err" id="stepErr"></p>
     </div>
     <div id="finishArea" class="hidden"></div>
+<<<<<<< HEAD
     <div class="doubt hidden" id="doubtBox">
       <form class="doubtrow" id="doubtForm">
         <input id="doubtIn" maxlength="300" autocomplete="off" placeholder="🧑‍🏫 Stuck? Ask the tutor for a hint" aria-label="Ask the tutor about this question">
@@ -317,6 +379,8 @@
       </form>
       <div id="doubtOut" aria-live="polite"></div>
     </div>
+=======
+>>>>>>> 3869876 (Add AI Placement Guide app (DSA module))
     <div class="links" id="qLinks"></div>
     <p class="muted small" id="provider" style="margin:10px 0 0"></p>
   </section>
@@ -324,10 +388,16 @@
   <!-- CODE + DRAW: the student's own workspace for this problem -->
   <section class="card hidden" id="workCard">
     <div class="row between" style="margin-bottom:10px">
+<<<<<<< HEAD
       <div class="tabs" role="tablist" style="margin:0;flex:1;max-width:420px">
         <button role="tab" id="wtCode" aria-selected="true">💻 Code</button>
         <button role="tab" id="wtDraw" aria-selected="false">✏️ Draw</button>
         <button role="tab" id="wtNotes" aria-selected="false">📝 Notes</button>
+=======
+      <div class="tabs" role="tablist" style="margin:0;flex:1;max-width:280px">
+        <button role="tab" id="wtCode" aria-selected="true">💻 Code</button>
+        <button role="tab" id="wtDraw" aria-selected="false">✏️ Draw</button>
+>>>>>>> 3869876 (Add AI Placement Guide app (DSA module))
       </div>
       <span class="muted small" id="saveState"></span>
     </div>
@@ -343,6 +413,7 @@
       <p class="label">Input (stdin)</p>
       <textarea id="stdin" class="mono" spellcheck="false" aria-label="Input"></textarea>
       <input id="predict" class="mono" placeholder="🧠 Predict first: what will it print? (optional)" aria-label="Your prediction" style="margin-bottom:10px">
+<<<<<<< HEAD
       <div class="runbtns"><button class="primary" id="runBtn">▶ Run</button><button class="hidden" id="runTestsBtn">🧪 Run examples</button><button class="primary hidden" id="submitBtn">🚀 Submit</button><button id="dryBtn">🔍 Dry run</button><button class="hidden" id="teachBtn">👩‍🏫 Teacher feedback</button><span class="muted small" id="runsLeft"></span></div>
       <div id="dryOut" class="hidden">
         <div class="row between"><b id="dryCount"></b><button class="link small" id="dryClose">✕ Close dry run</button></div>
@@ -360,12 +431,19 @@
       </div>
       <div id="runOut" aria-live="polite"></div>
       <div id="teachOut" aria-live="polite"></div>
+=======
+      <div class="row"><button class="primary" id="runBtn">▶ Run</button><button class="hidden" id="runTestsBtn">🧪 Run examples</button><button class="primary hidden" id="submitBtn">🚀 Submit</button><span class="muted small" id="runsLeft"></span></div>
+      <div id="runOut" aria-live="polite"></div>
+>>>>>>> 3869876 (Add AI Placement Guide app (DSA module))
     </div>
     <div id="drawPane" class="hidden">
       <p class="muted small" style="margin:0 0 8px">Draw the array, pointers or tree. It saves by itself.</p>
       <div id="drawHost"></div>
     </div>
+<<<<<<< HEAD
     <div id="notesPane" class="hidden"></div>
+=======
+>>>>>>> 3869876 (Add AI Placement Guide app (DSA module))
   </section>
 
   <!-- AUTH -->
@@ -385,9 +463,14 @@
 </main>
 
 <nav class="bottomnav" aria-label="Main">
+<<<<<<< HEAD
   <a href="#home" data-page="home"><span>🏠</span><b>Home</b></a>
   <a href="#dsa" data-page="dsa"><span>🧩</span><b>DSA</b></a>
   <a href="#notebook" data-page="notebook"><span>📒</span><b>Notebook</b></a>
+=======
+  <a href="#home" data-page="home"><span>🏠</span>Home</a>
+  <a href="#dsa" data-page="dsa"><span>🧩</span>DSA</a>
+>>>>>>> 3869876 (Add AI Placement Guide app (DSA module))
 </nav>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.js"></script>
@@ -397,6 +480,7 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/edit/matchbrackets.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/edit/closebrackets.min.js"></script>
 <script src="/static/theme.js"></script>
+<<<<<<< HEAD
 <script src="/static/pickers.js"></script>
 <script src="/static/app.js"></script>
 <script src="/static/home.js"></script>
@@ -407,5 +491,10 @@
 <script src="/static/revise.js"></script>
 <script src="/static/notebook.js"></script>
 <script src="/static/memory.js"></script>
+=======
+<script src="/static/app.js"></script>
+<script src="/static/home.js"></script>
+<script src="/static/questions.js"></script>
+>>>>>>> 3869876 (Add AI Placement Guide app (DSA module))
 </body>
 </html>

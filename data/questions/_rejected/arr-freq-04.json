@@ -1,0 +1,6 @@
+{
+ "id": "arr-freq-04",
+ "issues": [
+  "All providers failed: groq: Error code: 413 - Request too large for model `openai/gpt-oss-120b` in organization `org_01m70jm2feebzbn7g1jmx6mxfn` service tier `on_demand` on tokens per minute (TPM): Limit 8000, Requested 8180, please reduce your message size and try again. Need more tokens? Upgrade to Dev Tier today at https://console.groq.com/settings/billing | gemini: Error code: 429 | openrouter: Error code: 429 - Provider returned error"
+ ]
+}

@@ -5,10 +5,14 @@ Use it like this:
         db.execute("SELECT ...")
 It commits when the block ends, or rolls back if there was an error.
 """
+<<<<<<< HEAD
 import re
 import sqlite3
 import threading
 import time
+=======
+import sqlite3
+>>>>>>> 3869876 (Add AI Placement Guide app (DSA module))
 from contextlib import contextmanager
 from datetime import datetime, timezone
 
@@ -54,6 +58,7 @@ CREATE TABLE IF NOT EXISTS questions (
     updated_at      TEXT NOT NULL
 );
 
+<<<<<<< HEAD
 -- Doubt helper (RAG): small pieces of our checked questions + their embeddings ----
 CREATE TABLE IF NOT EXISTS chunks (                -- built by scripts/build_index.py
     id          INTEGER PRIMARY KEY,
@@ -66,6 +71,8 @@ CREATE TABLE IF NOT EXISTS chunks (                -- built by scripts/build_ind
 );
 CREATE INDEX IF NOT EXISTS idx_chunks_question ON chunks(question_id);
 
+=======
+>>>>>>> 3869876 (Add AI Placement Guide app (DSA module))
 -- What each student did ------------------------------------------------------
 CREATE TABLE IF NOT EXISTS attempts (
     id           INTEGER PRIMARY KEY,
@@ -83,6 +90,7 @@ CREATE TABLE IF NOT EXISTS attempts (
 );
 CREATE INDEX IF NOT EXISTS idx_attempts_user ON attempts(user_id, created_at);
 
+<<<<<<< HEAD
 CREATE TABLE IF NOT EXISTS recall (                -- revision engine: spaced recall quiz per sheet item
     user_id     INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
     item_key    TEXT NOT NULL,                     -- q:<syllabus question id> | m:<sheet_items.id>
@@ -98,6 +106,16 @@ CREATE TABLE IF NOT EXISTS notes (                 -- the student's own notes (m
     body       TEXT NOT NULL,
     updated_at TEXT NOT NULL,
     PRIMARY KEY (user_id, note_key)
+=======
+CREATE TABLE IF NOT EXISTS reviews (               -- revision engine (Week 4)
+    user_id     INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    question_id TEXT NOT NULL REFERENCES questions(id),
+    box         INTEGER NOT NULL DEFAULT 0,
+    due_on      TEXT NOT NULL,
+    last_result TEXT,
+    updated_at  TEXT NOT NULL,
+    PRIMARY KEY (user_id, question_id)
+>>>>>>> 3869876 (Add AI Placement Guide app (DSA module))
 );
 CREATE TABLE IF NOT EXISTS xp_events (
     id         INTEGER PRIMARY KEY,
@@ -148,11 +166,15 @@ CREATE TABLE IF NOT EXISTS submissions (             -- Run (sample tests) / Sub
     kind        TEXT NOT NULL,                      -- run | submit
     passed      INTEGER NOT NULL,
     total       INTEGER NOT NULL,
+<<<<<<< HEAD
     fail_json   TEXT,                               -- the first failing test {input, expected, got, error}
+=======
+>>>>>>> 3869876 (Add AI Placement Guide app (DSA module))
     created_at  TEXT NOT NULL
 );
 CREATE INDEX IF NOT EXISTS idx_submissions_user ON submissions(user_id, question_id);
 
+<<<<<<< HEAD
 CREATE TABLE IF NOT EXISTS doubt_log (               -- one row per doubt asked (daily limit)
     id          INTEGER PRIMARY KEY,
     user_id     INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
@@ -162,6 +184,8 @@ CREATE TABLE IF NOT EXISTS doubt_log (               -- one row per doubt asked 
 );
 CREATE INDEX IF NOT EXISTS idx_doubt_log_user ON doubt_log(user_id, created_at);
 
+=======
+>>>>>>> 3869876 (Add AI Placement Guide app (DSA module))
 -- Home screen: time spent and "what to build next" votes -----------------------
 CREATE TABLE IF NOT EXISTS time_log (
     user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
@@ -175,6 +199,7 @@ CREATE TABLE IF NOT EXISTS module_votes (
     created_at TEXT NOT NULL
 );
 
+<<<<<<< HEAD
 -- Sheet Tracker: our sheet (syllabus) + "My Sheet" (student's own LeetCode links) ----
 CREATE TABLE IF NOT EXISTS sheet_items (             -- My Sheet: title + link only, never statements
     id         INTEGER PRIMARY KEY,
@@ -194,6 +219,8 @@ CREATE TABLE IF NOT EXISTS sheet_progress (          -- one row per item the stu
     PRIMARY KEY (user_id, item_key)
 );
 
+=======
+>>>>>>> 3869876 (Add AI Placement Guide app (DSA module))
 -- AI bookkeeping ---------------------------------------------------------------
 CREATE TABLE IF NOT EXISTS llm_cache (               -- same request -> no new AI call
     key           TEXT PRIMARY KEY,
@@ -213,6 +240,7 @@ CREATE TABLE IF NOT EXISTS llm_usage (               -- one row per provider try
     error      TEXT,
     created_at TEXT NOT NULL
 );
+<<<<<<< HEAD
 
 -- The study method: revisit hard problems after 1, 3, 7 days; a notebook of mistakes ---------
 CREATE TABLE IF NOT EXISTS revisits (
@@ -450,12 +478,17 @@ def least_fn(db) -> str:
 def greatest_fn(db) -> str:
     return "GREATEST" if is_postgres(db) else "MAX"
 
+=======
+"""
+
+>>>>>>> 3869876 (Add AI Placement Guide app (DSA module))
 
 def now() -> str:
     """Current time in UTC as text, e.g. 2026-11-09T10:15:00+00:00."""
     return datetime.now(timezone.utc).isoformat(timespec="seconds")
 
 
+<<<<<<< HEAD
 _pg_local = threading.local()
 _PG_PING_AFTER_SEC = 30.0
 
@@ -507,6 +540,11 @@ def connect():
     conn = sqlite3.connect(config.db_path(), timeout=30.0)
     conn.row_factory = sqlite3.Row          # rows behave like dicts: row["name"]
     conn.execute("PRAGMA busy_timeout = 30000")
+=======
+def connect() -> sqlite3.Connection:
+    conn = sqlite3.connect(config.db_path())
+    conn.row_factory = sqlite3.Row          # rows behave like dicts: row["name"]
+>>>>>>> 3869876 (Add AI Placement Guide app (DSA module))
     conn.execute("PRAGMA foreign_keys = ON")
     return conn
 
@@ -518,6 +556,7 @@ def get_db():
         yield conn
         conn.commit()
     except Exception:
+<<<<<<< HEAD
         try:
             conn.rollback()
         except Exception:
@@ -552,3 +591,15 @@ def init_db() -> None:
             for table, column, kind in MIGRATIONS:
                 if column not in {r["name"] for r in db.execute(f"PRAGMA table_info({table})")}:
                     db.execute(f"ALTER TABLE {table} ADD COLUMN {column} {kind}")
+=======
+        conn.rollback()
+        raise
+    finally:
+        conn.close()
+
+
+def init_db() -> None:
+    config.db_path().parent.mkdir(parents=True, exist_ok=True)
+    with get_db() as db:
+        db.executescript(SCHEMA)
+>>>>>>> 3869876 (Add AI Placement Guide app (DSA module))

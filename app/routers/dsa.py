@@ -4,9 +4,15 @@ from pydantic import BaseModel, Field
 
 from app.agents.dsa_steps import demo_steps, make_steps
 from app.db import get_db
+<<<<<<< HEAD
 from app.llm.client import LLMError, friendly
 from app.routers.deps import require_user
 from app.services import method, xp
+=======
+from app.llm.client import LLMError
+from app.routers.deps import require_user
+from app.services import xp
+>>>>>>> 3869876 (Add AI Placement Guide app (DSA module))
 
 router = APIRouter(prefix="/api/dsa", tags=["dsa"])
 
@@ -25,7 +31,10 @@ class AttemptIn(BaseModel):
     difficulty: str | None = Field(default=None, max_length=20)
     problem_text: str | None = Field(default=None, max_length=4000)
     question_id: str | None = Field(default=None, max_length=100)
+<<<<<<< HEAD
     problem_key: str | None = Field(default=None, max_length=100)   # pasted problems: for revisits
+=======
+>>>>>>> 3869876 (Add AI Placement Guide app (DSA module))
     steps: list[StepResult] = Field(min_length=1, max_length=10)
 
 
@@ -44,7 +53,11 @@ def steps(body: ProblemIn, user: dict = Depends(require_user)):
     try:
         return make_steps(problem[:4000])
     except LLMError as err:
+<<<<<<< HEAD
         raise HTTPException(status_code=502, detail=friendly(err))
+=======
+        raise HTTPException(status_code=502, detail=str(err))
+>>>>>>> 3869876 (Add AI Placement Guide app (DSA module))
 
 
 @router.post("/attempt")
@@ -54,7 +67,11 @@ def attempt(body: AttemptIn, user: dict = Depends(require_user)):
         qid = body.question_id
         if qid and not db.execute("SELECT 1 FROM questions WHERE id = ?", (qid,)).fetchone():
             qid = None   # unknown id: save it like a pasted problem
+<<<<<<< HEAD
         out = xp.record_attempt(
+=======
+        return xp.record_attempt(
+>>>>>>> 3869876 (Add AI Placement Guide app (DSA module))
             db, user["id"],
             title=body.title.strip(),
             difficulty=body.difficulty,
@@ -62,10 +79,13 @@ def attempt(body: AttemptIn, user: dict = Depends(require_user)):
             steps=[s.model_dump() for s in body.steps],
             question_id=qid,
         )
+<<<<<<< HEAD
         # Solving it again on a revisit day moves its 1-3-7 plan forward.
         key = "q:" + qid if qid else ("w:" + body.problem_key if body.problem_key else None)
         out["revisit"] = method.mark_done(db, user["id"], key) if key else None
         return out
+=======
+>>>>>>> 3869876 (Add AI Placement Guide app (DSA module))
 
 
 @router.get("/progress")

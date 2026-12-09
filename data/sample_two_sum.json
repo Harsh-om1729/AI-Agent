@@ -74,6 +74,7 @@
       "explain": "A hash map gives O(1) lookup, so the whole solution becomes O(n)."
     }
   ],
+<<<<<<< HEAD
   "brute": {
     "question": "What is the simplest way that surely works?",
     "options": [
@@ -88,6 +89,8 @@
     "time": "O(n^2)",
     "space": "O(1)"
   },
+=======
+>>>>>>> 3869876 (Add AI Placement Guide app (DSA module))
   "trace": {
     "intro": "Let's run the hash map idea on nums = [2, 7, 11, 15], target = 9.",
     "turns": [

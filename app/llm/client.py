@@ -6,6 +6,7 @@ What it does, in order:
   3. Self-fix - if the reply is not valid JSON, send the error back and ask again (max 3 tries).
   4. Log     - every provider try is written to the llm_usage table (to watch free limits).
 
+<<<<<<< HEAD
 run_agent(): the same, but the model may call our TOOLS (search the bank, run tests...) in a loop
 before it gives its final JSON. Used by the content builder and the tutor.
 
@@ -13,11 +14,20 @@ Tests pass in fake `providers` and a fake `send` / `chat` function, so no real A
 """
 import hashlib
 import inspect
+=======
+Tests pass in fake `providers` and a fake `send` function, so no real API is called.
+"""
+import hashlib
+>>>>>>> 3869876 (Add AI Placement Guide app (DSA module))
 import json
 import os
 import re
 import time
+<<<<<<< HEAD
 from dataclasses import dataclass, field
+=======
+from dataclasses import dataclass
+>>>>>>> 3869876 (Add AI Placement Guide app (DSA module))
 from typing import Callable
 
 from app import config
@@ -50,11 +60,17 @@ def default_providers() -> list[Provider]:
     return found
 
 
+<<<<<<< HEAD
 def _client(provider: Provider):
+=======
+def openai_send(provider: Provider, messages: list[dict]) -> str:
+    """Send messages to a real provider and return the reply text."""
+>>>>>>> 3869876 (Add AI Placement Guide app (DSA module))
     try:
         from openai import OpenAI  # imported here so tests don't need the package configured
     except ImportError:
         raise RuntimeError("the 'openai' package is missing. Start the app with: python3 run.py")
+<<<<<<< HEAD
     return OpenAI(base_url=provider.base_url, api_key=provider.api_key, timeout=60)
 
 
@@ -101,6 +117,14 @@ def _send(send: Callable, provider: Provider, messages: list[dict], **opts) -> s
     return send(provider, messages, **opts)
 
 
+=======
+
+    client = OpenAI(base_url=provider.base_url, api_key=provider.api_key, timeout=60)
+    reply = client.chat.completions.create(model=provider.model, messages=messages, temperature=0.4)
+    return reply.choices[0].message.content or ""
+
+
+>>>>>>> 3869876 (Add AI Placement Guide app (DSA module))
 def extract_json(text: str) -> dict:
     """Models sometimes wrap JSON in ```json ... ``` - pull out the {...} part."""
     match = re.search(r"\{.*\}", text, re.DOTALL)
@@ -126,13 +150,21 @@ def _log_usage(prompt_name, provider, ok, tries, ms, error=None):
         )
 
 
+<<<<<<< HEAD
 def _ask_one(provider, system, user, validate, send, max_tries, counter, opts) -> dict:
+=======
+def _ask_one(provider, system, user, validate, send, max_tries, counter) -> dict:
+>>>>>>> 3869876 (Add AI Placement Guide app (DSA module))
     """Ask one provider, with the self-fix loop. counter[0] counts the tries."""
     messages = [{"role": "system", "content": system}, {"role": "user", "content": user}]
     last_error = None
     for _ in range(max_tries):
         counter[0] += 1
+<<<<<<< HEAD
         text = _send(send, provider, messages, **opts)
+=======
+        text = send(provider, messages)
+>>>>>>> 3869876 (Add AI Placement Guide app (DSA module))
         try:
             data = extract_json(text)
             validate(data)
@@ -154,15 +186,22 @@ def call_llm(
     send: Callable[[Provider, list[dict]], str] = openai_send,
     use_cache: bool = True,
     max_tries: int = 3,
+<<<<<<< HEAD
     temperature: float = 0.5,
     json_mode: bool = True,
     avoid: str | None = None,
+=======
+>>>>>>> 3869876 (Add AI Placement Guide app (DSA module))
 ) -> tuple[dict, str]:
     """Return (validated JSON, provider name). Provider name is "cache" for cached answers.
 
     validate(data) must raise ValueError with a clear message when data is not usable.
+<<<<<<< HEAD
     avoid = a provider name NOT to use when another one is available (the checker must not
     review its own work). Never put passwords or personal data in `user`.
+=======
+    Never put passwords or personal data in `user`.
+>>>>>>> 3869876 (Add AI Placement Guide app (DSA module))
     """
     key = _cache_key(prompt_name, system, user)
     if use_cache:
@@ -171,16 +210,27 @@ def call_llm(
         if row:
             return json.loads(row["response_json"]), "cache"
 
+<<<<<<< HEAD
     providers = _order(default_providers() if providers is None else providers, avoid)
+=======
+    providers = default_providers() if providers is None else providers
+>>>>>>> 3869876 (Add AI Placement Guide app (DSA module))
     if not providers:
         raise NoProviderError("no API key set in .env")
 
     errors = []
+<<<<<<< HEAD
     opts = {"temperature": temperature, "json_mode": json_mode}
     for provider in providers:
         counter, start = [0], time.monotonic()
         try:
             data = _ask_one(provider, system, user, validate, send, max_tries, counter, opts)
+=======
+    for provider in providers:
+        counter, start = [0], time.monotonic()
+        try:
+            data = _ask_one(provider, system, user, validate, send, max_tries, counter)
+>>>>>>> 3869876 (Add AI Placement Guide app (DSA module))
         except Exception as err:  # rate limit, network, bad JSON... -> try the next provider
             _log_usage(prompt_name, provider, False, counter[0], int((time.monotonic() - start) * 1000), str(err))
             errors.append(f"{provider.name}: {err}")
@@ -189,13 +239,18 @@ def call_llm(
         if use_cache:
             with get_db() as db:
                 db.execute(
+<<<<<<< HEAD
                     "INSERT INTO llm_cache (key, prompt, response_json, provider, created_at) VALUES (?, ?, ?, ?, ?)"
                     " ON CONFLICT(key) DO UPDATE SET prompt = excluded.prompt, response_json = excluded.response_json,"
                     " provider = excluded.provider, created_at = excluded.created_at",
+=======
+                    "INSERT OR REPLACE INTO llm_cache (key, prompt, response_json, provider, created_at) VALUES (?, ?, ?, ?, ?)",
+>>>>>>> 3869876 (Add AI Placement Guide app (DSA module))
                     (key, prompt_name, json.dumps(data), provider.name, now()),
                 )
         return data, provider.name
     raise LLMError("All providers failed: " + " | ".join(errors))
+<<<<<<< HEAD
 
 
 def checker_providers(writer: str) -> list[Provider]:
@@ -386,3 +441,5 @@ def friendly(err: Exception) -> str:
     if "429" in text or "rate limit" in text.lower() or "quota" in text.lower():
         return "The free AI is busy right now. Wait one minute and try again. 🙏"
     return "The AI could not answer right now. Try again in a minute."
+=======
+>>>>>>> 3869876 (Add AI Placement Guide app (DSA module))

@@ -7,7 +7,10 @@ It sets everything up for you:
 """
 import hashlib
 import os
+<<<<<<< HEAD
 import socket
+=======
+>>>>>>> 3869876 (Add AI Placement Guide app (DSA module))
 import subprocess
 import sys
 import venv
@@ -32,6 +35,7 @@ def setup() -> None:
         STAMP.write_text(want)
 
 
+<<<<<<< HEAD
 def port_is_free(port: int) -> bool:
     """True if nothing is listening on this port on our computer."""
     with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as s:
@@ -53,6 +57,8 @@ def pick_port(start: int) -> int:
     sys.exit(f"Ports {start}-{start + 49} are all busy. Close some apps and try again.")
 
 
+=======
+>>>>>>> 3869876 (Add AI Placement Guide app (DSA module))
 def main() -> None:
     os.chdir(ROOT)
     setup()
@@ -63,12 +69,20 @@ def main() -> None:
     if not (ROOT / ".env").exists():
         print("Tip: no .env file yet, so the app runs in DEMO mode (Two Sum only).")
         print("     Copy .env.example to .env and add a free key to use your own problems.\n")
+<<<<<<< HEAD
     port = pick_port(PORT)
     print(f"Open this in your browser:  http://127.0.0.1:{port}\n(Press Ctrl+C to stop)\n")
 
     import uvicorn
 
     uvicorn.run("app.main:app", host="127.0.0.1", port=port, reload=True, reload_dirs=["app", "web"])
+=======
+    print(f"Open this in your browser:  http://127.0.0.1:{PORT}\n(Press Ctrl+C to stop)\n")
+
+    import uvicorn
+
+    uvicorn.run("app.main:app", host="127.0.0.1", port=PORT, reload=True)
+>>>>>>> 3869876 (Add AI Placement Guide app (DSA module))
 
 
 if __name__ == "__main__":

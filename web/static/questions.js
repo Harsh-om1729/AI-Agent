@@ -1,7 +1,11 @@
 /* Our question bank on the DSA page: map of topics, open a question, Run examples / Submit hidden tests.
    Uses helpers from app.js: $, api, me, data, start, setWorkTab, editor, getCode, outBlock, floatXP,
+<<<<<<< HEAD
    confetti, levelUp, paintTop, openAuth, esc.
    Also the "Ask a doubt" box: answers come ONLY from our own checked question notes (RAG). */
+=======
+   confetti, levelUp, paintTop, openAuth, esc. */
+>>>>>>> 3869876 (Add AI Placement Guide app (DSA module))
 
 const STATUS_ICON = { accepted: "✅", solved: "✓", tried: "◐", new: "○" };
 const STATUS_TEXT = { accepted: "Accepted", solved: "Solved with steps", tried: "Tried", new: "Not started" };
@@ -11,6 +15,7 @@ async function loadBank() {
   catch (e) { $("topics").innerHTML = ""; $("bankCount").textContent = "Couldn't load questions. " + e.message; }
 }
 
+<<<<<<< HEAD
 /* No questions in our bank yet: say what Guided mode is and give 2 ways to start right now. */
 function guidedHowTo() {
   const box = document.createElement("div"); box.className = "howto";
@@ -28,6 +33,8 @@ function guidedHowTo() {
   return box;
 }
 
+=======
+>>>>>>> 3869876 (Add AI Placement Guide app (DSA module))
 function paintBank(m) {
   const done = m.topics.reduce((a, t) => a + t.done, 0), total = m.topics.reduce((a, t) => a + t.total, 0);
   $("bankCount").textContent = total ? `${done} of ${total} done` : "";
@@ -41,9 +48,14 @@ function paintBank(m) {
   } else if (total) {
     nu.innerHTML = '<div class="done-banner">🏆 You finished every question here! More are coming.</div>';
   } else {
+<<<<<<< HEAD
     nu.appendChild(guidedHowTo());
   }
   $("bankCard").classList.toggle("empty", !total);
+=======
+    nu.innerHTML = '<p class="muted small">Questions are being prepared. Paste any problem below meanwhile.</p>';
+  }
+>>>>>>> 3869876 (Add AI Placement Guide app (DSA module))
   // 2) topics -> patterns -> families -> questions (tap a topic to open it)
   const box = $("topics"); box.innerHTML = "";
   const nextTopic = m.next && m.topics.find(t => t.patterns.some(p => p.families.some(f => f.questions.some(q => q.id === m.next.id))));
@@ -95,6 +107,7 @@ function paintQuestionExtras(d) {
   });
   $("runTestsBtn").classList.toggle("hidden", !isQ); $("submitBtn").classList.toggle("hidden", !isQ);
   $("runBtn").classList.toggle("primary", !isQ); $("runBtn").textContent = isQ ? "▶ Run my input" : "▶ Run";
+<<<<<<< HEAD
   $("teachBtn").classList.toggle("hidden", !isQ); $("teachOut").innerHTML = ""; lastFail = null;
   $("dryOut").classList.add("hidden");   // dryrun.js: a new problem starts with no old dry run
   $("doubtBox").classList.toggle("hidden", !isQ); $("doubtIn").value = ""; $("doubtOut").innerHTML = ""; lastSubmission = null;
@@ -191,6 +204,8 @@ async function askDoubt(e) {
   if (doubt.length < 3) { $("doubtOut").innerHTML = '<p class="err small">Type your doubt in a few words first.</p>'; input.focus(); return; }
   await askTutor("doubt", doubt, $("doubtOut"), $("doubtBtn"));
   input.value = "";
+=======
+>>>>>>> 3869876 (Add AI Placement Guide app (DSA module))
 }
 
 function toCompiler() {
@@ -211,8 +226,11 @@ async function runTests(kind) {
   try {
     const r = await api(`/api/dsa/${kind}/${data.question_id}`, { method: "POST", body: JSON.stringify({ language: "python", code: getCode() }) });
     const ok = r.status === "Accepted";
+<<<<<<< HEAD
     lastSubmission = r.submission_id || null;
     if (ok && kind === "submit") { data.done_now = true; methodAccepted(); }   // unlocks key points + full solution
+=======
+>>>>>>> 3869876 (Add AI Placement Guide app (DSA module))
     const st = document.createElement("div"); st.className = "runstat " + (ok ? "ok" : "no");
     st.textContent = kind === "submit"
       ? (ok ? `✅ Accepted! All ${r.total} hidden tests passed` : `✗ ${r.status}: ${r.passed} of ${r.total} hidden tests passed`)
@@ -227,6 +245,7 @@ async function runTests(kind) {
       out.appendChild(outBlock(row.error ? "Your output (then it crashed)" : "Your output", (row.got || "(nothing printed)") + (row.error ? "\n" + row.error : "")));
     });
     if (r.status === "Error" && r.stderr) out.appendChild(outBlock("Error", r.stderr));
+<<<<<<< HEAD
     const bad = r.rows.find(row => !row.pass && "input" in row);
     lastFail = bad ? { input: String(bad.input).slice(0, 600), expected: String(bad.expected).slice(0, 300), got: String(bad.got || "").slice(0, 300) } : null;
     if (!ok) {   // stuck? one tap brings the teacher
@@ -242,6 +261,9 @@ async function runTests(kind) {
       v.textContent = r.revisit.mastered ? "🏆 All 3 revisits done. Mastered!" : `📅 Revisit ${r.revisit.stage} of 3 done ✓`;
       out.appendChild(v);
     }
+=======
+    if (r.hint) { const h = document.createElement("div"); h.className = "match no"; h.textContent = "💡 Hint: " + r.hint; out.appendChild(h); }
+>>>>>>> 3869876 (Add AI Placement Guide app (DSA module))
     if (r.xp_earned) {
       floatXP(btn, r.xp_earned); confetti(60);
       me.progress = r.progress; paintTop();
@@ -263,6 +285,9 @@ document.addEventListener("DOMContentLoaded", () => {
   $("toCompiler").onclick = toCompiler;
   $("runTestsBtn").onclick = () => runTests("run");
   $("submitBtn").onclick = () => runTests("submit");
+<<<<<<< HEAD
   $("doubtForm").onsubmit = askDoubt;
   $("teachBtn").onclick = askTeacher;
+=======
+>>>>>>> 3869876 (Add AI Placement Guide app (DSA module))
 });

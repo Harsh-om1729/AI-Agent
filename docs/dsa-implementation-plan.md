@@ -15,11 +15,19 @@ Build in this order. Each step ships something students can use.
    - [x] "What should we build next?" vote card (instead of empty "Coming soon" tabs).
 2. **Question bank (Week 2) → Our Questions page** ✅ built 2026-11-10 (content: topic 1 generated; run `pregenerate.py` for the rest): Topic → Pattern → Family, Guided mode,
    "Solve in compiler", Run (sample tests) + Submit (hidden tests), hint on failure.
+<<<<<<< HEAD
 3. **Sheet Tracker** ✅ done 2026-11-10: our own sheet + "My Sheet" (student pastes LeetCode links).
    Status To do / Done / Revise, notes icon, progress per topic, filters, search.
    Outside sheets (Striver, Love Babbar) only later, typed in by hand: title, topic,
    difficulty, link + credit. Never copy statements, never scrape.
 4. **Notes + key points + recall quiz** ✅ done 2026-11-10, connected to revision (Week 4–5 work).
+=======
+3. **Sheet Tracker**: our own sheet + "My Sheet" (student pastes LeetCode links).
+   Status To do / Done / Revise, notes icon, progress per topic, filters, search.
+   Outside sheets (Striver, Love Babbar) only later, typed in by hand: title, topic,
+   difficulty, link + credit. Never copy statements, never scrape.
+4. **Notes + key points + recall quiz**, connected to revision (Week 4–5 work).
+>>>>>>> 3869876 (Add AI Placement Guide app (DSA module))
 5. **Later:** 7-day planner with drag, Tech News (needs a legal daily source),
    Aptitude / Project / Core CS / Interview modules.
 

@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 """Revision engine: a quick recall quiz that brings problems back at the right time.
 
 Which problems: everything the student ticked Done / Revise or solved on our site (our sheet),
@@ -195,3 +196,12 @@ def answer(db: sqlite3.Connection, user_id: int, qid: str, choice: str) -> dict:
         xp.bump_streak(db, user_id)      # remembering counts as practice
     out["progress"] = xp.progress(db, user_id)
     return out
+=======
+"""Revision engine (built in Week 4).
+
+Boxes 0-4 bring a solved question back after these many days:
+remembered = up a box, partly = same box, forgot = box 0, used hints = max one box up.
+"""
+
+INTERVAL_DAYS = [1, 3, 7, 15, 30]
+>>>>>>> 3869876 (Add AI Placement Guide app (DSA module))

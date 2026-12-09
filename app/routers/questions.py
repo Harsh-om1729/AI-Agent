@@ -1,16 +1,26 @@
+<<<<<<< HEAD
 """/api/dsa/map, /question/{id}, /run/{id}, /submit/{id}, /ask/{id}, /feedback/{id}, /revise/{id}, /tutor/{id}.
 
 Question bank, doubt helper, teacher feedback, Revise mode (pseudo_check) and the tutor agent (dsa_tutor)."""
+=======
+"""/api/dsa/map, /api/dsa/question/{id}, /api/dsa/run/{id}, /api/dsa/submit/{id}: our question bank."""
+>>>>>>> 3869876 (Add AI Placement Guide app (DSA module))
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, Field
 
 from app.db import get_db, now
+<<<<<<< HEAD
 from app.llm.client import LLMError, NoProviderError, call_llm, friendly, run_agent
 from app.llm.prompts import doubt_answer, dsa_tutor, teacher_feedback, with_rules
 from app.rag.search import search, sources as rag_sources
 from app.routers.code import check_daily_runs
 from app.routers.deps import optional_user, require_user
 from app.services import bank, code_runner, judge, method, revise, revision, sheets, xp
+=======
+from app.routers.code import check_daily_runs
+from app.routers.deps import optional_user, require_user
+from app.services import bank, code_runner, judge
+>>>>>>> 3869876 (Add AI Placement Guide app (DSA module))
 
 router = APIRouter(prefix="/api/dsa", tags=["questions"])
 
@@ -20,6 +30,7 @@ class CodeIn(BaseModel):
     code: str = Field(min_length=1, max_length=20_000)
 
 
+<<<<<<< HEAD
 class DoubtIn(BaseModel):
     doubt: str = Field(min_length=5, max_length=300)
 
@@ -55,6 +66,8 @@ XP_FIRST_DOUBT = 2          # first doubt asked on each question
 NO_NOTES = "I don't have notes on this yet. Try the 💡 Hint, or ask about this question's idea."
 
 
+=======
+>>>>>>> 3869876 (Add AI Placement Guide app (DSA module))
 def _question(question_id: str) -> dict:
     with get_db() as db:
         q = bank.load(db, question_id)
@@ -74,9 +87,13 @@ def dsa_map(user: dict | None = Depends(optional_user)):
 def question(question_id: str, user: dict | None = Depends(optional_user)):
     q = _question(question_id)
     with get_db() as db:
+<<<<<<< HEAD
         view = bank.student_view(db, q, user["id"] if user else None)
     view["pattern_id"] = (sheets.our_item(question_id) or {}).get("pattern_id")   # for pattern notes
     return view
+=======
+        return bank.student_view(db, q, user["id"] if user else None)
+>>>>>>> 3869876 (Add AI Placement Guide app (DSA module))
 
 
 def _judge(question_id: str, body: CodeIn, user: dict, kind: str) -> dict:
@@ -90,6 +107,7 @@ def _judge(question_id: str, body: CodeIn, user: dict, kind: str) -> dict:
     except code_runner.NotConfigured as err:
         raise HTTPException(status_code=503, detail=str(err))
     except code_runner.RunnerError as err:
+<<<<<<< HEAD
         raise HTTPException(status_code=502, detail=friendly(err))
     with get_db() as db:
         db.execute("INSERT INTO code_runs (user_id, language, ok, created_at) VALUES (?, 'python', ?, ?)",
@@ -97,6 +115,13 @@ def _judge(question_id: str, body: CodeIn, user: dict, kind: str) -> dict:
         reward = bank.record(db, user["id"], q, kind, result, tests)
         if kind == "submit" and result["status"] == "Accepted":    # counts as a revisit when one is due
             reward["revisit"] = method.mark_done(db, user["id"], "q:" + q["id"])
+=======
+        raise HTTPException(status_code=502, detail=str(err))
+    with get_db() as db:
+        db.execute("INSERT INTO code_runs (user_id, language, ok, created_at) VALUES (?, 'python', ?, ?)",
+                   (user["id"], int(result["status"] == "Accepted"), now()))
+        reward = bank.record(db, user["id"], q, kind, result)
+>>>>>>> 3869876 (Add AI Placement Guide app (DSA module))
     # What the student sees per test. Sample tests: everything. Hidden tests: only the FIRST failing one
     # in full (input, expected, yours), so they can debug without seeing the whole test set.
     rows, first_fail_shown = [], False
@@ -123,6 +148,7 @@ def run_samples(question_id: str, body: CodeIn, user: dict = Depends(require_use
 def submit(question_id: str, body: CodeIn, user: dict = Depends(require_user)):
     """Run on the hidden tests. First Accepted = +20 XP."""
     return _judge(question_id, body, user, "submit")
+<<<<<<< HEAD
 
 
 def _doubts_left(user_id: int) -> int:
@@ -268,3 +294,5 @@ def tutor(question_id: str, body: TutorIn, user: dict = Depends(require_user)):
            "xp_earned": 0, "doubts_left": left - 1}
     _log_and_reward(user["id"], q["id"], True, "tutor:" + q["id"], XP_FIRST_TUTOR, out)
     return out
+=======
+>>>>>>> 3869876 (Add AI Placement Guide app (DSA module))
