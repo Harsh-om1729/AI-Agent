@@ -86,7 +86,7 @@ def student_view(db: sqlite3.Connection, q: dict, user_id: int | None) -> dict:
         "example": f"{ex[0]['input']}  →  {ex[0]['output']}".replace("\n", " ⏎ "),
         "example_why": ex[0]["why"], "examples": ex,
         "sample_input": ex[0]["input"], "sample_output": ex[0]["output"],
-        "steps": q["steps"], "trace": q.get("trace"), "blanks": q.get("blanks"), "solution": q["solution"],
+        "steps": q["steps"], "teaser": q.get("teaser"), "brute": q.get("brute"), "trace": q.get("trace"), "blanks": q.get("blanks"), "solution": q["solution"],
         "key_points": q["key_points"], "practice_links": q.get("practice_links", []),
         "hidden_tests": len(q["tests"]), "status": _statuses(db, user_id).get(q["id"], "new"),
         "next": nxt, "updated_at": q.get("updated_at"),
@@ -105,16 +105,22 @@ def failure_hint(q: dict) -> str:
     return q["steps"][-1]["hint"]
 
 
-def record(db: sqlite3.Connection, user_id: int, q: dict, kind: str, result: dict) -> dict:
-    """Save a Run/Submit. First Accepted Submit gives XP and counts for the streak."""
+def record(db: sqlite3.Connection, user_id: int, q: dict, kind: str, result: dict, tests: list[dict] | None = None) -> dict:
+    """Save a Run/Submit (+ its first failing test, for the tutor). First Accepted Submit gives XP and counts for the streak."""
     first_accept = False
     if kind == "submit" and result["status"] == "Accepted":
         first_accept = not db.execute(
             "SELECT 1 FROM submissions WHERE user_id = ? AND question_id = ? AND kind = 'submit' AND passed = total",
             (user_id, q["id"])).fetchone()
-    db.execute("INSERT INTO submissions (user_id, question_id, kind, passed, total, created_at) VALUES (?, ?, ?, ?, ?, ?)",
-               (user_id, q["id"], kind, result["passed"], result["total"], now()))
-    reward = {"xp_earned": 0, "leveled_up": False, "streak_grew": False}
+    fail = None
+    for t, r in zip(tests or [], result.get("rows", [])):
+        if not r["pass"]:
+            fail = json.dumps({"input": t["input"][:600], "expected": t["output"][:300], "got": (r.get("got") or "")[:300],
+                               "error": (r.get("error") or "")[:300]})
+            break
+    cur = db.execute("INSERT INTO submissions (user_id, question_id, kind, passed, total, fail_json, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)",
+                     (user_id, q["id"], kind, result["passed"], result["total"], fail, now()))
+    reward = {"xp_earned": 0, "leveled_up": False, "streak_grew": False, "submission_id": cur.lastrowid}
     if first_accept:
         before = xp.level_for(xp.total_xp(db, user_id))
         db.execute("INSERT INTO xp_events (user_id, amount, reason, created_at) VALUES (?, ?, ?, ?)",

@@ -74,6 +74,20 @@
       "explain": "A hash map gives O(1) lookup, so the whole solution becomes O(n)."
     }
   ],
+  "brute": {
+    "question": "What is the simplest way that surely works?",
+    "options": [
+      "Add the first two numbers only",
+      "Sort and return the first two indices",
+      "Try every pair (i, j) and check if they add up to target"
+    ],
+    "answer": 2,
+    "hint": "If you checked ALL pairs, could you ever miss the answer?",
+    "wrong": "The first two numbers may not add up; sorting changes the indices.",
+    "explain": "Check 2+7, 2+11, 2+15, 7+11... 2+7 = 9, so the answer is 0 1.",
+    "time": "O(n^2)",
+    "space": "O(1)"
+  },
   "trace": {
     "intro": "Let's run the hash map idea on nums = [2, 7, 11, 15], target = 9.",
     "turns": [

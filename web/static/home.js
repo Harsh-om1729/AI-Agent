@@ -13,10 +13,23 @@ async function loadHome() {
     Object.assign(me.progress, { xp: p.xp, level: p.level, level_start: p.level_start, next_level_at: p.next_level_at, streak: p.streak, solved: p.solved_total });
     paintTop();
     paintMission(m); paintProgress(p); paintVotes(v);
+    loadTip();
   } catch (e) {
     if (e.status === 401) { me = null; goHome(); }
     else $("missionErr").textContent = "Couldn't load your home page. " + e.message;
   }
+}
+
+/* ---------- 💡 mistake tip (made when the same key point was missed 3+ times) ---------- */
+async function loadTip() {
+  try {
+    const { tip } = await api("/api/home/tip");
+    $("tipCard").classList.toggle("hidden", !tip);
+    if (!tip) return;
+    $("tipText").textContent = tip.tip;
+    $("tipPractice").textContent = "Practise next: " + tip.practice;
+    $("tipDone").onclick = async () => { $("tipCard").classList.add("hidden"); try { await api(`/api/home/tip/${tip.id}/dismiss`, { method: "POST" }); } catch (e) {} };
+  } catch (e) { $("tipCard").classList.add("hidden"); }
 }
 
 /* ---------- 🎯 today's mission ---------- */
@@ -29,7 +42,7 @@ function paintMission(m) {
     const tick = document.createElement("span"); tick.className = "tick" + (t.done ? " done" : ""); tick.textContent = "✓";
     tick.setAttribute("aria-label", t.done ? "Done" : "Not done yet");
     const info = document.createElement("div"); info.className = "t";
-    const b = document.createElement("b"); b.textContent = (t.kind === "revise" ? "🔁 Revise: " : "✨ ") + t.title;
+    const b = document.createElement("b"); b.textContent = ({ revise: "🔁 Revise: ", revisit: "📅 Revisit: ", recall: "🧠 " }[t.kind] || "✨ ") + t.title;
     const why = document.createElement("span"); why.className = "muted small"; why.textContent = t.why;
     info.append(b, why);
     const btn = document.createElement("button");
@@ -55,6 +68,8 @@ function celebrateOncePerDay() {
 
 async function startTask(t, btn) {
   $("missionErr").textContent = "";
+  if (t.kind === "memory") { location.hash = "#dsa"; return; }                          // memory.js: Today / first-day checklist
+  if (t.kind === "recall") { quizAutoStart = true; location.hash = "#guided"; return; }   // notes.js starts the quiz
   if (t.question_id) { openQuestion(t.question_id, btn); return; }   // our bank: instant, no AI call
   if (t.kind === "new" && !t.demo) { goDsa(); $("problem").focus(); return; }
   if (t.demo || (t.title === "Two Sum" && !t.problem_text)) { startDemo(); return; }
@@ -103,7 +118,9 @@ function paintChart(days) {
     requestAnimationFrame(() => { fill.style.height = (d.minutes / max * 100) + "%"; });
     const tipShow = () => {
       tip.textContent = `${isToday ? "Today" : d.label} · ${d.minutes} min · ${d.solved} solved`;
-      tip.style.left = (col.offsetLeft + col.offsetWidth / 2) + "px"; tip.classList.remove("hidden");
+      tip.classList.remove("hidden");
+      const half = tip.offsetWidth / 2, mid = col.offsetLeft + col.offsetWidth / 2;
+      tip.style.left = Math.max(half, Math.min(mid, box.clientWidth - half)) + "px";
     };
     col.onmouseenter = tipShow; col.onfocus = tipShow; col.onclick = tipShow;
     col.onmouseleave = () => tip.classList.add("hidden"); col.onblur = () => tip.classList.add("hidden");

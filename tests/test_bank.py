@@ -6,7 +6,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 from app.db import get_db
-from app.llm.prompts import question_fill
+from app.llm.prompts import content_builder
 from app.main import app
 from app.services import code_runner, judge, verify
 
@@ -28,18 +28,31 @@ STEP = {"label": "x", "question": "q?", "options": ["a", "b", "c"], "answer": 0,
 LABELS = ["Understand the question", "Think of the simplest idea", "Check the cost", "Find the key insight", "Pick the right tool"]
 
 
-def question_data(**over):
+TESTS = [("0\n", "0"), ("2\n1 1", "2"), ("3\n-1 -2 -3", "-6"), ("4\n10 20 30 40", "100"), ("1\n7", "7"), ("5\n1 1 1 1 1", "5")]
+
+
+def built(**over):
+    """What the content builder agent returns (spec format: tests WITH outputs, solution.code_python)."""
     d = {
+        "status": "ok",
         "statement": "Print the sum of the numbers.", "input_format": "Line 1: n. Line 2: n numbers.",
         "output_format": "One number.", "constraints": "0 <= n <= 1000",
         "examples": [{"input": "3\n1 2 3", "output": "6", "why": "1 + 2 + 3 = 6"},
                      {"input": "1\n-5", "output": "-5", "why": "only one number"}],
-        "test_inputs": ["0\n", "2\n1 1", "3\n-1 -2 -3", "4\n10 20 30 40", "1\n7", "5\n1 1 1 1 1"],
-        "steps": [{**STEP, "label": lab, "hint": "Add as you go." if "key" in lab else "h"} for lab in LABELS],
-        "solution": {"code": SUM_FAST, "time": "O(n)", "space": "O(n)", "dry_run": "1+2+3"},
-        "brute_code": SUM_SLOW, "key_points": ["running total", "O(n)", "empty list gives 0"],
+        "tests": [{"input": i, "output": o} for i, o in TESTS],
+        "solution": {"code_python": SUM_FAST, "time": "O(n)", "space": "O(n)", "dry_run": "1+2+3"},
+        "brute_code": SUM_SLOW, "key_points": ["running total", "O(n)", "empty list gives 0", "read n first"],
     }
     d.update(over)
+    return d
+
+
+def question_data():
+    """A full bank question: the builder's part + the steps part."""
+    d = built()
+    content_builder.prove_by_running(d)
+    d["steps"] = [{**STEP, "label": lab, "hint": "Add as you go." if "key" in lab else "h"} for lab in LABELS]
+    d["brute"] = {**STEP, "question": "Simplest way?", "time": "O(n)", "space": "O(n)"}
     return d
 
 
@@ -47,18 +60,24 @@ META = {"title": "Sum It", "difficulty": "Easy"}
 
 
 def test_verify_proves_outputs_by_running_code():
-    data = question_data()
-    question_fill.make_validator(META)(data)
+    with get_db() as db:
+        data = built()
+        content_builder.make_validator(db)(data)
     assert [t["output"] for t in data["tests"]] == ["0", "2", "-6", "100", "7", "5"]
+    assert data["solution"]["code"] == SUM_FAST and "code_python" not in data["solution"]
 
 
-def test_verify_catches_a_wrong_example_and_a_wrong_solution():
-    bad_ex = question_data(examples=[{"input": "3\n1 2 3", "output": "7", "why": "x"}, {"input": "1\n1", "output": "1", "why": "y"}])
+def test_verify_catches_a_wrong_example_a_wrong_test_and_a_wrong_solution():
+    check = content_builder.prove_by_running
+    bad_ex = built(examples=[{"input": "3\n1 2 3", "output": "7", "why": "x"}, {"input": "1\n1", "output": "1", "why": "y"}])
     with pytest.raises(ValueError, match="example 1"):
-        question_fill.make_validator(META)(bad_ex)
-    bad_code = question_data(solution={"code": WRONG, "time": "", "space": "", "dry_run": ""})
-    with pytest.raises(ValueError, match="solution.code"):
-        question_fill.make_validator(META)(bad_code)
+        check(bad_ex)
+    assert "code_python" in bad_ex["solution"]           # the model gets its own field names back to fix
+    bad_test = built(tests=[{"input": "2\n1 1", "output": "3"}] + [{"input": i, "output": o} for i, o in TESTS])
+    with pytest.raises(ValueError, match="test 1"):       # a made-up expected output never gets in
+        check(bad_test)
+    with pytest.raises(ValueError, match="solution"):
+        check(built(solution={"code_python": WRONG, "time": "O(n)", "space": "O(1)", "dry_run": "x"}))
 
 
 def test_harness_grades_each_test():
@@ -78,7 +97,6 @@ def test_harness_grades_each_test():
 @pytest.fixture
 def client(tmp_path, monkeypatch):
     data = question_data()
-    question_fill.make_validator(META)(data)
     q = {"id": "t-sum-01", "topic": "Basics", "pattern": "Totals", "family": "Add up", "family_id": "t-sum-f1",
          "order_in_family": 1, "title": "Sum It", "difficulty": "Easy", **{k: data[k] for k in (
              "statement", "input_format", "output_format", "constraints", "examples", "tests", "steps", "solution", "brute_code", "key_points")},
@@ -138,7 +156,7 @@ def test_guided_attempt_marks_question_solved(client):
 
 
 def test_indented_code_is_fixed_and_errors_are_clear():
-    data = question_data(solution={"code": "    " + SUM_FAST.replace("\n", "\n    "), "time": "", "space": "", "dry_run": ""})
-    question_fill.make_validator(META)(data)              # whole program indented: still works
+    data = built(solution={"code_python": "    " + SUM_FAST.replace("\n", "\n    "), "time": "O(n)", "space": "O(1)", "dry_run": "x"})
+    content_builder.prove_by_running(data)                # whole program indented: still works
     r = verify.run_python("x = 1\nprint(y)\n", "")
     assert not r.ok and "NameError" in r.error

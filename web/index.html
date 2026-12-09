@@ -9,15 +9,23 @@
   try { const t = localStorage.getItem("theme"); if (t === "dark" || t === "light") document.documentElement.dataset.theme = t; } catch (e) {}
 </script>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.css">
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/theme/material-darker.min.css">
+<link rel="icon" type="image/svg+xml" href="/static/icon.svg">
+<link rel="preload" href="/static/fonts/KevinSans-Regular.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/static/fonts/KevinSans-Bold.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/static/app.css">
 </head>
 <body>
+<!-- The "pen": these two filters make straight outlines a little wobbly, like a hand-drawn line. -->
+<svg class="inkdefs" aria-hidden="true" focusable="false">
+  <filter id="ink"><feTurbulence type="fractalNoise" baseFrequency="0.022" numOctaves="2" seed="4" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.4" xChannelSelector="R" yChannelSelector="G"/></filter>
+  <filter id="ink2"><feTurbulence type="fractalNoise" baseFrequency="0.018" numOctaves="1" seed="11" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2" xChannelSelector="G" yChannelSelector="R"/></filter>
+</svg>
 <header class="top"><div class="in">
-  <span class="brand">🎯 <span class="brand-name">Placement Guide</span></span>
+  <span class="brand"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="7" y="3.5" width="20" height="25" rx="2.5" fill="#fbf8f1" stroke="#2a2420" stroke-width="2"/><path d="M12.5 10h10" stroke="#df6b3c" stroke-width="3" stroke-linecap="round"/><path d="M12.5 15.5h10M12.5 20h10M12.5 24.2h6" stroke="#8fb0d4" stroke-width="1.6" stroke-linecap="round"/><g fill="#fbf8f1" stroke="#2a2420" stroke-width="1.6"><circle cx="7" cy="9" r="2"/><circle cx="7" cy="16" r="2"/><circle cx="7" cy="23" r="2"/></g></svg><span class="brand-name">Placement Guide</span></span>
   <nav class="topnav" aria-label="Main">
     <a href="#home" data-page="home">Home</a>
     <a href="#dsa" data-page="dsa">DSA</a>
+    <a href="#notebook" data-page="notebook">Notebook</a>
   </nav>
   <span class="spacer"></span>
   <span id="topIn" class="row hidden" style="gap:8px">
@@ -33,8 +41,8 @@
 
   <!-- HOME: logged out -->
   <section id="homeOut" class="hidden">
-    <div class="card hero">
-      <h1>Crack DSA one small step at a time.</h1>
+    <div class="card hero taped">
+      <h1>Crack DSA <mark>one small step</mark> at a time.</h1>
       <p class="sub">Answer 5 quick questions. You build the solution yourself; the AI only guides.</p>
       <div class="steps-preview"><span>1 Understand</span><span>2 Simple idea</span><span>3 Cost</span><span>4 Key insight</span><span>5 Right tool</span></div>
       <div class="row" style="margin-top:18px">
@@ -44,7 +52,7 @@
       <p class="muted small" style="margin:10px 0 0">No login needed to try. Earn XP on every step.</p>
     </div>
     <!-- a real mini question: the visitor does something in the first 10 seconds -->
-    <div class="card tryit" id="tryCard">
+    <div class="card tryit taped" id="tryCard">
       <p class="label">Try one step right now</p>
       <div class="mem"><div class="label">nums = [2, 7, 11, 15] · target = 9</div>i = 0, x = 2</div>
       <p class="question">Which number do we need to find?</p>
@@ -52,15 +60,22 @@
       <div class="fb" id="tryFb" aria-live="polite"></div>
     </div>
     <div class="features">
-      <div class="card"><b>🧭 Guided steps</b><p class="muted small">5 small questions build the idea. Hints, never answers.</p></div>
-      <div class="card"><b>💻 Code &amp; Submit</b><p class="muted small">Write code in the browser. Hidden tests tell you if it's right.</p></div>
-      <div class="card"><b>🔥 Streaks &amp; XP</b><p class="muted small">Daily mission, levels and a streak to keep you coming back.</p></div>
+      <div class="card taped"><b>🧭 Guided steps</b><p class="muted small">5 small questions build the idea. Hints, never answers.</p></div>
+      <div class="card taped"><b>💻 Code &amp; Submit</b><p class="muted small">Write code in the browser. Hidden tests tell you if it's right.</p></div>
+      <div class="card taped"><b>🔥 Streaks &amp; XP</b><p class="muted small">Daily mission, levels and a streak to keep you coming back.</p></div>
     </div>
   </section>
 
   <!-- HOME: logged in -->
   <section id="homePage" class="hidden">
     <h1 id="hello">Hi 👋</h1>
+    <div class="card tipcard hidden" id="tipCard">
+      <p class="label">💡 A tip just for you</p>
+      <p id="tipText" style="white-space:pre-line;margin:0 0 6px"></p>
+      <p class="muted small" id="tipPractice" style="margin:0 0 10px"></p>
+      <button id="tipDone">👍 Got it</button>
+    </div>
+    <div class="tiles" id="tiles" aria-label="Your numbers"></div>
     <div class="card" id="missionCard">
       <div class="row between"><h2>🎯 Today's mission</h2><span class="muted small" id="missionCount"></span></div>
       <div class="pbar" role="progressbar" aria-label="Today's mission progress"><i id="missionBar"></i></div>
@@ -68,9 +83,8 @@
       <p class="err" id="missionErr"></p>
     </div>
     <div class="card" id="progressCard">
-      <h2>📈 Your progress</h2>
-      <div class="tiles" id="tiles"></div>
-      <div class="row between"><b class="small">Minutes practised, last 7 days</b><span class="muted small" id="weekMin"></span></div>
+      <div class="row between"><h2>📈 This week</h2><span class="muted small" id="weekMin"></span></div>
+      <p class="muted small" style="margin:0 0 30px">Minutes practised each day. Tap a bar for details.</p>
       <div class="chart" id="chart"></div>
     </div>
     <div class="card" id="voteCard">
@@ -82,6 +96,102 @@
   </section>
 
   <!-- DSA: logged in -->
+  <div class="tabs dsatabs hidden" id="dsaTabs" role="tablist" aria-label="DSA sections">
+    <button role="tab" id="tabRev">🔁 Revise</button>
+    <button role="tab" id="tabBank" data-go="guided">🧩 Guided</button>
+  </div>
+
+  <!-- REVISE (DSA.md): solve anywhere, revise here -->
+  <section id="memPage" class="hidden">
+    <div class="card memhero" id="memGuest">
+      <h1 style="margin-top:0">Solve anywhere, <mark>revise here.</mark></h1>
+      <p>You solved it on LeetCode two weeks ago. Do you still remember how? 🤔</p>
+      <p class="muted">Tick what you solved. We bring each one back right before you forget it. 2 minutes a problem.</p>
+      <div class="row"><button class="primary" id="memSignup">Start free: tick what I solved</button><button class="link" id="memLogin">I have an account</button></div>
+    </div>
+
+    <div class="card" id="memOnboard">
+      <h2 style="margin-top:0">👋 Tick everything you've already solved</h2>
+      <p class="muted small">Anywhere: LeetCode, Striver's sheet, class. We spread them over 2 weeks, so you never get a wall of revisions.</p>
+      <input id="obSearch" type="search" autocomplete="off" placeholder="🔍 Filter" aria-label="Filter problems">
+      <div id="obList"></div>
+      <div class="obbar"><span id="obCount">0 ticked</span><button class="primary" id="obSave" disabled>Add them</button><button class="link" id="obSkip">Skip, I'll add later</button></div>
+    </div>
+    <div class="card" id="memToday">
+      <div class="row between"><h2 id="todayHead">📅 Today</h2><span class="muted small" id="todayMeta"></span></div>
+      <p class="remind hidden" id="remindLine"></p>
+      <div class="pbar" role="progressbar" aria-label="Today's revisions"><i id="todayBar"></i></div>
+      <ul class="duelist" id="dueList"></ul>
+      <div id="todayEnd"></div>
+    </div>
+
+    <div class="card" id="memStats">
+      <div class="row between"><h2>🧠 My memory</h2><span class="muted small" id="memTotal"></span></div>
+      <div class="memtiles">
+        <button class="memtile ok" data-mem="in_memory"><b id="mIn">0</b><span>in memory</span></button>
+        <button class="memtile mid" data-mem="fading"><b id="mFade">0</b><span>fading</span></button>
+        <button class="memtile no" data-mem="forgotten"><b id="mGone">0</b><span>forgotten</span></button>
+      </div>
+      <div id="memWeak"></div>
+      <div class="memweek" id="memWeek"></div>
+    </div>
+
+    <div class="card" id="memTopics">
+      <div class="row between"><h2>📊 Topics</h2><span class="muted small" id="topicSum"></span></div>
+      <div class="lvlrow" id="lvlRow" role="group" aria-label="Filter by level"></div>
+      <p class="small focusline hidden" id="topicFocus"></p>
+      <div class="topicgrid" id="topicGrid"></div>
+    </div>
+
+    <div class="card" id="memAdd">
+      <div class="row between"><h2>➕ Add a problem you solved</h2><span class="muted small" id="addCount"></span></div>
+      <input id="probSearch" type="search" autocomplete="off" placeholder="🔍 Search by name, e.g. two sum, islands, dp" aria-label="Search problems">
+      <div class="filterline hidden" id="addFilter"></div>
+      <ul class="problist" id="probList"></ul>
+      <details class="custom" id="customBox">
+        <summary>Not in the list? Add your own</summary>
+        <form id="customForm">
+          <input id="cLink" maxlength="300" placeholder="Paste the link, e.g. https://leetcode.com/problems/..." aria-label="Problem link">
+          <input id="cTitle" maxlength="120" placeholder="Title (fills itself from the link)" aria-label="Problem title">
+          <div class="row ctopic"><select id="cTopic" aria-label="Topic"></select>
+            <input class="hidden" id="cTopicNew" maxlength="40" placeholder="New topic, e.g. Tries" aria-label="New topic name"></div>
+          <div class="row ctopic"><select id="cPattern" aria-label="Pattern"></select>
+            <input class="hidden" id="cPatternNew" maxlength="50" placeholder="New pattern, e.g. Monotonic Stack" aria-label="New pattern name"></div>
+          <textarea id="cApproach" maxlength="800" rows="3" placeholder="How you solved it, in 3 lines:&#10;- the idea / data structure&#10;- the key step&#10;- time and space" aria-label="Your approach"></textarea>
+          <div class="rate" id="cRate" role="group" aria-label="How did it go?"></div>
+          <p class="small" id="customMsg" aria-live="polite"></p>
+          <button class="primary" type="submit">Save it</button>
+        </form>
+      </details>
+    </div>
+
+    <div class="card" id="memMine">
+      <div class="row between"><h2>📚 My problems</h2><span class="row" style="gap:8px"><select id="mineFilter" aria-label="Show"><option value="">All</option><option value="in_memory">In memory</option><option value="fading">Fading</option><option value="forgotten">Forgotten</option></select></span></div>
+      <div class="filterline hidden" id="mineFilterLine"></div>
+      <ul class="problist" id="mineList"></ul>
+      <details class="memset"><summary>⚙️ Settings</summary>
+        <div class="row" style="gap:16px;margin-top:8px">
+          <label class="small">Revisions a day <select id="capPick" aria-label="Revisions a day"></select></label>
+          <label class="small">Remind me at <select id="hourPick" aria-label="Reminder time"></select></label>
+          <span class="small muted" id="setMsg" aria-live="polite"></span>
+        </div>
+      </details>
+    </div>
+
+  </section>
+
+  <!-- REVISE ONE PROBLEM: write the approach, or 30-second recall -->
+  <section class="card hidden" id="revCard">
+    <div class="row between"><button class="link" id="revBack">← Back</button><span class="muted small" id="revBox"></span></div>
+    <div class="row between" style="margin-top:4px"><h2 id="revTitle" style="margin:0"></h2><span class="badge" id="revDiff"></span></div>
+    <p class="muted small" id="revMeta"></p>
+    <p id="revSummary"></p>
+    <div id="revBody" aria-live="polite"></div>
+    <div class="row between revfoot"><a id="revLink" class="small" target="_blank" rel="noopener">Open the problem ↗</a><button class="link small" id="revReport">⚑ Report a mistake</button></div>
+    <form class="hidden" id="reportForm"><textarea id="reportIn" maxlength="500" rows="2" placeholder="What looks wrong? e.g. key point 3 says O(n), I think it's O(n log n)"></textarea>
+      <div class="row"><button class="primary" type="submit">Send</button><span class="small" id="reportMsg" aria-live="polite"></span></div></form>
+  </section>
+
   <section id="dsaPage" class="hidden">
     <div class="card today" id="todayCard"><span class="ic" id="todayIc">🔥</span><div><b id="todayTitle"></b><div class="muted small" id="todaySub"></div></div></div>
     <div class="card" id="bankCard">
@@ -89,9 +199,13 @@
       <div id="nextUp"></div>
       <div id="topics"></div>
     </div>
+    <div class="card hidden" id="quizCard">
+      <div class="row between"><h2>🧠 Recall quiz</h2><span class="muted small" id="quizDue"></span></div>
+      <div id="quizBody" aria-live="polite"></div>
+    </div>
     <div class="card" id="inputCard">
-      <h2>Stuck on another problem? Paste it</h2>
-      <textarea id="problem" placeholder="Example: Given an array of integers nums and an integer target, return indices of the two numbers that add up to target."></textarea>
+      <h2>✍️ Paste your own problem</h2>
+      <textarea id="problem" rows="4" placeholder="Example: Given an array of integers nums and an integer target, return indices of the two numbers that add up to target."></textarea>
       <p class="err" id="inputErr"></p>
       <div class="row">
         <button class="primary" id="makeBtn">Break it into steps</button>
@@ -100,8 +214,49 @@
       </div>
     </div>
     <div class="card" id="recentCard">
-      <div class="row between"><h2>Your last problems</h2><span class="muted small" id="solvedCount"></span></div>
+      <div class="row between"><h2>🕘 Your last problems</h2><span class="muted small" id="solvedCount"></span></div>
       <ul class="recent" id="recent"></ul>
+    </div>
+  </section>
+
+  <!-- NOTEBOOK: my patterns and mistakes, and what comes back when -->
+  <section id="notebookPage" class="hidden">
+    <div class="card" id="nbTop">
+      <h1 style="margin-top:0">📒 My notebook</h1>
+      <p class="muted" style="margin:0 0 12px">Your mistakes and patterns in one place. Read it before every test.</p>
+      <form id="mistakeForm" class="mistakeform">
+        <div class="tagrow" id="mistakeTags" role="group" aria-label="What kind of mistake? (tap one)"></div>
+        <textarea id="mistakeIn" maxlength="300" rows="2" placeholder="❌ What went wrong? e.g. forgot the empty list case, so it crashed on []" aria-label="A mistake to remember"></textarea>
+        <div class="row between"><span class="muted small" id="mistakeCount">Tip: Ctrl + Enter logs it</span><button class="primary" type="submit">Log it</button></div>
+      </form>
+      <p class="small" id="mistakeMsg" aria-live="polite"></p>
+      <div class="savebox hidden" id="nbGuest"><b>Sign up to keep a notebook</b><div class="muted small">Your mistakes and pattern notes stay with you, on any phone or laptop.</div>
+        <div class="row" style="margin-top:10px"><button class="primary" id="nbSignup">Sign up free</button><button class="link" id="nbLogin">I have an account</button></div></div>
+    </div>
+    <div class="card" id="nbMistakes">
+      <div class="row between"><h2>❌ Mistakes</h2><span class="row" style="gap:10px"><span class="muted small" id="nbMCount"></span><button class="primary hidden" id="reviewBtn">🃏 Quick review</button></span></div>
+      <p class="small hidden" id="nbTopMistake"></p>
+      <div class="tagrow hidden" id="mistakeFilter" role="group" aria-label="Show only one kind"></div>
+      <div class="flipbox hidden" id="flipBox" aria-live="polite"></div>
+      <ul class="nblist" id="mistakeList"></ul>
+    </div>
+    <div class="card" id="nbMissed">
+      <div class="row between"><h2>🔁 Missed in revision</h2><span class="muted small" id="nbMissCount"></span></div>
+      <p class="muted small" style="margin:2px 0 0">Key points you forgot while revising. Read them before your next test.</p>
+      <ul class="nblist" id="missedList"></ul>
+    </div>
+    <div class="card" id="nbRevisits">
+      <div class="row between"><h2>📅 Coming back</h2><span class="muted small">Hard problems: day 1, 3, 7</span></div>
+      <ul class="nblist" id="revisitList"></ul>
+    </div>
+    <div class="card" id="nbPatterns">
+      <div class="row between"><h2>🧩 Patterns</h2><span class="muted small" id="nbPCount"></span></div>
+      <div class="pbar" role="progressbar" aria-label="Patterns with a note"><i id="nbPBar"></i></div>
+      <form id="addPatternForm" class="row ctopic" style="margin-top:10px">
+        <input id="newPatternIn" maxlength="50" placeholder="➕ Add another pattern, e.g. Monotonic Stack" aria-label="New pattern name">
+        <button type="submit">Add</button>
+      </form>
+      <div id="patternList"></div>
     </div>
   </section>
 
@@ -111,6 +266,13 @@
       <div class="row"><strong id="title"></strong><span class="badge" id="difficulty"></span></div>
       <span class="row" style="gap:6px"><span class="combo hidden" id="combo" title="Right on the first try, no hint, in a row"></span><span class="xpnow">+<span id="xp">0</span> XP</span></span>
     </div>
+    <!-- The study method: think 25 min, brute force, optimize, code, notebook, revisit -->
+    <div class="method" id="methodBar">
+      <div class="thinkrow"><span id="thinkText">✏️ Think on paper first</span><b id="thinkClock">0:00 / 25:00</b></div>
+      <div class="pbar" role="progressbar" aria-label="Thinking time"><i id="thinkBar"></i></div>
+      <div class="mchips" id="mchips" role="group" aria-label="Your study steps for this problem"></div>
+      <p class="small" id="methodTip" aria-live="polite"></p>
+    </div>
     <div class="dots" id="dots"></div>
     <div class="problem" id="statement"></div>
     <div class="example" id="exampleBox">
@@ -118,9 +280,22 @@
       <div class="io" id="exIO"></div>
       <div id="exWhy"></div>
     </div>
+    <div class="recallbox hidden" id="recallBox">
+      <div><b>🧠 You left yourself a note here.</b> <span class="muted small">Can you remember the trick before you look?</span></div>
+      <button id="recallShow">Show my note</button>
+      <div class="md hidden" id="recallNote"></div>
+    </div>
     <div class="row between hidden" id="qTools" style="margin:-4px 0 14px">
       <button id="toCompiler">💻 Solve in compiler</button>
       <span class="muted small" id="qMeta"></span>
+    </div>
+    <!-- Revise mode (revise.js): solved before? write the approach from memory first -->
+    <div class="revisebox hidden" id="reviseBox">
+      <p class="label">🧠 Revise mode · you solved this before</p>
+      <p class="small" style="margin:0 0 8px">Write your approach from memory. No code needed, 2-5 lines. Then we check which key points you remembered.</p>
+      <textarea id="reviseIn" rows="4" maxlength="1500" placeholder="e.g. count each letter with a map, then compare the counts…" aria-label="Your approach from memory"></textarea>
+      <div class="row" style="margin-top:10px"><button class="primary" id="reviseBtn">Check my memory</button><button class="link" id="reviseSkip">Skip, do the steps</button></div>
+      <div id="reviseOut" aria-live="polite"></div>
     </div>
     <div id="stepArea">
       <p class="label" id="stepLabel"></p>
@@ -135,6 +310,13 @@
       <p class="err" id="stepErr"></p>
     </div>
     <div id="finishArea" class="hidden"></div>
+    <div class="doubt hidden" id="doubtBox">
+      <form class="doubtrow" id="doubtForm">
+        <input id="doubtIn" maxlength="300" autocomplete="off" placeholder="🧑‍🏫 Stuck? Ask the tutor for a hint" aria-label="Ask the tutor about this question">
+        <button class="primary" id="doubtBtn" type="submit">Ask</button>
+      </form>
+      <div id="doubtOut" aria-live="polite"></div>
+    </div>
     <div class="links" id="qLinks"></div>
     <p class="muted small" id="provider" style="margin:10px 0 0"></p>
   </section>
@@ -142,9 +324,10 @@
   <!-- CODE + DRAW: the student's own workspace for this problem -->
   <section class="card hidden" id="workCard">
     <div class="row between" style="margin-bottom:10px">
-      <div class="tabs" role="tablist" style="margin:0;flex:1;max-width:280px">
+      <div class="tabs" role="tablist" style="margin:0;flex:1;max-width:420px">
         <button role="tab" id="wtCode" aria-selected="true">💻 Code</button>
         <button role="tab" id="wtDraw" aria-selected="false">✏️ Draw</button>
+        <button role="tab" id="wtNotes" aria-selected="false">📝 Notes</button>
       </div>
       <span class="muted small" id="saveState"></span>
     </div>
@@ -160,13 +343,29 @@
       <p class="label">Input (stdin)</p>
       <textarea id="stdin" class="mono" spellcheck="false" aria-label="Input"></textarea>
       <input id="predict" class="mono" placeholder="🧠 Predict first: what will it print? (optional)" aria-label="Your prediction" style="margin-bottom:10px">
-      <div class="row"><button class="primary" id="runBtn">▶ Run</button><button class="hidden" id="runTestsBtn">🧪 Run examples</button><button class="primary hidden" id="submitBtn">🚀 Submit</button><span class="muted small" id="runsLeft"></span></div>
+      <div class="runbtns"><button class="primary" id="runBtn">▶ Run</button><button class="hidden" id="runTestsBtn">🧪 Run examples</button><button class="primary hidden" id="submitBtn">🚀 Submit</button><button id="dryBtn">🔍 Dry run</button><button class="hidden" id="teachBtn">👩‍🏫 Teacher feedback</button><span class="muted small" id="runsLeft"></span></div>
+      <div id="dryOut" class="hidden">
+        <div class="row between"><b id="dryCount"></b><button class="link small" id="dryClose">✕ Close dry run</button></div>
+        <input type="range" id="drySlider" min="0" max="0" value="0" aria-label="Go to a step">
+        <pre class="drycode" id="dryCode" aria-label="Your code, the current line is marked"></pre>
+        <p class="drysay" id="drySay" aria-live="polite"></p>
+        <div class="row vbtns">
+          <button id="dryPrev">← Back</button>
+          <button class="primary" id="dryNext">Next →</button>
+          <button id="dryFirst" title="Go to the first step">↺</button>
+        </div>
+        <div id="dryVars"></div>
+        <div id="dryCalls"></div>
+        <div id="dryPrint"></div>
+      </div>
       <div id="runOut" aria-live="polite"></div>
+      <div id="teachOut" aria-live="polite"></div>
     </div>
     <div id="drawPane" class="hidden">
       <p class="muted small" style="margin:0 0 8px">Draw the array, pointers or tree. It saves by itself.</p>
       <div id="drawHost"></div>
     </div>
+    <div id="notesPane" class="hidden"></div>
   </section>
 
   <!-- AUTH -->
@@ -186,8 +385,9 @@
 </main>
 
 <nav class="bottomnav" aria-label="Main">
-  <a href="#home" data-page="home"><span>🏠</span>Home</a>
-  <a href="#dsa" data-page="dsa"><span>🧩</span>DSA</a>
+  <a href="#home" data-page="home"><span>🏠</span><b>Home</b></a>
+  <a href="#dsa" data-page="dsa"><span>🧩</span><b>DSA</b></a>
+  <a href="#notebook" data-page="notebook"><span>📒</span><b>Notebook</b></a>
 </nav>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.js"></script>
@@ -197,8 +397,15 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/edit/matchbrackets.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/edit/closebrackets.min.js"></script>
 <script src="/static/theme.js"></script>
+<script src="/static/pickers.js"></script>
 <script src="/static/app.js"></script>
 <script src="/static/home.js"></script>
 <script src="/static/questions.js"></script>
+<script src="/static/dryrun.js"></script>
+<script src="/static/notes.js"></script>
+<script src="/static/method.js"></script>
+<script src="/static/revise.js"></script>
+<script src="/static/notebook.js"></script>
+<script src="/static/memory.js"></script>
 </body>
 </html>

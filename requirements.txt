@@ -2,6 +2,8 @@ fastapi
 uvicorn
 openai
 python-dotenv
+numpy
+psycopg[binary]
 
 # for tests (python -m pytest)
 pytest

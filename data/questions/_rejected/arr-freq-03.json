@@ -1,6 +1,0 @@
-{
- "id": "arr-freq-03",
- "issues": [
-  "All providers failed: groq: no valid JSON after 3 tries: trace turn 1 is missing 'state' | gemini: Error code: 429 | openrouter: Error code: 429 - Provider returned error"
- ]
-}
