@@ -2,11 +2,6 @@ fastapi
 uvicorn
 openai
 python-dotenv
-<<<<<<< HEAD
-numpy
-psycopg[binary]
-=======
->>>>>>> 3869876 (Add AI Placement Guide app (DSA module))
 
 # for tests (python -m pytest)
 pytest

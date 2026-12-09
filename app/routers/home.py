@@ -50,23 +50,3 @@ def cast_vote(body: VoteIn, user: dict = Depends(require_user)):
             return home.vote(db, user["id"], body.module)
         except ValueError:
             raise HTTPException(status_code=400, detail="Pick one of the modules.")
-<<<<<<< HEAD
-
-
-@router.get("/api/home/tip")
-def tip(user: dict = Depends(require_user)):
-    """A tip made by mistake_tip when the student missed the same key point 3+ times (or null)."""
-    from app.services import revise
-    with get_db() as db:
-        return {"tip": revise.current_tip(db, user["id"])}
-
-
-@router.post("/api/home/tip/{tip_id}/dismiss")
-def dismiss_tip(tip_id: int, user: dict = Depends(require_user)):
-    from app.services import revise
-    with get_db() as db:
-        if not revise.dismiss_tip(db, user["id"], tip_id):
-            raise HTTPException(status_code=404, detail="Tip not found.")
-    return {"ok": True}
-=======
->>>>>>> 3869876 (Add AI Placement Guide app (DSA module))

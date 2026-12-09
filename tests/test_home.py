@@ -67,13 +67,7 @@ def test_progress_report_counts_week_and_today(client):
 def test_mission_for_a_new_student(client):
     client.post("/api/auth/signup", json=SIGNUP)
     m = client.get("/api/dsa/today").json()
-<<<<<<< HEAD
-    assert m["tasks"][0]["kind"] == "memory" and m["tasks"][0]["title"] == "Tick the problems you already solved"   # revision-first
-    rest = [t for t in m["tasks"] if t["kind"] != "memory"]
-    assert [t["kind"] for t in rest] == ["new", "new"] and rest[0].get("demo") is True
-=======
     assert [t["kind"] for t in m["tasks"]] == ["new", "new"] and m["tasks"][0].get("demo") is True
->>>>>>> 3869876 (Add AI Placement Guide app (DSA module))
     assert m["done"] == 0
 
 
@@ -90,11 +84,7 @@ def test_mission_revises_old_problems_and_ticks(client):
     client.post("/api/dsa/attempt", json={"title": "A", "steps": STEPS})        # revise A today
     client.post("/api/dsa/attempt", json={"title": "Brand New", "steps": STEPS})  # 1 new problem
     m = client.get("/api/dsa/today").json()
-<<<<<<< HEAD
-    assert [(t["title"], t["done"]) for t in m["tasks"] if t["kind"] != "memory"] == [("A", True), ("B", False), ("Solve 1 new problem", True)]
-=======
     assert [(t["title"], t["done"]) for t in m["tasks"]] == [("A", True), ("B", False), ("Solve 1 new problem", True)]
->>>>>>> 3869876 (Add AI Placement Guide app (DSA module))
     assert m["done"] == 2 and m["all_done"] is False
 
 

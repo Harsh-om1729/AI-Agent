@@ -61,19 +61,3 @@ if __name__ == "__main__":
     with get_db() as db:
         r = seed(db)
     print(f"Loaded {r['loaded']} checked questions. {r['not_ready']} ideas not generated/checked yet.")
-<<<<<<< HEAD
-    # The revision problem list (DSA.md): data/problems/*.json
-    from scripts.problems import seed as seed_problems
-    with get_db() as db:
-        pr = seed_problems(db)
-    print(f"Loaded {pr['loaded']} problems for revision." + (f" Skipped {len(pr['skipped'])}." if pr["skipped"] else ""))
-    # Rebuild the doubt-helper index so it matches the questions we just loaded.
-    from scripts.build_index import build_index
-    try:
-        with get_db() as db:
-            n = build_index(db)
-        print(f"Saved {n} chunks for the doubt helper.")
-    except RuntimeError as err:
-        print(f"Doubt helper index skipped: {err}")
-=======
->>>>>>> 3869876 (Add AI Placement Guide app (DSA module))

@@ -1,10 +1,5 @@
 {
  "version": 1,
-<<<<<<< HEAD
- "updated_at": "2026-11-12",
- "note": "Empty on purpose (2026-11-12): the owner removed all old questions. Add new topics/patterns/questions here, then run scripts/pregenerate.py and scripts/seed_db.py.",
- "topics": []
-=======
  "updated_at": "2026-11-10",
  "note": "Our own titles and one-line ideas. LeetCode = title + link only (never copy statements).",
  "topics": [
@@ -675,5 +670,4 @@
    ]
   }
  ]
->>>>>>> 3869876 (Add AI Placement Guide app (DSA module))
 }

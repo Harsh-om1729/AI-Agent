@@ -9,12 +9,8 @@ function isDark() {
 function applyTheme() {
   const btn = document.getElementById("themeBtn");
   if (btn) btn.textContent = isDark() ? "☀️" : "🌙";
-<<<<<<< HEAD
-  // The code editor follows our paper colours by itself (app.css). The drawing board has its own theme.
-=======
   // The code editor and the drawing board have their own themes.
   if (typeof editor !== "undefined" && editor) editor.setOption("theme", isDark() ? "material-darker" : "default");
->>>>>>> 3869876 (Add AI Placement Guide app (DSA module))
   if (typeof drawRoot !== "undefined" && drawRoot && typeof mountDraw === "function") mountDraw();
 }
 

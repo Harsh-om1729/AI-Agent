@@ -6,10 +6,7 @@ __pycache__/
 venv/
 .pytest_cache/
 .DS_Store
-<<<<<<< HEAD
-
 # ML: generated data (remake with ml/data/simulate.py) and saved models
 ml/data/generated/
 ml/models/*.joblib
-=======
->>>>>>> 3869876 (Add AI Placement Guide app (DSA module))
+
